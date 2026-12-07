@@ -1,0 +1,265 @@
+// Database schema for the personal dashboard.
+// Day-based fields ("day") are stored as "YYYY-MM-DD" text in Europe/Amsterdam time,
+// so a task for 07-12-2026 stays on that day no matter the server's time zone.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------- Day and tasks ----------
+
+model DailyNote {
+  day          String   @id // YYYY-MM-DD
+  focus        String?
+  journal      String?
+  sleepHours   Float?
+  sleepQuality Int? // 1-5
+  morningBrief String?
+  updatedAt    DateTime @updatedAt
+}
+
+model Task {
+  id              String     @id @default(cuid())
+  title           String
+  day             String // YYYY-MM-DD the task is planned for
+  isPriority      Boolean    @default(false) // part of today's top 3
+  sortOrder       Int        @default(0)
+  done            Boolean    @default(false)
+  doneAt          DateTime?
+  carriedFromDay  String? // original day if it was carried over
+  timesCarried    Int        @default(0)
+  keyResultId     String?
+  keyResult       KeyResult? @relation(fields: [keyResultId], references: [id], onDelete: SetNull)
+  projectId       String?
+  project         Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdAt       DateTime   @default(now())
+
+  @@index([day])
+}
+
+// ---------- Habits and health ----------
+
+model Habit {
+  id            String     @id @default(cuid())
+  name          String
+  frequency     String     @default("daily") // daily | weekly
+  targetPerWeek Int        @default(1) // used for weekly habits
+  sortOrder     Int        @default(0)
+  active        Boolean    @default(true)
+  keyResultId   String?
+  keyResult     KeyResult? @relation(fields: [keyResultId], references: [id], onDelete: SetNull)
+  logs          HabitLog[]
+  createdAt     DateTime   @default(now())
+}
+
+model HabitLog {
+  id      String @id @default(cuid())
+  habitId String
+  habit   Habit  @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  day     String
+
+  @@unique([habitId, day])
+}
+
+model Workout {
+  id        String   @id @default(cuid())
+  day       String
+  type      String
+  minutes   Int?
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+// ---------- Trading ----------
+
+model TradingAccount {
+  id              String   @id @default(cuid())
+  name            String
+  firm            String   @default("Lucid")
+  plan            String? // e.g. "25K Flex"
+  size            Float // nominal account size, e.g. 25000
+  startBalance    Float
+  dailyLossLimit  Float? // null = no daily loss limit
+  maxDrawdown     Float // e.g. 1000
+  drawdownType    String   @default("eod_trailing") // static | trailing | eod_trailing
+  drawdownLockAt  Float? // balance where the trailing drawdown stops moving
+  active          Boolean  @default(true)
+  trades          Trade[]
+  createdAt       DateTime @default(now())
+}
+
+model Setup {
+  id     String  @id @default(cuid())
+  name   String  @unique
+  trades Trade[]
+}
+
+model Mistake {
+  id     String         @id @default(cuid())
+  name   String         @unique
+  trades TradeMistake[]
+}
+
+model Trade {
+  id          String         @id @default(cuid())
+  day         String
+  time        String? // HH:mm
+  accountId   String
+  account     TradingAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  instrument  String // NQ | MNQ
+  direction   String // long | short
+  setupId     String?
+  setup       Setup?         @relation(fields: [setupId], references: [id], onDelete: SetNull)
+  entry       Float?
+  exit        Float?
+  contracts   Int            @default(1)
+  pnl         Float // net P&L in USD
+  rMultiple   Float?
+  screenshot  String? // file name in /uploads
+  emotions    String?
+  ruleBroken  Boolean        @default(false)
+  notes       String?
+  mistakes    TradeMistake[]
+  createdAt   DateTime       @default(now())
+
+  @@index([accountId, day])
+}
+
+model TradeMistake {
+  tradeId   String
+  trade     Trade   @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  mistakeId String
+  mistake   Mistake @relation(fields: [mistakeId], references: [id], onDelete: Cascade)
+
+  @@id([tradeId, mistakeId])
+}
+
+// ---------- Business and content ----------
+
+model ContentAccount {
+  id     String        @id @default(cuid())
+  name   String
+  handle String?
+  items  ContentItem[]
+}
+
+model ContentItem {
+  id          String          @id @default(cuid())
+  accountId   String?
+  account     ContentAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  title       String
+  stage       String          @default("idea") // idea | script | filmed | posted
+  script      String?
+  plannedDay  String?
+  postedDay   String?
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+}
+
+model Project {
+  id          String     @id @default(cuid())
+  name        String
+  status      String     @default("active") // idea | active | paused | done
+  nextAction  String?
+  deadline    String? // YYYY-MM-DD
+  keyResultId String?
+  keyResult   KeyResult? @relation(fields: [keyResultId], references: [id], onDelete: SetNull)
+  tasks       Task[]
+  createdAt   DateTime   @default(now())
+}
+
+model InboxItem {
+  id        String   @id @default(cuid())
+  text      String
+  processed Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ---------- Money ----------
+
+model BudgetCategory {
+  id           String        @id @default(cuid())
+  name         String
+  kind         String // income | expense
+  monthlyBudget Float?
+  transactions Transaction[]
+}
+
+model Transaction {
+  id         String         @id @default(cuid())
+  day        String
+  amount     Float // euro, always positive; the category says income or expense
+  categoryId String
+  category   BudgetCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  note       String?
+  createdAt  DateTime       @default(now())
+}
+
+model SavingsGoal {
+  id       String  @id @default(cuid())
+  name     String
+  target   Float
+  saved    Float   @default(0)
+  deadline String?
+}
+
+// ---------- Goals and OKRs ----------
+
+model Goal {
+  id         String      @id @default(cuid())
+  year       Int
+  title      String
+  objectives Objective[]
+}
+
+model Objective {
+  id         String      @id @default(cuid())
+  goalId     String
+  goal       Goal        @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  quarter    Int // 1-4
+  title      String
+  keyResults KeyResult[]
+}
+
+model KeyResult {
+  id          String    @id @default(cuid())
+  objectiveId String
+  objective   Objective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+  title       String
+  startValue  Float     @default(0)
+  target      Float
+  current     Float     @default(0)
+  unit        String?
+  tasks       Task[]
+  habits      Habit[]
+  projects    Project[]
+}
+
+// ---------- Review and AI ----------
+
+model WeeklyReview {
+  id        String   @id @default(cuid())
+  weekStart String   @unique // Monday, YYYY-MM-DD
+  stats     String // JSON snapshot of the week's numbers
+  summary   String? // AI summary
+  answers   String? // JSON: the 3 reflection answers
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  role      String // user | assistant
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}

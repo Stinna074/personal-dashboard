@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Dark mode is switched with a "dark" class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Calm color palette. Light values first, dark values in .dark. */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --card-hover: #f1f3f6;
+  --line: #e3e6eb;
+  --fg: #1c2230;
+  --muted: #6b7385;
+  --accent: #3f7d6e;
+  --accent-soft: #e3f0ec;
+  --danger: #c2504a;
+  --warn: #b7862b;
+}
+
+.dark {
+  --bg: #0f1216;
+  --card: #161a20;
+  --card-hover: #1c2129;
+  --line: #262c35;
+  --fg: #e4e7ec;
+  --muted: #8b93a3;
+  --accent: #6fb3a0;
+  --accent-soft: #1b2a27;
+  --danger: #e07a73;
+  --warn: #d9ad5b;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
