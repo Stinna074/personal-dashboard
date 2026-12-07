@@ -18,7 +18,7 @@ export function StatCard({
   trend?: "up" | "down";
   chart: Chart;
 }) {
-  const format = (v: number) => `${v}${chart.unit}`;
+  const format = (v: number) => `${v.toLocaleString("nl-NL")}${chart.unit}`;
   return (
     <section className="card-shadow rounded-2xl border border-line bg-card p-5">
       <div className="flex items-start justify-between gap-2">

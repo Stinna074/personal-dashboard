@@ -3,24 +3,30 @@ import { dayOfYear, formatDay, greeting, todayKey } from "@/lib/dates";
 import { getWeather, WEATHER_PLACE } from "@/lib/weather";
 import { quoteForDay } from "@/lib/quotes";
 import { doneStreak, taskHistory } from "@/lib/stats/tasks";
+import { getHabits } from "@/lib/stats/habits";
+import { HabitChecklist } from "@/components/habits/habit-checklist";
+import Link from "next/link";
 import { Card } from "@/components/ui";
 import { FocusInput } from "@/components/today/focus-input";
 import { TaskBoard } from "@/components/today/task-board";
 import { CarryOver } from "@/components/today/carry-over";
-import { StatCard } from "@/components/today/stat-card";
+import { StatCard } from "@/components/stat-card";
 import { Ring } from "@/components/charts/ring";
-import { CalendarDays, Quote, Sparkles } from "lucide-react";
+import { CalendarDays, Flame, Quote, Sparkles } from "lucide-react";
 
 export default async function TodayPage() {
   const today = todayKey();
-  const [note, tasks, oldTasks, weather, history, streak] = await Promise.all([
+  const [note, tasks, oldTasks, weather, history, streak, habits] = await Promise.all([
     db.dailyNote.findUnique({ where: { day: today } }),
     db.task.findMany({ where: { day: today }, orderBy: { sortOrder: "asc" } }),
     db.task.findMany({ where: { day: { lt: today }, done: false }, orderBy: [{ day: "asc" }, { sortOrder: "asc" }] }),
     getWeather(),
     taskHistory(today, 7),
     doneStreak(today),
+    getHabits(today),
   ]);
+  const dailyHabits = habits.filter((h) => h.frequency === "daily");
+  const habitsDone = dailyHabits.filter((h) => h.doneToday).length;
   const quote = quoteForDay(dayOfYear(today));
   const name = process.env.USER_NAME ?? "Stijn";
 
@@ -134,6 +140,25 @@ export default async function TodayPage() {
               )}
             </div>
           </section>
+
+          <Card
+            title={<span className="flex items-center gap-2"><Flame size={16} className="text-accent" /> Habits today</span>}
+            action={<Link href="/habits" className="text-sm text-muted hover:text-fg">{habitsDone}/{dailyHabits.length} →</Link>}
+          >
+            <HabitChecklist
+              compact
+              habits={habits.map((h) => ({
+                id: h.id,
+                name: h.name,
+                frequency: h.frequency,
+                targetPerWeek: h.targetPerWeek,
+                doneToday: h.doneToday,
+                weekCount: h.weekCount,
+                streak: h.streak,
+                last7: h.last7,
+              }))}
+            />
+          </Card>
 
           <Card title={<span className="flex items-center gap-2"><Quote size={16} className="text-accent" /> Daily Stoic</span>}>
             <blockquote className="text-lg leading-relaxed">“{quote.text}”</blockquote>

@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { addDays, dayKey, formatDay } from "@/lib/dates";
+import { addDays, dayKey, shortDayLabel } from "@/lib/dates";
 
 export type DayStat = {
   day: string;
@@ -11,12 +11,6 @@ export type DayStat = {
   priorityDone: number;
   completion: number; // 0-100
 };
-
-function shortLabel(day: string) {
-  const [y, m, d] = day.split("-").map(Number);
-  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
-  return `${weekday} ${formatDay(day).slice(0, 5)}`;
-}
 
 /** Task numbers for the last `days` days, oldest first, ending with today. */
 export async function taskHistory(today: string, days = 7): Promise<DayStat[]> {
@@ -31,7 +25,7 @@ export async function taskHistory(today: string, days = 7): Promise<DayStat[]> {
     const prio = list.filter((t) => t.isPriority);
     return {
       day,
-      label: shortLabel(day),
+      label: shortDayLabel(day),
       total: list.length,
       done,
       priorityTotal: prio.length,

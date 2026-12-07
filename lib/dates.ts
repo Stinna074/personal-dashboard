@@ -74,3 +74,35 @@ export function dayOfYear(day: string): number {
   const start = Date.UTC(y, 0, 1);
   return Math.floor((Date.UTC(y, m - 1, d) - start) / 86_400_000) + 1;
 }
+
+/** Monday of the week that contains `day` ("YYYY-MM-DD"). */
+export function weekStart(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Sunday
+  return addDays(day, -((weekday + 6) % 7));
+}
+
+/** Short label like "Mon 07-12". */
+export function shortDayLabel(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+  return `${weekday} ${formatDay(day).slice(0, 5)}`;
+}
+
+/** Number of days in a month ("YYYY-MM"). */
+export function daysInMonth(month: string): number {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+/** "2026-12" -> "December 2026" */
+export function formatMonth(month: string): string {
+  const [y, m] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 1)));
+}
+
+export function addMonths(month: string, amount: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1 + amount, 1));
+  return date.toISOString().slice(0, 7);
+}

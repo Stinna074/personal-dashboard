@@ -5,7 +5,7 @@
 import { config } from "dotenv";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../lib/generated/prisma/client";
-import { addDays, todayKey } from "../lib/dates";
+import { addDays, todayKey, weekStart } from "../lib/dates";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
@@ -48,9 +48,97 @@ async function seedToday() {
   console.log("• Tasks: added demo tasks for today and yesterday");
 }
 
+// Small deterministic random generator, so the demo looks the same every time.
+function random(seed: number) {
+  let x = seed;
+  return () => {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    return x / 2147483648;
+  };
+}
+
+async function seedHabits() {
+  if ((await db.habit.count()) > 0) return console.log("• Habits: already have data, skipped");
+  const today = todayKey();
+  const rnd = random(42);
+
+  const daily = [
+    { name: "Pre-market prep before 15:30", chance: 0.85, streak: 9 },
+    { name: "Trading journal after the session", chance: 0.7, streak: 3 },
+    { name: "Workout 30 min", chance: 0.6, streak: 0 },
+    { name: "Read 20 minutes", chance: 0.65, streak: 5 },
+    { name: "No phone the first hour", chance: 0.5, streak: 2 },
+    { name: "In bed by 23:00", chance: 0.6, streak: 1 },
+  ];
+  const doneToday = new Set(["Pre-market prep before 15:30", "Read 20 minutes"]);
+
+  let order = 0;
+  for (const h of daily) {
+    const habit = await db.habit.create({ data: { name: h.name, frequency: "daily", targetPerWeek: 7, sortOrder: order++ } });
+    const days: string[] = [];
+    for (let i = 60; i >= 1; i--) {
+      const day = addDays(today, -i);
+      // Guarantee the recent streak, and a miss just before it.
+      if (i <= h.streak) days.push(day);
+      else if (i === h.streak + 1) continue;
+      else if (rnd() < h.chance) days.push(day);
+    }
+    if (doneToday.has(h.name)) days.push(today);
+    await db.habitLog.createMany({ data: days.map((day) => ({ habitId: habit.id, day })) });
+  }
+
+  // Weekly habits
+  const review = await db.habit.create({ data: { name: "Weekly review (Sunday)", frequency: "weekly", targetPerWeek: 1, sortOrder: order++ } });
+  const strength = await db.habit.create({ data: { name: "Strength training", frequency: "weekly", targetPerWeek: 3, sortOrder: order++ } });
+  const thisMonday = weekStart(today);
+  const reviewDays: string[] = [];
+  const strengthDays: string[] = [];
+  for (let w = 1; w <= 8; w++) {
+    const monday = addDays(thisMonday, -7 * w);
+    if (w !== 5) reviewDays.push(addDays(monday, 6)); // missed one Sunday
+    for (const offset of [0, 2, 4]) if (rnd() < 0.85) strengthDays.push(addDays(monday, offset));
+  }
+  await db.habitLog.createMany({ data: reviewDays.map((day) => ({ habitId: review.id, day })) });
+  await db.habitLog.createMany({ data: strengthDays.map((day) => ({ habitId: strength.id, day })) });
+  console.log("• Habits: added 6 daily and 2 weekly habits with 60 days of history");
+}
+
+async function seedHealth() {
+  const hasSleep = await db.dailyNote.count({ where: { sleepHours: { not: null } } });
+  if ((await db.workout.count()) > 0 || hasSleep > 0) return console.log("• Health log: already have data, skipped");
+  const today = todayKey();
+  const rnd = random(7);
+  const journals = [
+    "Good session. Waited for the sweep of the London high before entering, felt calm.",
+    "Overtraded after the first loss. Need to stop after one red trade.",
+    "Productive day, finished the product video script.",
+    "Low energy, slept badly. Kept it simple and only did the essentials.",
+  ];
+  for (let i = 13; i >= 0; i--) {
+    const day = addDays(today, -i);
+    const sleepHours = Math.round((6 + rnd() * 2.5) * 2) / 2;
+    const sleepQuality = Math.min(5, Math.max(1, Math.round(sleepHours - 3 + (rnd() - 0.5))));
+    const journal = i > 0 && i % 3 === 0 ? journals[(i / 3) % journals.length] : null;
+    await db.dailyNote.upsert({
+      where: { day },
+      create: { day, sleepHours, sleepQuality, journal },
+      update: { sleepHours, sleepQuality, ...(journal ? { journal } : {}) },
+    });
+    if (i > 0 && rnd() < 0.55) {
+      const type = rnd() < 0.6 ? "Gym" : "Run";
+      await db.workout.create({
+        data: { day, type, minutes: type === "Gym" ? 60 : 30, notes: type === "Gym" ? "Push day" : "Easy pace" },
+      });
+    }
+  }
+  console.log("• Health log: added 14 days of sleep, journal entries and workouts");
+}
+
 async function main() {
   await seedToday();
-  // Later build phases add their demo data here (habits, trading, content, money, goals).
+  await seedHabits();
+  await seedHealth();
+  // Later build phases add their demo data here (trading, content, money, goals).
 }
 
 main()

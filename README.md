@@ -2,13 +2,13 @@
 
 One web app to plan your day, track habits, run your side businesses and trading, and review your week. Built for one person, runs on your own computer.
 
-**Built so far:** phase 0 (setup) and phase 1 (Today and tasks). Other pages show what is coming.
+**Built so far:** phase 0 (setup), phase 1 (Today and tasks) and phase 2 (habits & health). Other pages show what is coming.
 
 | Phase | Module | Status |
 |---|---|---|
 | 0 | Setup: password lock, top bar navigation, dark/light mode | ✅ |
 | 1 | Today: stats with charts, weather, Stoic quote, focus, top 3, tasks | ✅ |
-| 2 | Habits & health | ⏳ |
+| 2 | Habits & health: check-offs, streaks, heatmap, sleep, workouts, journal | ✅ |
 | 3 | Trading journal | ⏳ |
 | 4 | Business & content | ⏳ |
 | 5 | Money + market snapshot | ⏳ |
@@ -128,6 +128,14 @@ Arrives in phase 7. The steps will be added here.
 - **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere, or click the purple **+** in the top bar.
 - **Dark/light mode** and **Lock** are the buttons at the top right (in the ☰ menu on your phone).
 - **Charts**: hover over the small charts to see the number for each day.
+
+## How to use Habits & health
+
+- **Check off** a habit with the round button, on the Habits page or in the "Habits today" card on Today. The 🔥 badge is your streak (days for daily habits, weeks for weekly ones).
+- **Weekly habits** (like "Strength training 3× per week") show a bar towards this week's target. A week counts for the streak once you reach the target.
+- **Heatmap**: darker = more daily habits done that day. Pick one habit with the buttons above it, then click a past day to fix a check-off you forgot.
+- **Health log**: sleep hours (e.g. 7,5) and quality 1-5, workouts and a journal entry. Use the arrows to fill in an earlier day.
+- **Manage habits**: add, rename, change how often, archive (hides it but keeps the history) or delete.
 
 ## Your data
 
