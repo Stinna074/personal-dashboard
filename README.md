@@ -6,8 +6,8 @@ One web app to plan your day, track habits, run your side businesses and trading
 
 | Phase | Module | Status |
 |---|---|---|
-| 0 | Setup: password lock, sidebar, dark/light mode | ✅ |
-| 1 | Today: greeting, weather, Stoic quote, focus, top 3, tasks | ✅ |
+| 0 | Setup: password lock, top bar navigation, dark/light mode | ✅ |
+| 1 | Today: stats with charts, weather, Stoic quote, focus, top 3, tasks | ✅ |
 | 2 | Habits & health | ⏳ |
 | 3 | Trading journal | ⏳ |
 | 4 | Business & content | ⏳ |
@@ -125,8 +125,9 @@ Arrives in phase 7. The steps will be added here.
 - **Tasks**: type in "Add a task…" and press Enter. Click the box to complete. Double-click a task to rename it. Drag the ⋮⋮ handle to reorder.
 - **Top 3**: click the ☆ star on a task. You can star 3 tasks per day.
 - **Carry over**: unfinished tasks from earlier days show in a yellow box. Move them all to today, move one, or drop the ones you no longer need. Carried tasks get a "carried 1×" label so you can see what keeps slipping.
-- **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere.
-- **Dark/light mode** and **Lock** are at the bottom of the sidebar (in the ☰ menu on your phone).
+- **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere, or click the purple **+** in the top bar.
+- **Dark/light mode** and **Lock** are the buttons at the top right (in the ☰ menu on your phone).
+- **Charts**: hover over the small charts to see the number for each day.
 
 ## Your data
 

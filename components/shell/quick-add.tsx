@@ -27,8 +27,16 @@ export function QuickAdd() {
       }
       if (e.key === "Escape") setOpen(false);
     }
+    function onOpen() {
+      setOpen(true);
+      setStatus(null);
+    }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("open-quick-add", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("open-quick-add", onOpen);
+    };
   }, []);
 
   useEffect(() => {
@@ -56,10 +64,10 @@ export function QuickAdd() {
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl border border-line bg-card p-4 shadow-2xl"
+        className="w-full max-w-lg rounded-2xl border border-line bg-card p-5 shadow-2xl"
       >
         <div className="mb-3 flex gap-2 text-sm">
-          <span className="rounded-lg bg-accent-soft px-2.5 py-1 font-medium text-accent">Task</span>
+          <span className="bg-brand rounded-lg px-2.5 py-1 font-medium">Task</span>
           <span className="rounded-lg px-2.5 py-1 text-muted/60" title="Arrives in phase 4">Idea</span>
           <span className="rounded-lg px-2.5 py-1 text-muted/60" title="Arrives in phase 3">Trade</span>
         </div>
@@ -77,7 +85,7 @@ export function QuickAdd() {
           </label>
           <div className="flex items-center gap-3">
             {status && <span className="text-accent">{status}</span>}
-            <button disabled={pending} className="rounded-lg bg-accent px-3 py-1.5 font-medium text-white disabled:opacity-60 dark:text-bg">
+            <button disabled={pending} className="bg-brand rounded-lg px-4 py-1.5 font-medium disabled:opacity-60">
               Add
             </button>
           </div>

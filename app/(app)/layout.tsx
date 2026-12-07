@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { Sidebar } from "@/components/shell/sidebar";
+import { TopBar } from "@/components/shell/topbar";
 import { QuickAdd } from "@/components/shell/quick-add";
 
 // All pages behind the password show live data, so never cache them as static pages.
@@ -7,10 +7,12 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
+  const name = process.env.USER_NAME ?? "Stijn";
+  const place = process.env.WEATHER_PLACE ?? "Hengelo";
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <Sidebar theme={theme} />
-      <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">{children}</main>
+    <div className="min-h-dvh">
+      <TopBar name={name} subtitle={`${place} · Personal dashboard`} theme={theme} />
+      <main className="mx-auto w-full max-w-[1400px] p-4 md:p-6">{children}</main>
       <QuickAdd />
     </div>
   );

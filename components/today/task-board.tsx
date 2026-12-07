@@ -11,17 +11,12 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Check, GripVertical, Plus, Star, Trash2 } from "lucide-react";
 import { addTask, deleteTask, renameTask, reorderTasks, togglePriority, toggleTask } from "@/actions/tasks";
 import { Card } from "@/components/ui";
+import { Donut } from "@/components/charts/donut";
 
 export type TaskItem = {
   id: string;
@@ -94,65 +89,86 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
     start(() => reorderTasks([...reordered, ...done].map((t) => t.id)));
   }
 
+  const doneCount = done.length;
+  const percent = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+  const slices = [
+    { label: "Priorities done", value: done.filter((t) => t.isPriority).length, color: "var(--c1)" },
+    { label: "Others done", value: done.filter((t) => !t.isPriority).length, color: "var(--c2)" },
+    { label: "Still open", value: open.length, color: "var(--c3)" },
+  ];
+
   return (
-    <>
-      <Card title="Top 3 priorities">
-        {priorities.length === 0 ? (
-          <p className="text-sm text-muted">Star up to 3 tasks below to make them today&apos;s priorities.</p>
-        ) : (
-          <ol className="space-y-2">
-            {priorities.map((t, i) => (
-              <li key={t.id} className="flex items-center gap-3">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent">
-                  {i + 1}
-                </span>
-                <CheckButton done={t.done} onClick={() => onToggle(t)} />
-                <span className={`text-lg ${t.done ? "text-muted line-through" : ""}`}>{t.title}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-        {message && <p className="mt-3 text-sm text-warn">{message}</p>}
-      </Card>
+    <div className="grid gap-6 lg:grid-cols-5">
+      <div className="space-y-6 lg:col-span-2">
+        <Card title="Today's tasks">
+          <Donut slices={slices} centerValue={`${percent}%`} centerLabel="of today's tasks done" />
+        </Card>
 
-      <Card title={`Tasks · ${open.length} open`}>
-        <AddTaskForm onAdded={(msg) => setMessage(msg)} />
-        <DndContext id="today-tasks" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={open.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-            <ul className="mt-3 divide-y divide-line">
-              {open.map((t) => (
-                <SortableTask
-                  key={t.id}
-                  task={t}
-                  onToggle={() => onToggle(t)}
-                  onStar={() => onStar(t)}
-                  onDelete={() => onDelete(t)}
-                  onRename={(title) => onRename(t, title)}
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
-        {open.length === 0 && <p className="mt-3 text-sm text-muted">Nothing open. Add a task above or press Ctrl/⌘+K.</p>}
-
-        {done.length > 0 && (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-sm text-muted">Completed ({done.length})</summary>
-            <ul className="mt-2 space-y-1">
-              {done.map((t) => (
-                <li key={t.id} className="group flex items-center gap-3 py-1">
-                  <CheckButton done onClick={() => onToggle(t)} />
-                  <span className="flex-1 text-muted line-through">{t.title}</span>
-                  <button aria-label="Delete task" onClick={() => onDelete(t)} className="text-muted opacity-0 hover:text-danger group-hover:opacity-100">
-                    <Trash2 size={16} />
-                  </button>
+        <Card title="Top 3 priorities">
+          {priorities.length === 0 ? (
+            <p className="text-sm text-muted">Star up to 3 tasks to make them today&apos;s priorities.</p>
+          ) : (
+            <ol className="space-y-3">
+              {priorities.map((t, i) => (
+                <li key={t.id} className="flex items-center gap-3 rounded-xl bg-card-hover/60 px-3 py-2.5">
+                  <span className="bg-brand grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">{i + 1}</span>
+                  <span className={`flex-1 ${t.done ? "text-muted line-through" : "font-medium"}`}>{t.title}</span>
+                  <CheckButton done={t.done} onClick={() => onToggle(t)} />
                 </li>
               ))}
-            </ul>
-          </details>
-        )}
-      </Card>
-    </>
+            </ol>
+          )}
+          {message && <p className="mt-3 text-sm text-warn">{message}</p>}
+        </Card>
+      </div>
+
+      <div className="lg:col-span-3">
+        <Card
+          title="To-do list"
+          action={<span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">{open.length} open</span>}
+        >
+          <AddTaskForm onAdded={(msg) => setMessage(msg)} />
+          <DndContext id="today-tasks" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <SortableContext items={open.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+              <ul className="mt-3 divide-y divide-line">
+                {open.map((t) => (
+                  <SortableTask
+                    key={t.id}
+                    task={t}
+                    onToggle={() => onToggle(t)}
+                    onStar={() => onStar(t)}
+                    onDelete={() => onDelete(t)}
+                    onRename={(title) => onRename(t, title)}
+                  />
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
+          {open.length === 0 && <p className="mt-3 text-sm text-muted">Nothing open. Add a task above or press Ctrl/⌘+K.</p>}
+
+          {done.length > 0 && (
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm text-muted">Completed ({done.length})</summary>
+              <ul className="mt-2 space-y-1">
+                {done.map((t) => (
+                  <li key={t.id} className="group flex items-center gap-3 py-1">
+                    <CheckButton done onClick={() => onToggle(t)} />
+                    <span className="flex-1 text-muted line-through">{t.title}</span>
+                    <button
+                      aria-label="Delete task"
+                      onClick={() => onDelete(t)}
+                      className="text-muted opacity-0 hover:text-danger group-hover:opacity-100"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </Card>
+      </div>
+    </div>
   );
 }
 
@@ -162,7 +178,7 @@ function CheckButton({ done, onClick }: { done: boolean; onClick: () => void }) 
       aria-label={done ? "Mark as not done" : "Mark as done"}
       onClick={onClick}
       className={`grid size-5 shrink-0 place-items-center rounded-md border transition-colors ${
-        done ? "border-accent bg-accent text-white dark:text-bg" : "border-muted/60 hover:border-accent"
+        done ? "bg-brand border-transparent" : "border-muted/60 hover:border-accent"
       }`}
     >
       {done && <Check size={14} strokeWidth={3} />}
@@ -266,11 +282,7 @@ function AddTaskForm({ onAdded }: { onAdded: (message: string | null) => void })
         placeholder="Add a task…"
         className="flex-1 rounded-lg border border-line bg-bg px-3 py-2 outline-none focus:border-accent"
       />
-      <button
-        disabled={pending}
-        aria-label="Add task"
-        className="grid place-items-center rounded-lg bg-accent px-3 text-white disabled:opacity-60 dark:text-bg"
-      >
+      <button disabled={pending} aria-label="Add task" className="grid place-items-center bg-brand rounded-xl px-3 disabled:opacity-60">
         <Plus size={18} />
       </button>
     </form>

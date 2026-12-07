@@ -17,7 +17,7 @@ export function CarryOver({ tasks }: { tasks: OldTask[] }) {
           <button
             disabled={pending}
             onClick={() => start(() => carryOverTasks())}
-            className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60 dark:text-bg"
+            className="bg-brand rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-60"
           >
             Move all to today
           </button>

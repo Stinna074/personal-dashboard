@@ -18,7 +18,7 @@ export function LoginForm() {
       {error && <p className="text-sm text-danger">{error}</p>}
       <button
         disabled={pending}
-        className="w-full rounded-lg bg-accent px-3 py-2 font-medium text-white disabled:opacity-60 dark:text-bg"
+        className="bg-brand w-full rounded-lg px-3 py-2 font-medium disabled:opacity-60"
       >
         {pending ? "Checking…" : "Unlock"}
       </button>

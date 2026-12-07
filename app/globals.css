@@ -3,31 +3,46 @@
 /* Dark mode is switched with a "dark" class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Calm color palette. Light values first, dark values in .dark. */
+/* Colour theme. Light values first, dark values in .dark.
+   --c1..--c3 are the chart colours (checked for colour-blind separation). */
 :root {
-  --bg: #f6f7f9;
+  --bg: #eef0fa;
+  --bg-glow: #e2e5fb;
   --card: #ffffff;
-  --card-hover: #f1f3f6;
-  --line: #e3e6eb;
-  --fg: #1c2230;
-  --muted: #6b7385;
-  --accent: #3f7d6e;
-  --accent-soft: #e3f0ec;
-  --danger: #c2504a;
-  --warn: #b7862b;
+  --card-hover: #f3f4fd;
+  --line: #e2e5f4;
+  --fg: #1d2150;
+  --muted: #6b7099;
+  --accent: #5b4ff0;
+  --accent-soft: #ecebfe;
+  --grad-from: #7b5cff;
+  --grad-to: #4f7bff;
+  --danger: #d6455d;
+  --warn: #b7791f;
+  --c1: #7c5cf0;
+  --c2: #0e9fbb;
+  --c3: #d9468e;
+  --shadow: 0 10px 30px -12px rgba(40, 44, 110, 0.18);
 }
 
 .dark {
-  --bg: #0f1216;
-  --card: #161a20;
-  --card-hover: #1c2129;
-  --line: #262c35;
-  --fg: #e4e7ec;
-  --muted: #8b93a3;
-  --accent: #6fb3a0;
-  --accent-soft: #1b2a27;
-  --danger: #e07a73;
-  --warn: #d9ad5b;
+  --bg: #1a1d3a;
+  --bg-glow: #2a2f66;
+  --card: #252a4d;
+  --card-hover: #2d335c;
+  --line: #343a6b;
+  --fg: #eceefb;
+  --muted: #9aa0c8;
+  --accent: #9b8bff;
+  --accent-soft: #33366e;
+  --grad-from: #7b5cff;
+  --grad-to: #4f7bff;
+  --danger: #ff7a90;
+  --warn: #f5c04e;
+  --c1: #9b7bf7;
+  --c2: #1199b3;
+  --c3: #e45a9c;
+  --shadow: 0 18px 40px -18px rgba(5, 6, 25, 0.8);
 }
 
 @theme inline {
@@ -41,7 +56,20 @@
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-warn: var(--warn);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
   --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Purple-to-blue gradient used for primary buttons and the active menu item. */
+@utility bg-brand {
+  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
+  color: #fff;
+}
+
+@utility card-shadow {
+  box-shadow: var(--shadow);
 }
 
 html {
@@ -52,6 +80,10 @@ html.dark {
 }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, var(--bg-glow), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, var(--bg-glow), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--fg);
 }
