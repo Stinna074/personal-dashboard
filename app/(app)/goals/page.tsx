@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { db } from "@/lib/db";
 import { todayKey } from "@/lib/dates";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, WidePage, statRow } from "@/components/ui";
 import { Ring } from "@/components/charts/ring";
 import { GoalsBoard, type GoalView } from "@/components/goals/goals-ui";
 
@@ -89,9 +89,11 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
     `rounded-full px-3 py-1 text-xs transition-colors ${on ? "bg-brand font-medium" : "border border-line text-muted hover:bg-card-hover hover:text-fg"}`;
 
   return (
-    <div className="space-y-6">
+    <WidePage
+      aside={
+        <>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader title="Goals & OKRs" subtitle="Yearly goals → quarterly objectives → measurable key results." />
+        <PageHeader kicker="Year · quarter · key result" title="Goals" subtitle="Each yearly goal splits into quarterly objectives with measurable key results." />
         <div className="mb-6 flex items-center gap-2">
           <Link href={href(year - 1, "all")} aria-label="Previous year" className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg">
             <ChevronLeft size={18} />
@@ -115,24 +117,28 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
         ))}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className={statRow}>
         {[
           { label: quarter ? `Q${quarter} progress` : `${year} progress`, value: `${qProgress}%`, pct: qProgress, color: "var(--c1)", note: `Average of ${qKRs.length} key results` },
           { label: "Key results on track", value: `${onTrack}/${qKRs.length}`, pct: qKRs.length ? (onTrack / qKRs.length) * 100 : 0, color: "var(--c2)", note: "Compared with how far the quarter is" },
           { label: "Linked work done", value: String(linked), pct: Math.min(linked, 100), color: "var(--c3)", note: "Tasks done + habit check-ins on linked key results" },
         ].map((s) => (
-          <section key={s.label} className="card-shadow flex items-center gap-4 rounded-2xl border border-line bg-card p-5">
+          <section key={s.label} className="flex items-center gap-4 rounded-xl border border-line bg-card p-5">
             <Ring percent={s.pct} color={s.color} size={64} />
             <div>
-              <div className="text-2xl font-bold tabular-nums">{s.value}</div>
+              <div className="figure text-3xl">{s.value}</div>
               <div className="font-medium">{s.label}</div>
               <div className="text-xs text-muted">{s.note}</div>
             </div>
           </section>
         ))}
       </div>
-
-      <GoalsBoard goals={view} year={year} quarter={quarter} options={{ habits, projects, tasks: openTasks }} />
-    </div>
+        </>
+      }
+    >
+      <div className="xl:col-span-12">
+        <GoalsBoard goals={view} year={year} quarter={quarter} options={{ habits, projects, tasks: openTasks }} />
+      </div>
+    </WidePage>
   );
 }

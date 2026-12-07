@@ -154,12 +154,12 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30 md:bg-transparent" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#1e120b]/55 md:bg-transparent" onClick={() => setOpen(false)}>
           <aside
             role="dialog"
             aria-label="Assistant"
             onClick={(e) => e.stopPropagation()}
-            className="card-shadow flex h-full w-full flex-col border-l border-line bg-card md:my-4 md:mr-4 md:h-[calc(100%-2rem)] md:w-[440px] md:rounded-2xl md:border"
+            className="flex h-full w-full flex-col border-l shadow-2xl shadow-black/20 border-line bg-card md:my-4 md:mr-4 md:h-[calc(100%-2rem)] md:w-[440px] md:rounded-2xl md:border"
           >
             <header className="flex items-center gap-3 border-b border-line px-4 py-3">
               <span className="bg-brand flex h-9 w-9 items-center justify-center rounded-xl">
@@ -293,7 +293,7 @@ function ProposalCard({ proposal: p, onConfirm, onDismiss }: { proposal: Proposa
             </button>
           </>
         ) : p.status === "saved" ? (
-          <span className="flex items-center gap-1 text-xs font-medium text-emerald-500">
+          <span className="flex items-center gap-1 text-xs font-medium text-good">
             <Check size={14} /> Saved{p.note ? ` · ${p.note}` : ""}
           </span>
         ) : (

@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { addDays, dayKey, formatDay, todayKey, weekStart } from "@/lib/dates";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, WidePage, statRow } from "@/components/ui";
 import { StatCard } from "@/components/stat-card";
 import { ContentBoard } from "@/components/business/content-board";
 import { Projects } from "@/components/business/projects";
@@ -30,10 +30,12 @@ export default async function BusinessPage() {
   const openInbox = inbox.filter((i) => !i.processed).length;
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Business & content" subtitle="TikTok pipeline, side projects and your ideas inbox." />
+    <WidePage
+      aside={
+        <>
+      <PageHeader kicker="Content · projects · ideas" title="Business" subtitle="TikTok pipeline, side projects and the ideas inbox." />
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className={statRow}>
         <StatCard title="Posted this month" value={String(postedThisMonth)} note="Bars: videos posted per week (8 weeks)" chart={{ kind: "bar", color: "var(--c1)", unit: " videos", points: postsPerWeek }} />
         <StatCard
           title="In the pipeline"
@@ -46,17 +48,19 @@ export default async function BusinessPage() {
             points: ["idea", "script", "filmed", "posted"].map((s) => ({ label: s[0].toUpperCase() + s.slice(1), value: items.filter((i) => i.stage === s).length })),
           }}
         />
-        <section className="card-shadow rounded-2xl border border-line bg-card p-5">
-          <div className="text-3xl font-bold tabular-nums">{activeProjects.length}</div>
-          <div className="mt-0.5 font-medium">Active projects</div>
-          <p className="mt-1 text-xs text-muted">
-            {overdue > 0 ? <span className="font-medium text-rose-400">{overdue} past deadline · </span> : null}
+        <section className="rounded-xl border border-line bg-card p-5 uw:p-6">
+          <h2 className="label-caps font-mono text-muted">Active projects</h2>
+          <div className="figure mt-3 text-5xl leading-none uw:text-6xl">{activeProjects.length}</div>
+          <p className="mt-2 text-xs text-muted">
+            {overdue > 0 ? <span className="font-medium text-danger">{overdue} past deadline · </span> : null}
             {openInbox} ideas waiting in the inbox
           </p>
         </section>
       </div>
-
-      <Card title="TikTok content board" action={<span className="text-xs text-muted">Drag cards between columns, or use the arrows</span>}>
+        </>
+      }
+    >
+      <Card className="xl:col-span-12 uw:col-span-8" title="TikTok content board" action={<span className="text-xs text-muted">Drag cards between columns, or use the arrows</span>}>
         <ContentBoard
           today={today}
           accounts={accounts.map((a) => ({ id: a.id, name: a.name, handle: a.handle }))}
@@ -64,18 +68,16 @@ export default async function BusinessPage() {
         />
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-5">
-        <Card title="Side projects" className="xl:col-span-3">
+        <Card title="Side projects" className="xl:col-span-7 uw:col-span-4 uw:row-span-2">
           <Projects
             today={today}
             keyResults={keyResults.map((k) => ({ id: k.id, title: `${k.title} (Q${k.objective.quarter})` }))}
             projects={projects.map((p) => ({ id: p.id, name: p.name, status: p.status, nextAction: p.nextAction, deadline: p.deadline, keyResultId: p.keyResultId, openTasks: p.tasks.length }))}
           />
         </Card>
-        <Card title="Ideas inbox" className="xl:col-span-2">
+        <Card title="Ideas inbox" className="xl:col-span-5 uw:col-span-8">
           <Inbox items={inbox.map((i) => ({ id: i.id, text: i.text, processed: i.processed, created: formatDay(dayKey(i.createdAt)) }))} />
         </Card>
-      </div>
-    </div>
+    </WidePage>
   );
 }

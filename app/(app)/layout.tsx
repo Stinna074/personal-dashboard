@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { TopBar } from "@/components/shell/topbar";
+import { Rail } from "@/components/shell/rail";
 import { QuickAdd } from "@/components/shell/quick-add";
 import { Assistant } from "@/components/assistant/assistant";
 import { aiConfigured } from "@/lib/ai/client";
@@ -12,9 +12,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const name = process.env.USER_NAME ?? "Stijn";
   const place = process.env.WEATHER_PLACE ?? "Hengelo";
   return (
-    <div className="min-h-dvh">
-      <TopBar name={name} subtitle={`${place} · Personal dashboard`} theme={theme} />
-      <main className="mx-auto w-full max-w-[1400px] p-4 pb-24 md:p-6 md:pb-24">{children}</main>
+    <div className="min-h-dvh md:flex">
+      <Rail name={name} place={place} theme={theme} />
+      {/* No max width: on an ultrawide screen the pages use the full width. */}
+      <main className="min-w-0 flex-1 px-4 pt-6 pb-24 md:px-8 md:pt-8 uw:px-12 uw:pt-10">{children}</main>
       <QuickAdd />
       <Assistant configured={aiConfigured()} />
     </div>

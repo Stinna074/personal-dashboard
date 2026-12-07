@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { addDays, addMonths, formatDayLong, formatMonth, todayKey } from "@/lib/dates";
 import { dailyConsistency, getHabits, monthHeatmap } from "@/lib/stats/habits";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, WidePage, statRow } from "@/components/ui";
 import { StatCard } from "@/components/stat-card";
 import { HabitChecklist } from "@/components/habits/habit-checklist";
 import { HabitHeatmap } from "@/components/habits/habit-heatmap";
@@ -66,10 +66,12 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
     }));
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Habits & health" subtitle="Small wins, every day." />
+    <WidePage
+      aside={
+        <>
+      <PageHeader kicker={formatDayLong(today)} title="Habits & health" subtitle="Daily check-offs, sleep, workouts and journal." />
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className={statRow}>
         <StatCard
           title="Daily habits today"
           value={`${doneToday}/${daily.length}`}
@@ -90,9 +92,10 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
           chart={{ kind: "bar", color: "var(--c3)", unit: " h", points: sleepPoints }}
         />
       </div>
-
-      <div className="grid gap-6 xl:grid-cols-12">
-        <div className="space-y-6 xl:col-span-7">
+        </>
+      }
+    >
+        <div className="space-y-6 xl:col-span-7 uw:col-span-4">
           <Card title="Today" action={<span className="text-sm text-muted">{doneToday} of {daily.length} done</span>}>
             <HabitChecklist habits={toChecklist(daily)} />
           </Card>
@@ -102,7 +105,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
             </Card>
           )}
         </div>
-        <div className="xl:col-span-5">
+        <div className="xl:col-span-5 uw:col-span-4">
           <Card title="Monthly heatmap">
             <HabitHeatmap
               cells={monthHeatmap(habits, month, today, selected?.id)}
@@ -117,9 +120,8 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
             />
           </Card>
         </div>
-      </div>
 
-      <Card title="Health log">
+      <Card title="Health log" className="xl:col-span-12 uw:col-span-4">
         <HealthLog
           day={logDay}
           dayLabel={logDay === today ? `Today · ${formatDayLong(logDay).split(" ")[1]}` : formatDayLong(logDay)}
@@ -132,11 +134,11 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
         />
       </Card>
 
-      <Card title="Manage habits">
+      <Card title="Manage habits" className="xl:col-span-12">
         <HabitManager
           habits={allHabits.map((h) => ({ id: h.id, name: h.name, frequency: h.frequency, targetPerWeek: h.targetPerWeek, active: h.active }))}
         />
       </Card>
-    </div>
+    </WidePage>
   );
 }

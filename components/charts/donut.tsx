@@ -50,7 +50,7 @@ export function Donut({ slices, centerValue, centerLabel }: { slices: Slice[]; c
         </svg>
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
           <div>
-            <div className="text-3xl font-bold tabular-nums">{hover === null ? centerValue : slices[hover].value}</div>
+            <div className="figure text-4xl">{hover === null ? centerValue : slices[hover].value}</div>
             <div className="mt-1 max-w-[100px] text-[11px] leading-tight text-muted">{hover === null ? centerLabel : slices[hover].label}</div>
           </div>
         </div>

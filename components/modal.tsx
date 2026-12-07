@@ -11,7 +11,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 pt-[6vh]" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#1e120b]/55 p-4 pt-[6vh]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-label={title}

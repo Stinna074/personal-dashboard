@@ -111,7 +111,7 @@ export function QuickAdd() {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-[15vh]" onClick={() => setOpen(false)}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-[#1e120b]/55 p-4 pt-[15vh]" onClick={() => setOpen(false)}>
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}

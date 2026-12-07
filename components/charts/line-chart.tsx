@@ -70,7 +70,7 @@ export function LineChart({
       >
         <defs>
           <linearGradient id={`lf-${id}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.35" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.18" />
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -116,7 +116,7 @@ export function LineChart({
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs shadow-lg"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs"
           style={{ left: `${(pts[hover].x / W) * 100}%` }}
         >
           <div className="text-muted">{points[hover].label}</div>

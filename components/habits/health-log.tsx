@@ -46,7 +46,7 @@ export function HealthLog({
         )}
       </div>
       {/* key={day} resets the forms when you switch days */}
-      <div key={day} className="grid gap-6 lg:grid-cols-3">
+      <div key={day} className="grid gap-6 lg:grid-cols-3 uw:grid-cols-1">
         <SleepForm day={day} hours={sleepHours} quality={sleepQuality} />
         <WorkoutForm day={day} workouts={workouts} />
         <JournalForm day={day} text={journal} />

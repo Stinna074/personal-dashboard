@@ -21,7 +21,7 @@ const STAGES: { key: Stage; label: string; color: string }[] = [
   { key: "idea", label: "Idea", color: "var(--c1)" },
   { key: "script", label: "Script", color: "var(--c2)" },
   { key: "filmed", label: "Filmed", color: "var(--c3)" },
-  { key: "posted", label: "Posted", color: "#10b981" },
+  { key: "posted", label: "Posted", color: "var(--good)" },
 ];
 const dmy = (d: string) => d.split("-").reverse().join("-");
 
@@ -117,7 +117,7 @@ export function ContentBoard({ items: initial, accounts, today }: { items: Conte
                         <span>Posted {dmy(i.postedDay)}</span>
                       ) : (
                         i.plannedDay && (
-                          <span className={`flex items-center gap-1 ${i.plannedDay < today ? "text-rose-400" : ""}`}>
+                          <span className={`flex items-center gap-1 ${i.plannedDay < today ? "text-danger" : ""}`}>
                             <CalendarDays size={12} /> {dmy(i.plannedDay)}
                           </span>
                         )

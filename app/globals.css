@@ -1,48 +1,57 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
 
 /* Dark mode is switched with a "dark" class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Colour theme. Light values first, dark values in .dark.
-   --c1..--c3 are the chart colours (checked for colour-blind separation). */
+/* Two base colours: espresso #3B2418 and paper #F2E8DA.
+   Light mode = brown ink on paper, dark mode = paper ink on espresso.
+   --c1..--c3 are the chart colours: rust, deep teal and ochre. They differ in
+   hue and in lightness, so they stay apart for colour-blind eyes. */
 :root {
-  --bg: #eef0fa;
-  --bg-glow: #e2e5fb;
-  --card: #ffffff;
-  --card-hover: #f3f4fd;
-  --line: #e2e5f4;
-  --fg: #1d2150;
-  --muted: #6b7099;
-  --accent: #5b4ff0;
-  --accent-soft: #ecebfe;
-  --grad-from: #7b5cff;
-  --grad-to: #4f7bff;
-  --danger: #d6455d;
-  --warn: #b7791f;
-  --c1: #7c5cf0;
-  --c2: #0e9fbb;
-  --c3: #d9468e;
-  --shadow: 0 10px 30px -12px rgba(40, 44, 110, 0.18);
+  --espresso: #3b2418;
+  --paper: #f2e8da;
+
+  --bg: #f2e8da;
+  --card: #f8f2e9;
+  --card-hover: #ebdfcd;
+  --line: #d9c8b2;
+  --fg: #3b2418;
+  --muted: #7d6656;
+  --accent: #a8441e;
+  --accent-soft: #e7d6c0;
+  --ink: #3b2418; /* solid buttons and the active nav item */
+  --on-ink: #f2e8da;
+  --danger: #b23a2a;
+  --good: #4f7a3a;
+  --warn: #a87414;
+  --c1: #a8441e;
+  --c2: #3e6d6a;
+  --c3: #c9962f;
+  --shadow: none;
+  --grain-opacity: 0.35;
 }
 
 .dark {
-  --bg: #1a1d3a;
-  --bg-glow: #2a2f66;
-  --card: #252a4d;
-  --card-hover: #2d335c;
-  --line: #343a6b;
-  --fg: #eceefb;
-  --muted: #9aa0c8;
-  --accent: #9b8bff;
-  --accent-soft: #33366e;
-  --grad-from: #7b5cff;
-  --grad-to: #4f7bff;
-  --danger: #ff7a90;
-  --warn: #f5c04e;
-  --c1: #9b7bf7;
-  --c2: #1199b3;
-  --c3: #e45a9c;
-  --shadow: 0 18px 40px -18px rgba(5, 6, 25, 0.8);
+  --bg: #3b2418;
+  --card: #442c1f;
+  --card-hover: #4f3527;
+  --line: #5f4434;
+  --fg: #f2e8da;
+  --muted: #bca894;
+  --accent: #e8875a;
+  --accent-soft: #563a2b;
+  --ink: #f2e8da;
+  --on-ink: #3b2418;
+  --danger: #f08a6e;
+  --good: #a9c785;
+  --warn: #e7b65a;
+  --c1: #e8875a;
+  --c2: #84bdb5;
+  --c3: #e7b65a;
+  --grain-opacity: 0.5;
 }
 
 @theme inline {
@@ -54,22 +63,58 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
   --color-danger: var(--danger);
+  --color-good: var(--good);
   --color-warn: var(--warn);
   --color-c1: var(--c1);
   --color-c2: var(--c2);
   --color-c3: var(--c3);
-  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, ui-monospace, monospace;
 }
 
-/* Purple-to-blue gradient used for primary buttons and the active menu item. */
+@theme {
+  /* Tighter corners everywhere: the paper look has almost square cards. */
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.375rem;
+
+  /* Ultrawide monitors: uw = 2560 px and wider, uwx = 3800 px and wider
+     (a 49 inch 5120 x 1440 screen at 100-125 % scaling). */
+  --breakpoint-uw: 160rem;
+  --breakpoint-uwx: 237.5rem;
+}
+
+/* Solid button / active state: ink colour with paper text. */
 @utility bg-brand {
-  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  color: #fff;
+  background-color: var(--ink);
+  color: var(--on-ink);
 }
 
 @utility card-shadow {
   box-shadow: var(--shadow);
+}
+
+/* Small uppercase label used for card titles and captions. */
+@utility label-caps {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Large serif figure for key numbers. */
+@utility figure {
+  font-family: var(--font-serif);
+  font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0;
+  font-weight: 380;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 html {
@@ -80,10 +125,55 @@ html.dark {
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 85% -10%, var(--bg-glow), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, var(--bg-glow), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background-color: var(--bg);
   color: var(--fg);
+  font-feature-settings: "ss01";
+}
+
+/* Fine paper grain over the whole page. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.14 0 0 0 0 0.09 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark body::before {
+  mix-blend-mode: soft-light;
+}
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-variation-settings: "opsz" 72, "SOFT" 30;
+    font-weight: 450;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+
+  /* A 49 inch 5120 x 1440 screen sits further away: scale all text up a little. */
+  @media (min-width: 237.5rem) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+}
+
+/* Thin scrollbars that match the paper. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }

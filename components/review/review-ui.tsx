@@ -69,7 +69,7 @@ export function ReflectionForm({ week, initial }: { week: string; initial: Revie
           {pending ? "Saving…" : "Save answers"}
         </button>
         {saved && (
-          <span className="flex items-center gap-1 text-sm text-emerald-500">
+          <span className="flex items-center gap-1 text-sm text-good">
             <Check size={16} /> Saved
           </span>
         )}

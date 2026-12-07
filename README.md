@@ -6,7 +6,7 @@ One web app to plan your day, track habits, run your side businesses and trading
 
 | Phase | Module | Status |
 |---|---|---|
-| 0 | Setup: password lock, top bar navigation, dark/light mode | ✅ |
+| 0 | Setup: password lock, side rail navigation, espresso/paper themes | ✅ |
 | 1 | Today: stats with charts, weather, Stoic quote, focus, top 3, tasks | ✅ |
 | 2 | Habits & health: check-offs, streaks, heatmap, sleep, workouts, journal | ✅ |
 | 3 | Trading journal with prop account risk (Lucid 25K Flex) | ✅ |
@@ -162,7 +162,7 @@ You pay per use. With the default model a question to the assistant costs roughl
 - **Tasks**: type in "Add a task…" and press Enter. Click the box to complete. Double-click a task to rename it. Drag the ⋮⋮ handle to reorder.
 - **Top 3**: click the ☆ star on a task. You can star 3 tasks per day.
 - **Carry over**: unfinished tasks from earlier days show in a yellow box. Move them all to today, move one, or drop the ones you no longer need. Carried tasks get a "carried 1×" label so you can see what keeps slipping.
-- **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere, or click the purple **+** in the top bar.
+- **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere, or click **+ Quick add** at the bottom of the menu on the left.
 - **Dark/light mode** and **Lock** are the buttons at the top right (in the ☰ menu on your phone).
 - **Charts**: hover over the small charts to see the number for each day.
 
@@ -203,7 +203,7 @@ You pay per use. With the default model a question to the assistant costs roughl
 
 ## How to use the AI assistant
 
-- Click the purple ✦ button at the bottom right, or press `Ctrl+J`, on any page.
+- Click the round ✦ button at the bottom right, or press `Ctrl+J`, on any page.
 - Ask anything about your data: "How did my trading go this week?", "Which habit am I slipping on?", "What's on my calendar tomorrow?", "Plan my tomorrow with 3 tasks".
 - It reads your tasks, calendar, habits, sleep, journal, trades, money, content and goals. It cannot change anything by itself: when it suggests a task or journal entry you get a card with **Confirm** and **Dismiss**. Only Confirm saves it.
 - The 🗑 button clears the conversation.
@@ -253,3 +253,11 @@ Folder overview: `app/` pages, `components/` UI pieces, `actions/` functions tha
 
 - **Small VPS**: works as is (`npm run build && npm start`).
 - **Vercel**: its disk is not permanent, so the SQLite file would be lost. Switch the database to Turso or Postgres first.
+
+---
+
+## Design
+
+- Two colours carry the whole look: espresso `#3B2418` and paper `#F2E8DA`. Light mode is brown ink on paper, dark mode is paper ink on espresso. Switch with the sun/moon button in the left menu.
+- Fonts: Fraunces (headings and big numbers), Instrument Sans (text), JetBrains Mono (small labels). They are installed with `npm install`, so they also work offline.
+- Ultrawide screens (2560 px and wider, such as a 49 inch 5120 × 1440 monitor): the menu shows labels, Today spreads over five columns, and every other page puts its title and key numbers in a column on the left with the rest next to it. From 3800 px wide all text is 12.5 % larger.

@@ -12,10 +12,10 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`card-shadow rounded-2xl border border-line bg-card p-5 ${className}`}>
+    <section className={`rounded-xl border border-line bg-card p-5 uw:p-6 ${className}`}>
       {(title || action) && (
-        <div className="mb-4 flex items-center justify-between gap-2">
-          {title && <h2 className="font-semibold">{title}</h2>}
+        <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
+          {title && <h2 className="label-caps flex items-center gap-2 font-mono text-muted [&_svg]:text-accent">{title}</h2>}
           {action}
         </div>
       )}
@@ -24,11 +24,12 @@ export function Card({
   );
 }
 
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+export function PageHeader({ title, subtitle, kicker }: { title: string; subtitle?: string; kicker?: string }) {
   return (
     <header className="mb-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+      {kicker && <div className="label-caps mb-2 text-muted">{kicker}</div>}
+      <h1 className="text-4xl leading-none md:text-5xl">{title}</h1>
+      {subtitle && <p className="mt-2 max-w-2xl text-muted">{subtitle}</p>}
     </header>
   );
 }
@@ -47,3 +48,20 @@ export function ComingSoon({ title, phase, items }: { title: string; phase: numb
     </>
   );
 }
+
+/**
+ * Page frame. On normal screens everything stacks. On ultrawide screens (uw)
+ * the header and key numbers become a left column and the rest of the page
+ * flows in a 12-column grid to the right, so less scrolling is needed.
+ */
+export function WidePage({ aside, children }: { aside: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="space-y-6 uw:grid uw:grid-cols-[minmax(0,1fr)_minmax(0,3.4fr)] uw:items-start uw:gap-8 uw:space-y-0">
+      <div className="space-y-6 uw:sticky uw:top-10">{aside}</div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 uw:gap-8">{children}</div>
+    </div>
+  );
+}
+
+/** Row of stat cards: three across on tablets, stacked in the ultrawide side column. */
+export const statRow = "grid grid-cols-1 gap-6 md:grid-cols-3 uw:grid-cols-1";

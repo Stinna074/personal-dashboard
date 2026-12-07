@@ -26,7 +26,7 @@ export async function Agenda({ today }: { today: string }) {
     <div className="space-y-4">
       <EventList events={todays} empty="Nothing in your calendar today." now={now} />
       <div>
-        <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Tomorrow · {formatDayLong(tomorrow)}</h3>
+        <h3 className="mb-2 label-caps text-muted">Tomorrow · {formatDayLong(tomorrow)}</h3>
         <EventList events={tomorrows} empty="Nothing planned tomorrow." now={now} dim />
       </div>
     </div>

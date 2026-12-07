@@ -60,7 +60,7 @@ export function HabitChecklist({ habits: initial, compact = false }: { habits: C
             onClick={() => toggle(h)}
             aria-label={h.doneToday ? `Uncheck ${h.name}` : `Check off ${h.name}`}
             className={`grid size-8 shrink-0 place-items-center rounded-full border-2 transition-all ${
-              h.doneToday ? "bg-brand border-transparent shadow-md shadow-indigo-500/30" : "border-muted/50 hover:border-accent"
+              h.doneToday ? "bg-brand border-transparent" : "border-muted/50 hover:border-accent"
             }`}
           >
             {h.doneToday && <Check size={16} strokeWidth={3} />}

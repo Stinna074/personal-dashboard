@@ -8,7 +8,7 @@ type OldTask = { id: string; title: string; day: string };
 export function CarryOver({ tasks }: { tasks: OldTask[] }) {
   const [pending, start] = useTransition();
   return (
-    <section className="rounded-2xl border border-warn/40 bg-warn/10 p-5">
+    <section className="rounded-xl border border-dashed border-warn bg-warn/5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-medium">
           {tasks.length} unfinished {tasks.length === 1 ? "task" : "tasks"} from earlier days

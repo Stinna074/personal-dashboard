@@ -99,7 +99,7 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
   ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-5">
+    <div className="grid gap-6 lg:grid-cols-5 uw:grid-cols-1 uwx:grid-cols-5">
       <div className="space-y-6 lg:col-span-2">
         <Card title="Today's tasks">
           <Donut slices={slices} centerValue={`${percent}%`} centerLabel="of today's tasks done" />
@@ -111,8 +111,8 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
           ) : (
             <ol className="space-y-3">
               {priorities.map((t, i) => (
-                <li key={t.id} className="flex items-center gap-3 rounded-xl bg-card-hover/60 px-3 py-2.5">
-                  <span className="bg-brand grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">{i + 1}</span>
+                <li key={t.id} className="flex items-center gap-3 border-b border-line pb-3 last:border-0 last:pb-0">
+                  <span className="figure w-6 shrink-0 text-3xl italic leading-none text-accent">{i + 1}</span>
                   <span className={`flex-1 ${t.done ? "text-muted line-through" : "font-medium"}`}>{t.title}</span>
                   <CheckButton done={t.done} onClick={() => onToggle(t)} />
                 </li>
@@ -126,7 +126,7 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
       <div className="lg:col-span-3">
         <Card
           title="To-do list"
-          action={<span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">{open.length} open</span>}
+          action={<span className="label-caps text-accent">{open.length} open</span>}
         >
           <AddTaskForm onAdded={(msg) => setMessage(msg)} />
           <DndContext id="today-tasks" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

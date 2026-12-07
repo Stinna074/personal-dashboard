@@ -1,6 +1,6 @@
 // Small progress ring for a single value (0-100%).
 export function Ring({ percent, color, size = 52, children }: { percent: number; color: string; size?: number; children?: React.ReactNode }) {
-  const stroke = 6;
+  const stroke = 4;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(100, percent));
@@ -15,7 +15,7 @@ export function Ring({ percent, color, size = 52, children }: { percent: number;
           fill="none"
           stroke={color}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={`${(p / 100) * c} ${c}`}
         />
       </svg>

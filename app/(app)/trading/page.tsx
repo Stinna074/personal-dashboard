@@ -3,7 +3,7 @@ import { AlertTriangle, Lock, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { addDays, shortDayLabel, todayKey } from "@/lib/dates";
 import { accountStats, money, pnlCurve } from "@/lib/stats/trading";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, WidePage, statRow } from "@/components/ui";
 import { StatCard } from "@/components/stat-card";
 import { LineChart } from "@/components/charts/line-chart";
 import { AddTradeButton, TradeJournal } from "@/components/trading/journal";
@@ -92,9 +92,11 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
     `rounded-full px-3 py-1 text-xs transition-colors ${on ? "bg-brand font-medium" : "border border-line text-muted hover:bg-card-hover hover:text-fg"}`;
 
   return (
-    <div className="space-y-6">
+    <WidePage
+      aside={
+        <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageHeader title="Trading" subtitle="NQ / MNQ journal and prop account risk." />
+        <PageHeader kicker="NQ · MNQ" title="Trading" subtitle="Trade journal and prop account risk." />
         <AddTradeButton {...options} />
       </div>
 
@@ -116,12 +118,13 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
         ))}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className={statRow}>
         <StatCard
           title="Net P&L"
           value={money(net, { sign: true })}
           note={`${trades.length} trades · ${RANGES[range].toLowerCase()}`}
           trend={trades.length ? (net >= 0 ? "up" : "down") : undefined}
+          trendLabel={net >= 0 ? "profit" : "loss"}
           chart={{ kind: "area", color: "var(--c1)", unit: " $", points: curve.length ? curve : [{ label: "–", value: 0 }, { label: "–", value: 0 }] }}
         />
         <StatCard
@@ -137,14 +140,16 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
           chart={{ kind: "bar", color: "var(--c3)", unit: " trades", points: perDayCount.length ? perDayCount : [{ label: "–", value: 0 }] }}
         />
       </div>
-
+        </>
+      }
+    >
       {/* Account risk */}
       {accountCards.length === 0 ? (
-        <Card title="Accounts">
+        <Card title="Accounts" className="xl:col-span-12 uw:col-span-6">
           <p className="text-sm text-muted">Add your prop account below to start logging trades.</p>
         </Card>
       ) : (
-        <div className={`grid gap-6 ${accountCards.length > 1 ? "lg:grid-cols-2" : ""}`}>
+        <div className={`grid gap-6 xl:col-span-12 uw:col-span-6 ${accountCards.length > 1 ? "lg:grid-cols-2 uw:grid-cols-1 uwx:grid-cols-2" : ""}`}>
           {accountCards.map(({ account: a, stats: s }) => {
             const ddUsed = Math.min(Math.max(1 - s.distanceToMll / a.maxDrawdown, 0), 1);
             const danger = s.distanceToMll <= a.maxDrawdown * 0.25;
@@ -155,15 +160,15 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
                 title={a.name}
                 action={
                   s.locked ? (
-                    <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-500">
+                    <span className="flex items-center gap-1 rounded-full bg-good/15 px-2.5 py-0.5 text-xs font-medium text-good">
                       <Lock size={12} /> Drawdown locked
                     </span>
                   ) : danger ? (
-                    <span className="flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-medium text-rose-400">
+                    <span className="flex items-center gap-1 rounded-full bg-danger/15 px-2.5 py-0.5 text-xs font-medium text-danger">
                       <AlertTriangle size={12} /> Close to limit
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-500">
+                    <span className="flex items-center gap-1 rounded-full bg-good/15 px-2.5 py-0.5 text-xs font-medium text-good">
                       <ShieldCheck size={12} /> Safe
                     </span>
                   )
@@ -201,10 +206,10 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 xl:col-span-12 uw:col-span-6">
         <Card title="Recurring mistakes" action={<span className="text-xs text-muted">{RANGES[range]}</span>}>
           {mistakeStats.length === 0 ? (
-            <p className="text-sm text-muted">No mistakes tagged in this period. 👏</p>
+            <p className="text-sm text-muted">No mistakes tagged in this period.</p>
           ) : (
             <ul className="space-y-3">
               {mistakeStats.map((m) => (
@@ -249,7 +254,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
                     <td className="py-2 text-right tabular-nums">{s.count}</td>
                     <td className="py-2 text-right tabular-nums">{s.winRate}%</td>
                     <td className="py-2 text-right tabular-nums">{s.avgR !== null ? `${s.avgR.toFixed(2).replace(".", ",")}R` : "–"}</td>
-                    <td className={`py-2 text-right font-medium tabular-nums ${s.pnl >= 0 ? "text-emerald-500" : "text-rose-400"}`}>{money(s.pnl, { sign: true })}</td>
+                    <td className={`py-2 text-right font-medium tabular-nums ${s.pnl >= 0 ? "text-good" : "text-danger"}`}>{money(s.pnl, { sign: true })}</td>
                   </tr>
                 ))}
               </tbody>
@@ -258,7 +263,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
         </Card>
       </div>
 
-      <Card title="Journal" action={<span className="text-xs text-muted">{trades.length} trades</span>}>
+      <Card className="xl:col-span-12" title="Journal" action={<span className="text-xs text-muted">{trades.length} trades</span>}>
         <TradeJournal
           trades={trades.map((t) => ({
             id: t.id,
@@ -284,18 +289,18 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
         />
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Accounts" className="lg:col-span-3">
+      <div className="grid gap-6 lg:grid-cols-3 xl:col-span-12 uw:grid-cols-12">
+        <Card title="Accounts" className="lg:col-span-3 uw:col-span-6">
           <AccountManager accounts={accounts} />
         </Card>
-        <Card title="Setups list" className="lg:col-span-1">
+        <Card title="Setups list" className="lg:col-span-1 uw:col-span-3">
           <ListManager kind="setup" items={options.setups} />
         </Card>
-        <Card title="Mistakes list" className="lg:col-span-2">
+        <Card title="Mistakes list" className="lg:col-span-2 uw:col-span-3">
           <ListManager kind="mistake" items={options.mistakes} />
         </Card>
       </div>
-    </div>
+    </WidePage>
   );
 }
 
@@ -303,13 +308,13 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: "
   return (
     <div>
       <div className="text-xs text-muted">{label}</div>
-      <div className={`mt-0.5 font-semibold tabular-nums ${tone === "good" ? "text-emerald-500" : tone === "bad" ? "text-rose-400" : ""}`}>{value}</div>
+      <div className={`mt-0.5 font-semibold tabular-nums ${tone === "good" ? "text-good" : tone === "bad" ? "text-danger" : ""}`}>{value}</div>
     </div>
   );
 }
 
 function RiskBar({ label, value, used }: { label: string; value: string; used: number }) {
-  const color = used >= 0.75 ? "bg-rose-500" : used >= 0.5 ? "bg-amber-400" : "bg-emerald-500";
+  const color = used >= 0.75 ? "bg-danger" : used >= 0.5 ? "bg-warn" : "bg-good";
   return (
     <div>
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-sm">
