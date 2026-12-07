@@ -134,10 +134,79 @@ async function seedHealth() {
   console.log("• Health log: added 14 days of sleep, journal entries and workouts");
 }
 
+async function seedTrading() {
+  if ((await db.tradingAccount.count()) > 0) return console.log("• Trading: already have data, skipped");
+  const today = todayKey();
+  const rnd = random(2026);
+  // Lucid 25K Flex rules (public info, Dec 2026). Check yours and edit them in the app.
+  const account = await db.tradingAccount.create({
+    data: {
+      name: "Lucid 25K Flex",
+      firm: "Lucid",
+      plan: "25K Flex",
+      size: 25000,
+      startBalance: 25000,
+      dailyLossLimit: null,
+      maxDrawdown: 1000,
+      drawdownType: "eod_trailing",
+      drawdownLockAt: 25100,
+    },
+  });
+  const setupNames = ["Silver Bullet", "FVG entry", "Liquidity sweep + MSS", "OTE retracement", "Breaker block"];
+  const setups = await Promise.all(setupNames.map((name) => db.setup.create({ data: { name } })));
+  const mistakeNames = ["FOMO entry", "Moved stop loss", "Overtrading", "Revenge trade", "Traded during news", "No clear bias", "Took profit too early"];
+  const mistakes = await Promise.all(mistakeNames.map((name) => db.mistake.create({ data: { name } })));
+
+  let created = 0;
+  for (let i = 30; i >= 1; i--) {
+    const day = addDays(today, -i);
+    const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
+    if (weekday === 0 || weekday === 6 || rnd() < 0.25) continue; // weekends and some days off
+    const count = rnd() < 0.7 ? 1 : 2;
+    for (let n = 0; n < count; n++) {
+      const win = rnd() < 0.55;
+      const r = win ? Math.round((1 + rnd() * 2) * 10) / 10 : -1;
+      const contracts = rnd() < 0.8 ? 4 : 2; // MNQ micros
+      const riskPoints = 10 + Math.round(rnd() * 10);
+      const points = Math.round(r * riskPoints * 4) / 4;
+      const direction = rnd() < 0.5 ? "long" : "short";
+      const entry = Math.round((21000 + rnd() * 800) * 4) / 4;
+      const exit = direction === "long" ? entry + points : entry - points;
+      const pnl = Math.round(points * 2 * contracts * 100) / 100; // MNQ = $2 per point
+      const broke = !win && rnd() < 0.5;
+      const trade = await db.trade.create({
+        data: {
+          day,
+          time: n === 0 ? "15:4" + Math.floor(rnd() * 10) : "16:1" + Math.floor(rnd() * 10),
+          accountId: account.id,
+          instrument: "MNQ",
+          direction,
+          setupId: setups[Math.floor(rnd() * setups.length)].id,
+          entry,
+          exit,
+          contracts,
+          pnl,
+          rMultiple: r,
+          emotions: win ? (rnd() < 0.5 ? "Calm" : "Confident, Patient") : broke ? "FOMO" : "Calm",
+          ruleBroken: broke,
+          notes: win ? "Waited for displacement and entered on the FVG." : broke ? "Entered without confirmation." : "Valid setup, just didn't work.",
+        },
+      });
+      if (broke) {
+        const m = mistakes[Math.floor(rnd() * 4)]; // the first few mistakes keep coming back
+        await db.tradeMistake.create({ data: { tradeId: trade.id, mistakeId: m.id } });
+      }
+      created++;
+    }
+  }
+  console.log(`• Trading: added Lucid 25K Flex account, ${setups.length} setups, ${mistakes.length} mistakes and ${created} demo trades`);
+}
+
 async function main() {
   await seedToday();
   await seedHabits();
   await seedHealth();
+  await seedTrading();
   // Later build phases add their demo data here (trading, content, money, goals).
 }
 
