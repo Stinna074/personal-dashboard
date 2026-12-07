@@ -106,3 +106,6 @@ export function addMonths(month: string, amount: number): string {
   const date = new Date(Date.UTC(y, m - 1 + amount, 1));
   return date.toISOString().slice(0, 7);
 }
+
+/** "€ 1.234,56" */
+export const eur = (v: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(v);

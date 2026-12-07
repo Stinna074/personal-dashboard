@@ -230,12 +230,70 @@ async function seedBusiness() {
   console.log("• Business: added 6 videos, 3 projects and 3 inbox ideas");
 }
 
+async function seedMoney() {
+  if ((await db.budgetCategory.count()) > 0) return console.log("• Money: already have data, skipped");
+  const today = todayKey();
+  const rnd = random(99);
+  const income = ["Salary / business income", "Trading payouts", "TikTok / side income", "Other income"];
+  const expenses: [string, number | null][] = [
+    ["Housing (rent / mortgage)", 1100],
+    ["Energy & water", 180],
+    ["Groceries", 400],
+    ["Insurance", 160],
+    ["Transport & fuel", 150],
+    ["Phone & internet", 60],
+    ["Subscriptions", 50],
+    ["Eating out", 150],
+    ["Sport & health", 60],
+    ["Trading costs (evals, data)", 150],
+    ["Business costs", 100],
+    ["Clothing", 75],
+    ["Other", 100],
+  ];
+  const inc = await Promise.all(income.map((name) => db.budgetCategory.create({ data: { name, kind: "income" } })));
+  const exp = await Promise.all(expenses.map(([name, monthlyBudget]) => db.budgetCategory.create({ data: { name, kind: "expense", monthlyBudget } })));
+
+  // 4 months of demo transactions
+  const rows: { day: string; amount: number; categoryId: string; note: string | null }[] = [];
+  for (let m = 3; m >= 0; m--) {
+    const first = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 - m, 1));
+    const ym = first.toISOString().slice(0, 7);
+    const d = (day: number) => `${ym}-${String(day).padStart(2, "0")}`;
+    const ok = (day: string) => day <= today;
+    const push = (day: string, amount: number, categoryId: string, note: string | null = null) => ok(day) && rows.push({ day, amount: Math.round(amount * 100) / 100, categoryId, note });
+    push(d(1), 2600 + Math.round(rnd() * 600), inc[0].id, "Client invoices");
+    if (rnd() < 0.6) push(d(15), 400 + Math.round(rnd() * 800), inc[1].id, "Lucid payout");
+    if (rnd() < 0.5) push(d(20), 50 + Math.round(rnd() * 150), inc[2].id, "Creator rewards");
+    push(d(1), 1100, exp[0].id, "Rent");
+    push(d(2), 175, exp[1].id);
+    push(d(3), 158, exp[3].id, "Zorg + inboedel");
+    push(d(5), 55, exp[5].id);
+    push(d(5), 38 + Math.round(rnd() * 15), exp[6].id, "Netflix, Spotify, TradingView");
+    push(d(6), 59, exp[8].id, "Gym");
+    for (const day of [4, 9, 13, 18, 23, 27]) push(d(day), 45 + rnd() * 50, exp[2].id, "Albert Heijn");
+    for (const day of [8, 22]) push(d(day), 55 + rnd() * 30, exp[4].id, "Fuel");
+    if (rnd() < 0.7) push(d(12), 25 + rnd() * 60, exp[7].id);
+    if (rnd() < 0.5) push(d(10), 99, exp[9].id, "Evaluation account");
+    if (rnd() < 0.4) push(d(17), 40 + rnd() * 100, exp[11].id);
+  }
+  await db.transaction.createMany({ data: rows });
+  await db.savingsGoal.createMany({
+    data: [
+      { name: "Emergency fund (6 months)", target: 12000, saved: 7400 },
+      { name: "New car", target: 8000, saved: 1900, deadline: `${Number(today.slice(0, 4)) + 1}-09-01` },
+      { name: "Trading buffer", target: 3000, saved: 2250 },
+    ],
+  });
+  console.log(`• Money: added ${income.length + expenses.length} categories, ${rows.length} transactions and 3 savings goals`);
+}
+
 async function main() {
   await seedToday();
   await seedHabits();
   await seedHealth();
   await seedTrading();
   await seedBusiness();
+  await seedMoney();
   // Later build phases add their demo data here (trading, content, money, goals).
 }
 
