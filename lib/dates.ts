@@ -109,3 +109,8 @@ export function addMonths(month: string, amount: number): string {
 
 /** "€ 1.234,56" */
 export const eur = (v: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(v);
+
+/** Current time in ms. Wrapped so server components can read the clock explicitly. */
+export function nowMs(): number {
+  return Date.now();
+}

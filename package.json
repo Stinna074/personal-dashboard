@@ -19,11 +19,13 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "ical.js": "^2.2.1",
     "lucide-react": "^1.88.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "tsdav": "^2.5.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

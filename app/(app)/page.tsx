@@ -6,6 +6,8 @@ import { doneStreak, taskHistory } from "@/lib/stats/tasks";
 import { getHabits } from "@/lib/stats/habits";
 import { HabitChecklist } from "@/components/habits/habit-checklist";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Agenda } from "@/components/today/agenda";
 import { Card } from "@/components/ui";
 import { FocusInput } from "@/components/today/focus-input";
 import { TaskBoard } from "@/components/today/task-board";
@@ -167,7 +169,9 @@ export default async function TodayPage() {
           </Card>
 
           <Card title={<span className="flex items-center gap-2"><CalendarDays size={16} className="text-accent" /> Agenda</span>}>
-            <p className="text-sm text-muted">Your Apple Calendar events appear here after build phase 7.</p>
+            <Suspense fallback={<p className="text-sm text-muted">Loading calendar…</p>}>
+              <Agenda today={today} />
+            </Suspense>
           </Card>
 
           <Card title={<span className="flex items-center gap-2"><Sparkles size={16} className="text-accent" /> Morning brief</span>}>
