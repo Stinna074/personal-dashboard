@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/instrument-sans";
-@import "@fontsource-variable/jetbrains-mono";
 
 /* Dark mode is switched with a "dark" class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -14,15 +13,17 @@
   --espresso: #3b2418;
   --paper: #f2e8da;
 
-  --bg: #f2e8da;
-  --card: #f8f2e9;
-  --card-hover: #ebdfcd;
-  --line: #d9c8b2;
+  --bg: #e9dccb;
+  /* Glass panels: see-through paper over the blurred background. */
+  --panel: rgba(250, 245, 238, 0.5);
+  --card: rgba(253, 250, 245, 0.62);
+  --card-hover: rgba(59, 36, 24, 0.06);
+  --line: rgba(59, 36, 24, 0.12);
   --fg: #3b2418;
   --muted: #7d6656;
   --accent: #a8441e;
-  --accent-soft: #e7d6c0;
-  --ink: #3b2418; /* solid buttons and the active nav item */
+  --accent-soft: rgba(168, 68, 30, 0.12);
+  --ink: #3b2418; /* solid buttons, active nav item, hero card */
   --on-ink: #f2e8da;
   --danger: #b23a2a;
   --good: #4f7a3a;
@@ -30,19 +31,23 @@
   --c1: #a8441e;
   --c2: #3e6d6a;
   --c3: #c9962f;
-  --shadow: none;
-  --grain-opacity: 0.35;
+  --blob-1: #c9a27e;
+  --blob-2: #3b2418;
+  --blob-3: #f2e8da;
+  --blob-opacity-2: 0.28;
+  --shadow: 0 20px 50px -24px rgba(59, 36, 24, 0.35);
 }
 
 .dark {
-  --bg: #3b2418;
-  --card: #442c1f;
-  --card-hover: #4f3527;
-  --line: #5f4434;
+  --bg: #2a1910;
+  --panel: rgba(59, 36, 24, 0.55);
+  --card: rgba(242, 232, 218, 0.07);
+  --card-hover: rgba(242, 232, 218, 0.08);
+  --line: rgba(242, 232, 218, 0.12);
   --fg: #f2e8da;
   --muted: #bca894;
   --accent: #e8875a;
-  --accent-soft: #563a2b;
+  --accent-soft: rgba(232, 135, 90, 0.16);
   --ink: #f2e8da;
   --on-ink: #3b2418;
   --danger: #f08a6e;
@@ -51,12 +56,17 @@
   --c1: #e8875a;
   --c2: #84bdb5;
   --c3: #e7b65a;
-  --grain-opacity: 0.5;
+  --blob-1: #7a4a30;
+  --blob-2: #3b2418;
+  --blob-3: #a8784f;
+  --blob-opacity-2: 0.9;
+  --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
+  --color-panel: var(--panel);
   --color-card-hover: var(--card-hover);
   --color-line: var(--line);
   --color-fg: var(--fg);
@@ -73,14 +83,15 @@
   --color-c3: var(--c3);
   --font-sans: "Instrument Sans Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono Variable", Consolas, ui-monospace, monospace;
+  --font-mono: Consolas, ui-monospace, monospace;
 }
 
 @theme {
-  /* Tighter corners everywhere: the paper look has almost square cards. */
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.375rem;
-  --radius-2xl: 0.375rem;
+  /* Soft, large corners on panels and cards. */
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
 
   /* Ultrawide monitors: uw = 2560 px and wider, uwx = 3800 px and wider
      (a 49 inch 5120 x 1440 screen at 100-125 % scaling). */
@@ -100,21 +111,34 @@
 
 /* Small uppercase label used for card titles and captions. */
 @utility label-caps {
-  font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-/* Large serif figure for key numbers. */
+/* Large figure for key numbers. */
 @utility figure {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Italic serif accent word inside a sans headline ("A *big* week"). */
+@utility accent-serif {
   font-family: var(--font-serif);
-  font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0;
-  font-weight: 380;
-  letter-spacing: -0.02em;
-  font-variant-numeric: lining-nums tabular-nums;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Frosted glass surface. */
+@utility glass {
+  background-color: var(--card);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid var(--line);
 }
 
 html {
@@ -125,38 +149,22 @@ html.dark {
 }
 
 body {
-  background-color: var(--bg);
   color: var(--fg);
-  font-feature-settings: "ss01";
-}
-
-/* Fine paper grain over the whole page. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.14 0 0 0 0 0.09 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.dark body::before {
-  mix-blend-mode: soft-light;
-}
-body > * {
-  position: relative;
-  z-index: 1;
+  background-color: var(--bg);
+  /* Soft blurred colour fields in espresso and paper, like a photo seen through frosted glass. */
+  background-image:
+    radial-gradient(60vw 60vh at 8% 0%, color-mix(in srgb, var(--blob-1) 70%, transparent), transparent 70%),
+    radial-gradient(55vw 70vh at 100% 15%, color-mix(in srgb, var(--blob-2) calc(var(--blob-opacity-2) * 100%), transparent), transparent 70%),
+    radial-gradient(70vw 60vh at 55% 110%, color-mix(in srgb, var(--blob-3) 80%, transparent), transparent 70%);
+  background-attachment: fixed;
 }
 
 @layer base {
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
-    font-variation-settings: "opsz" 72, "SOFT" 30;
-    font-weight: 450;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   ::selection {

@@ -72,15 +72,15 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
       {goals.map((g) => {
         const objectives = g.objectives.filter((o) => quarter === null || o.quarter === quarter);
         return (
-          <section key={g.id} className="card-shadow rounded-2xl border border-line bg-card p-5">
+          <section key={g.id} className="glass card-shadow rounded-3xl p-5 uw:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="label-caps text-muted">Goal {year}</div>
-                <h2 className="mt-1 text-3xl">{g.title}</h2>
+                <h2 className="mt-1 text-xl">{g.title}</h2>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-40">
-                  <div className="figure mb-1 text-right text-2xl">{g.progress}%</div>
+                  <div className="figure mb-1 text-right text-xl">{g.progress}%</div>
                   <Bar value={g.progress} />
                 </div>
                 <button
@@ -99,7 +99,7 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
                 <div key={o.id} className="rounded-xl border border-line bg-card-hover/40 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="figure text-xl italic text-accent">Q{o.quarter}</span>
+                      <span className="bg-brand rounded-full px-2.5 py-0.5 text-xs font-semibold">Q{o.quarter}</span>
                       <span className="font-semibold">{o.title}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
@@ -176,7 +176,7 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
             onBlur={save}
             onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
             aria-label={`Current value of ${kr.title}`}
-            className="w-20 rounded-md border border-line bg-bg px-2 py-0.5 text-right outline-none focus:border-accent"
+            className="w-20 rounded-md border border-line bg-card px-2 py-0.5 text-right outline-none focus:border-accent"
           />
           <span className="text-muted">
             / {fmt(kr.target)} {kr.unit}

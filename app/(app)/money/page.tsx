@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ChevronLeft, ChevronRight, ExternalLink, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, ExternalLink, PiggyBank, TrendingDown, TrendingUp } from "lucide-react";
 import { db } from "@/lib/db";
 import { addMonths, eur, formatDay, formatMonth, todayKey } from "@/lib/dates";
 import { getEconomicCalendar, getHeadlines, getNqQuote } from "@/lib/market";
@@ -47,27 +47,31 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     <WidePage
       aside={
         <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader kicker="Euro · per month" title="Money" subtitle="Budget, savings and the NQ market." />
-        <div className="mb-6 flex items-center gap-2">
-          <Link href={`/money?month=${addMonths(month, -1)}`} aria-label="Previous month" className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg">
+      <PageHeader
+        title="Money" subtitle="Budget, savings and the NQ market."
+        actions={
+          <div className="glass flex items-center gap-1 rounded-full p-1">
+          <Link href={`/money?month=${addMonths(month, -1)}`} aria-label="Previous month" className="rounded-full p-1.5 text-muted hover:bg-card-hover hover:text-fg">
             <ChevronLeft size={18} />
           </Link>
           <span className="min-w-36 text-center font-semibold">{formatMonth(month)}</span>
           {month < thisMonth ? (
-            <Link href={`/money?month=${addMonths(month, 1)}`} aria-label="Next month" className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg">
+            <Link href={`/money?month=${addMonths(month, 1)}`} aria-label="Next month" className="rounded-full p-1.5 text-muted hover:bg-card-hover hover:text-fg">
               <ChevronRight size={18} />
             </Link>
           ) : (
             <span className="w-[30px]" />
           )}
-        </div>
-      </div>
+    </div>
+  }
+/>
 
       <div className={statRow}>
-        <StatCard title="Income" value={eur(income)} note="Bars: income per month (6 months)" chart={{ kind: "bar", color: "var(--c2)", unit: " €", points: perMonth.map((m) => ({ label: m.label, value: m.income })) }} />
-        <StatCard title="Expenses" value={eur(expenses)} note="Bars: expenses per month (6 months)" chart={{ kind: "bar", color: "var(--c3)", unit: " €", points: perMonth.map((m) => ({ label: m.label, value: m.expenses })) }} />
+        <StatCard icon={<ArrowDownLeft size={16} />} title="Income" value={eur(income)} note="Bars: income per month (6 months)" chart={{ kind: "bar", color: "var(--c2)", unit: " €", points: perMonth.map((m) => ({ label: m.label, value: m.income })) }} />
+        <StatCard icon={<ArrowUpRight size={16} />} title="Expenses" value={eur(expenses)} note="Bars: expenses per month (6 months)" chart={{ kind: "bar", color: "var(--c3)", unit: " €", points: perMonth.map((m) => ({ label: m.label, value: m.expenses })) }} />
         <StatCard
+          icon={<PiggyBank size={16} />}
+          highlight
           title="Left over"
           value={eur(net)}
           note={income ? `Savings rate ${Math.round((net / income) * 100)}% · bars: left over per month` : "No income logged this month"}

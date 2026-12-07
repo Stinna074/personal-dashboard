@@ -6,7 +6,7 @@ One web app to plan your day, track habits, run your side businesses and trading
 
 | Phase | Module | Status |
 |---|---|---|
-| 0 | Setup: password lock, side rail navigation, espresso/paper themes | ✅ |
+| 0 | Setup: password lock, sidebar navigation, espresso/paper glass themes | ✅ |
 | 1 | Today: stats with charts, weather, Stoic quote, focus, top 3, tasks | ✅ |
 | 2 | Habits & health: check-offs, streaks, heatmap, sleep, workouts, journal | ✅ |
 | 3 | Trading journal with prop account risk (Lucid 25K Flex) | ✅ |
@@ -162,7 +162,7 @@ You pay per use. With the default model a question to the assistant costs roughl
 - **Tasks**: type in "Add a task…" and press Enter. Click the box to complete. Double-click a task to rename it. Drag the ⋮⋮ handle to reorder.
 - **Top 3**: click the ☆ star on a task. You can star 3 tasks per day.
 - **Carry over**: unfinished tasks from earlier days show in a yellow box. Move them all to today, move one, or drop the ones you no longer need. Carried tasks get a "carried 1×" label so you can see what keeps slipping.
-- **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere, or click **+ Quick add** at the bottom of the menu on the left.
+- **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere, or click **+ Quick add** at the bottom of the left menu.
 - **Dark/light mode** and **Lock** are the buttons at the top right (in the ☰ menu on your phone).
 - **Charts**: hover over the small charts to see the number for each day.
 
@@ -258,6 +258,8 @@ Folder overview: `app/` pages, `components/` UI pieces, `actions/` functions tha
 
 ## Design
 
-- Two colours carry the whole look: espresso `#3B2418` and paper `#F2E8DA`. Light mode is brown ink on paper, dark mode is paper ink on espresso. Switch with the sun/moon button in the left menu.
-- Fonts: Fraunces (headings and big numbers), Instrument Sans (text), JetBrains Mono (small labels). They are installed with `npm install`, so they also work offline.
-- Ultrawide screens (2560 px and wider, such as a 49 inch 5120 × 1440 monitor): the menu shows labels, Today spreads over five columns, and every other page puts its title and key numbers in a column on the left with the rest next to it. From 3800 px wide all text is 12.5 % larger.
+- Two colours carry the whole look: espresso `#3B2418` and paper `#F2E8DA`, on frosted glass panels over a soft blurred background. Switch light/dark with the sun/moon button at the bottom of the left menu.
+- Layout: floating sidebar with groups (Overview, Personal, Work) and counters, one large glass panel for the page, page title with buttons on the right, stat cards with an icon, trend pill and small chart.
+- Today: a dark focus card with your one thing, mini stats and a big progress ring, a date card with the week strip and your agenda, then four number cards.
+- Fonts: Instrument Sans, with Fraunces italic for accent words. Installed with `npm install`, so they work offline.
+- Ultrawide screens (2560 px and wider, such as a 49 inch 5120 × 1440 monitor): more cards sit side by side on every page. From 3800 px wide all text is 12.5 % larger.

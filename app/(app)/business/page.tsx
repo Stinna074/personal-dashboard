@@ -1,3 +1,4 @@
+import { Clapperboard, FolderKanban, Layers } from "lucide-react";
 import { db } from "@/lib/db";
 import { addDays, dayKey, formatDay, todayKey, weekStart } from "@/lib/dates";
 import { Card, PageHeader, WidePage, statRow } from "@/components/ui";
@@ -33,11 +34,12 @@ export default async function BusinessPage() {
     <WidePage
       aside={
         <>
-      <PageHeader kicker="Content · projects · ideas" title="Business" subtitle="TikTok pipeline, side projects and the ideas inbox." />
+      <PageHeader title="Business" subtitle="TikTok pipeline, side projects and the ideas inbox." />
 
       <div className={statRow}>
-        <StatCard title="Posted this month" value={String(postedThisMonth)} note="Bars: videos posted per week (8 weeks)" chart={{ kind: "bar", color: "var(--c1)", unit: " videos", points: postsPerWeek }} />
+        <StatCard icon={<Clapperboard size={16} />} highlight title="Posted this month" value={String(postedThisMonth)} note="Bars: videos posted per week (8 weeks)" chart={{ kind: "bar", color: "var(--c1)", unit: " videos", points: postsPerWeek }} />
         <StatCard
+          icon={<Layers size={16} />}
           title="In the pipeline"
           value={String(pipeline.length)}
           note={`${pipeline.filter((i) => i.stage === "idea").length} ideas · ${pipeline.filter((i) => i.stage === "script").length} scripts · ${pipeline.filter((i) => i.stage === "filmed").length} filmed`}
@@ -48,10 +50,13 @@ export default async function BusinessPage() {
             points: ["idea", "script", "filmed", "posted"].map((s) => ({ label: s[0].toUpperCase() + s.slice(1), value: items.filter((i) => i.stage === s).length })),
           }}
         />
-        <section className="rounded-xl border border-line bg-card p-5 uw:p-6">
-          <h2 className="label-caps font-mono text-muted">Active projects</h2>
-          <div className="figure mt-3 text-5xl leading-none uw:text-6xl">{activeProjects.length}</div>
-          <p className="mt-2 text-xs text-muted">
+        <section className="glass card-shadow flex flex-col rounded-3xl p-5 uw:p-6">
+          <span className="grid size-9 place-items-center rounded-full bg-card-hover">
+            <FolderKanban size={16} />
+          </span>
+          <div className="figure mt-auto pt-6 text-4xl leading-none">{activeProjects.length}</div>
+          <div className="mt-2 text-sm font-semibold">Active projects</div>
+          <p className="mt-0.5 text-xs text-muted">
             {overdue > 0 ? <span className="font-medium text-danger">{overdue} past deadline · </span> : null}
             {openInbox} ideas waiting in the inbox
           </p>

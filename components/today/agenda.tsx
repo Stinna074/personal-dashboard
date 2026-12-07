@@ -26,7 +26,7 @@ export async function Agenda({ today }: { today: string }) {
     <div className="space-y-4">
       <EventList events={todays} empty="Nothing in your calendar today." now={now} />
       <div>
-        <h3 className="mb-2 label-caps text-muted">Tomorrow · {formatDayLong(tomorrow)}</h3>
+        <h3 className="mb-2 text-xs font-semibold text-muted">Tomorrow · {formatDayLong(tomorrow)}</h3>
         <EventList events={tomorrows} empty="Nothing planned tomorrow." now={now} dim />
       </div>
     </div>
@@ -43,22 +43,24 @@ function EventList({ events, empty, now, dim }: { events: CalendarEvent[]; empty
         return (
           <li
             key={e.id}
-            className={`flex gap-3 rounded-xl px-3 py-2 ${live ? "bg-accent-soft" : "bg-card-hover/60"} ${past || dim ? "opacity-60" : ""}`}
+            className={`flex items-stretch gap-3 rounded-2xl px-3 py-2.5 ${live ? "bg-accent-soft" : "bg-card-hover"} ${past || dim ? "opacity-60" : ""}`}
           >
-            <span className="mt-1 h-3 w-1 shrink-0 self-stretch rounded-full" style={{ background: e.color }} aria-hidden />
+            <span className="w-11 shrink-0 pt-0.5 text-xs font-medium tabular-nums text-muted">{e.allDay ? "All day" : e.startTime}</span>
+            <span className="w-1 shrink-0 rounded-full" style={{ background: e.color }} aria-hidden />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate font-medium">{e.title}</span>
-                {live && <span className="shrink-0 text-xs font-semibold text-accent">Now</span>}
+                <span className="truncate text-sm font-semibold">{e.title}</span>
+                {live && <span className="shrink-0 rounded-full bg-accent px-2 text-[11px] font-semibold leading-5 text-white dark:text-[#3b2418]">Now</span>}
               </div>
-              <div className="text-xs text-muted tabular-nums">
-                {e.allDay ? "All day" : `${e.startTime} – ${e.endTime}`} · {e.calendar}
+              <div className="flex items-center gap-1 truncate text-xs text-muted">
+                {e.location ? (
+                  <>
+                    <MapPin size={11} /> {e.location}
+                  </>
+                ) : (
+                  <>{e.allDay ? e.calendar : `until ${e.endTime} · ${e.calendar}`}</>
+                )}
               </div>
-              {e.location && (
-                <div className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
-                  <MapPin size={12} /> {e.location}
-                </div>
-              )}
             </div>
           </li>
         );

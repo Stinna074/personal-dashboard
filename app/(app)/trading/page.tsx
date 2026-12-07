@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Lock, ShieldCheck } from "lucide-react";
+import { AlertTriangle, DollarSign, Gauge, Lock, ShieldCheck, Target } from "lucide-react";
 import { db } from "@/lib/db";
 import { addDays, shortDayLabel, todayKey } from "@/lib/dates";
 import { accountStats, money, pnlCurve } from "@/lib/stats/trading";
@@ -95,10 +95,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
     <WidePage
       aside={
         <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageHeader kicker="NQ · MNQ" title="Trading" subtitle="Trade journal and prop account risk." />
-        <AddTradeButton {...options} />
-      </div>
+      <PageHeader title="Trading" subtitle="NQ and MNQ trade journal with prop account risk." actions={<AddTradeButton {...options} />} />
 
       {/* Filters: one row above the charts */}
       <div className="flex flex-wrap items-center gap-1.5">
@@ -120,6 +117,8 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
 
       <div className={statRow}>
         <StatCard
+          icon={<DollarSign size={16} />}
+          highlight
           title="Net P&L"
           value={money(net, { sign: true })}
           note={`${trades.length} trades · ${RANGES[range].toLowerCase()}`}
@@ -128,12 +127,14 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
           chart={{ kind: "area", color: "var(--c1)", unit: " $", points: curve.length ? curve : [{ label: "–", value: 0 }, { label: "–", value: 0 }] }}
         />
         <StatCard
+          icon={<Target size={16} />}
           title="Win rate"
           value={`${winRate}%`}
           note={`${wins} wins · ${trades.length - wins} losses or break-even · bars: win rate per day`}
           chart={{ kind: "bar", color: "var(--c2)", unit: "%", points: winRateByDay.length ? winRateByDay : [{ label: "–", value: 0 }] }}
         />
         <StatCard
+          icon={<Gauge size={16} />}
           title="Average R"
           value={avgR !== null ? `${avgR.toFixed(2).replace(".", ",")}R` : "–"}
           note={`Over ${rs.length} trades with an R-multiple · bars: trades per day`}

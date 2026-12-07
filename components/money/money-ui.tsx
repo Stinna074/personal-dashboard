@@ -258,7 +258,7 @@ function GoalRow({ goal: g, today, onEdit }: { goal: Goal; today: string; onEdit
           }}
           className="flex gap-1"
         >
-          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+ €" className="w-20 rounded-md border border-line bg-bg px-2 py-1 outline-none" aria-label={`Add money to ${g.name}`} />
+          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+ €" className="w-20 rounded-md border border-line bg-card px-2 py-1 outline-none" aria-label={`Add money to ${g.name}`} />
           <button disabled={pending || !amount} className="rounded-md border border-line px-2 hover:bg-card-hover disabled:opacity-40">
             Add
           </button>

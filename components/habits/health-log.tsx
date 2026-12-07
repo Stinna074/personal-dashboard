@@ -7,7 +7,7 @@ import { addWorkout, deleteWorkout, saveJournal, saveSleep } from "@/actions/hea
 
 type Workout = { id: string; type: string; minutes: number | null; notes: string | null };
 
-const input = "rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent";
+const input = "rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent";
 const QUALITY = ["Very bad", "Bad", "OK", "Good", "Great"];
 const WORKOUT_TYPES = ["Gym", "Run", "Walk", "Cycling", "Swimming", "Football", "Yoga", "Other"];
 

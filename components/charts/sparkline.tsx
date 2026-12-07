@@ -40,7 +40,7 @@ function Tooltip({ x, label, value }: { x: number; label: string; value: string 
   const left = `${(x / W) * 100}%`;
   return (
     <div
-      className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs"
+      className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs text-fg"
       style={{ left }}
     >
       <div className="text-muted">{label}</div>
@@ -75,7 +75,7 @@ export function AreaSparkline({
     <div className="relative">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-20 w-full overflow-visible"
+        className="h-auto w-full overflow-visible"
         role="img"
         aria-label={ariaLabel}
         onMouseLeave={() => setHover(null)}
@@ -125,7 +125,7 @@ export function BarSparkline({
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-20 w-full overflow-visible" role="img" aria-label={ariaLabel} onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full overflow-visible" role="img" aria-label={ariaLabel} onMouseLeave={() => setHover(null)}>
         {points.map((p, i) => {
           const h = Math.max((p.value / top) * (H - PAD_TOP), p.value > 0 ? 6 : 3);
           const x = i * (barW + gap);

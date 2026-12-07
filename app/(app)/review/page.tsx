@@ -24,10 +24,11 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader kicker="Every Sunday" title="Weekly review" subtitle="The week in numbers, 3 reflection questions and one change for next week." />
-        <div className="mb-6 flex items-center gap-2">
-          <Link href={`/review?week=${addDays(week, -7)}`} aria-label="Previous week" className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg">
+      <PageHeader
+        title="Weekly review" subtitle="The week in numbers, 3 reflection questions and one change for next week."
+        actions={
+          <div className="glass flex items-center gap-1 rounded-full p-1">
+          <Link href={`/review?week=${addDays(week, -7)}`} aria-label="Previous week" className="rounded-full p-1.5 text-muted hover:bg-card-hover hover:text-fg">
             <ChevronLeft size={18} />
           </Link>
           <div className="text-center leading-tight">
@@ -35,7 +36,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
             <div className="text-xs text-muted tabular-nums">{range(week)}</div>
           </div>
           {week < thisWeek ? (
-            <Link href={`/review?week=${addDays(week, 7)}`} aria-label="Next week" className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg">
+            <Link href={`/review?week=${addDays(week, 7)}`} aria-label="Next week" className="rounded-full p-1.5 text-muted hover:bg-card-hover hover:text-fg">
               <ChevronRight size={18} />
             </Link>
           ) : (
@@ -43,8 +44,9 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
               <ChevronRight size={18} />
             </span>
           )}
-        </div>
-      </div>
+    </div>
+  }
+/>
 
       <Suspense
         key={week}
@@ -165,7 +167,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
     <>
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map((t) => (
-          <section key={t.label} className="flex items-center gap-4 rounded-xl border border-line bg-card p-5">
+          <section key={t.label} className="glass card-shadow flex items-center gap-4 rounded-3xl p-5">
             <Ring percent={t.pct} color={t.color} size={60} />
             <div className="min-w-0">
               <div className="figure text-3xl">{t.value}</div>

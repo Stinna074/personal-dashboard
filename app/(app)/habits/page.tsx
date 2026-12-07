@@ -1,3 +1,4 @@
+import { Flame, Moon, Trophy } from "lucide-react";
 import { db } from "@/lib/db";
 import { addDays, addMonths, formatDayLong, formatMonth, todayKey } from "@/lib/dates";
 import { dailyConsistency, getHabits, monthHeatmap } from "@/lib/stats/habits";
@@ -69,10 +70,11 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
     <WidePage
       aside={
         <>
-      <PageHeader kicker={formatDayLong(today)} title="Habits & health" subtitle="Daily check-offs, sleep, workouts and journal." />
+      <PageHeader title="Habits & health" subtitle={`${formatDayLong(today)} · daily check-offs, sleep, workouts and journal`} />
 
       <div className={statRow}>
         <StatCard
+          icon={<Flame size={16} />}
           title="Daily habits today"
           value={`${doneToday}/${daily.length}`}
           note={`14-day average ${avg14}% of daily habits done`}
@@ -80,12 +82,15 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
           chart={{ kind: "area", color: "var(--c1)", unit: "%", max: 100, points: consistency }}
         />
         <StatCard
+          icon={<Trophy size={16} />}
+          highlight
           title="Best streak"
           value={best ? `${best.streak} ${best.streak === 1 ? "day" : "days"}` : "–"}
           note={best ? `${best.name} · bars: check-ins per day` : "No daily habits yet"}
           chart={{ kind: "bar", color: "var(--c2)", unit: " check-ins", points: checkIns }}
         />
         <StatCard
+          icon={<Moon size={16} />}
           title="Average sleep"
           value={avgSleep ? `${avgSleep.toFixed(1).replace(".", ",")} h` : "–"}
           note="Last 7 nights · chart shows 14 nights"

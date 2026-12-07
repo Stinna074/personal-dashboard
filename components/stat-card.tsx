@@ -4,6 +4,10 @@ import { AreaSparkline, BarSparkline, type Point } from "@/components/charts/spa
 
 type Chart = { kind: "area" | "bar"; color: string; unit: string; max?: number; points: Point[] };
 
+/**
+ * Number card: icon top left, trend pill top right, big value, label and note,
+ * small chart at the bottom. `highlight` fills the card with the ink colour.
+ */
 export function StatCard({
   title,
   value,
@@ -11,35 +15,54 @@ export function StatCard({
   trend,
   trendLabel,
   chart,
+  icon,
+  highlight,
 }: {
   title: string;
   value: string;
   note: string;
   trend?: "up" | "down";
   trendLabel?: string; // defaults to "above avg" / "below avg"
-  chart: Chart;
+  chart?: Chart;
+  icon?: React.ReactNode; // e.g. <Flame size={16} />
+  highlight?: boolean;
 }) {
-  const format = (v: number) => `${v.toLocaleString("nl-NL")}${chart.unit}`;
+  const format = (v: number) => `${v.toLocaleString("nl-NL")}${chart?.unit ?? ""}`;
+  const color = highlight ? "var(--on-ink)" : chart?.color ?? "var(--c1)";
   return (
-    // On ultrawide screens the side column is wide but short, so the chart sits next to the number.
-    <section className="flex flex-col rounded-xl border border-line bg-card p-5 uw:grid uw:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] uw:items-end uw:gap-x-6 uw:p-6">
-      <div className="uw:col-start-1">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="label-caps font-mono text-muted">{title}</h2>
+    <section
+      className={`card-shadow flex flex-col rounded-3xl p-5 uw:p-6 ${
+        highlight ? "bg-brand bg-gradient-to-br from-white/0 to-white/10 dark:to-black/10" : "glass"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className={`grid size-9 place-items-center rounded-full ${highlight ? "bg-on-ink/15" : "bg-card-hover"}`}>
+          {icon}
+        </span>
         {trend && (
-          <span className={`label-caps font-mono ${trend === "up" ? "text-good" : "text-danger"}`}>
-            {trend === "up" ? "▲" : "▼"} {trendLabel ?? (trend === "up" ? "above avg" : "below avg")}
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+              highlight ? "bg-on-ink/15" : trend === "up" ? "bg-good/15 text-good" : "bg-danger/15 text-danger"
+            }`}
+          >
+            {trend === "up" ? "↑" : "↓"} {trendLabel ?? (trend === "up" ? "above avg" : "below avg")}
           </span>
         )}
       </div>
-      <div className="figure mt-3 text-5xl leading-none uw:text-6xl">{value}</div>
-      <p className="mt-2 text-xs text-muted">{note}</p>
-      </div>
-      <div className="mt-auto pt-4 uw:col-start-2 uw:row-start-1 uw:pt-0">
-        {chart.kind === "area" ? (
-          <AreaSparkline points={chart.points} color={chart.color} max={chart.max} format={format} ariaLabel={`${title}, last 7 days`} />
-        ) : (
-          <BarSparkline points={chart.points} color={chart.color} format={format} ariaLabel={`${title}, last 7 days`} />
+      <div className="mt-auto flex items-end justify-between gap-4 pt-6">
+        <div className="min-w-0">
+          <div className="figure text-4xl leading-none">{value}</div>
+          <div className="mt-2 text-sm font-semibold">{title}</div>
+          <p className={`mt-0.5 text-xs ${highlight ? "opacity-70" : "text-muted"}`}>{note}</p>
+        </div>
+        {chart && (
+          <div className="w-28 shrink-0 uw:w-36">
+            {chart.kind === "area" ? (
+              <AreaSparkline points={chart.points} color={color} max={chart.max} format={format} ariaLabel={`${title}, recent days`} />
+            ) : (
+              <BarSparkline points={chart.points} color={color} format={format} ariaLabel={`${title}, recent days`} />
+            )}
+          </div>
         )}
       </div>
     </section>

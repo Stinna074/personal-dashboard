@@ -13,12 +13,12 @@ export function LoginForm() {
         autoFocus
         required
         placeholder="Password"
-        className="w-full rounded-lg border border-line bg-bg px-3 py-2 outline-none focus:border-accent"
+        className="w-full rounded-full border border-line bg-card px-4 py-2.5 outline-none focus:border-accent"
       />
       {error && <p className="text-sm text-danger">{error}</p>}
       <button
         disabled={pending}
-        className="bg-brand w-full rounded-lg px-3 py-2 font-medium disabled:opacity-60"
+        className="bg-brand w-full rounded-full px-4 py-2.5 font-medium disabled:opacity-60"
       >
         {pending ? "Checking…" : "Unlock"}
       </button>

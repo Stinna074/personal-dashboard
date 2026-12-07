@@ -121,7 +121,7 @@ export function QuickAdd() {
             choose((["task", "idea", "trade"] as Kind[])[Number(e.key) - 1]);
           }
         }}
-        className="w-full max-w-lg rounded-2xl border border-line bg-card p-5 shadow-2xl"
+        className="w-full max-w-lg rounded-3xl border border-line bg-bg p-5 shadow-2xl"
       >
         <div className="mb-3 flex gap-2 text-sm">
           {tab("task", "Task", "Alt+1")}
