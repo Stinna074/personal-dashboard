@@ -2,19 +2,19 @@
 
 One web app to plan your day, track habits, run your side businesses and trading, and review your week. Built for one person, runs on your own computer.
 
-**Built so far:** phase 0 (setup), phase 1 (Today and tasks) and phase 2 (habits & health). Other pages show what is coming.
+**All 8 build phases are done.**
 
 | Phase | Module | Status |
 |---|---|---|
 | 0 | Setup: password lock, top bar navigation, dark/light mode | ✅ |
 | 1 | Today: stats with charts, weather, Stoic quote, focus, top 3, tasks | ✅ |
 | 2 | Habits & health: check-offs, streaks, heatmap, sleep, workouts, journal | ✅ |
-| 3 | Trading journal | ⏳ |
-| 4 | Business & content | ⏳ |
-| 5 | Money + market snapshot | ⏳ |
-| 6 | Goals & OKRs | ⏳ |
-| 7 | Apple Calendar | ⏳ |
-| 8 | AI chat, morning brief, weekly review | ⏳ |
+| 3 | Trading journal with prop account risk (Lucid 25K Flex) | ✅ |
+| 4 | Business & content: TikTok board, projects, ideas inbox | ✅ |
+| 5 | Money: budget, savings goals, market snapshot | ✅ |
+| 6 | Goals & OKRs | ✅ |
+| 7 | Apple Calendar agenda on Today | ✅ |
+| 8 | AI assistant, morning brief, weekly review | ✅ |
 
 ---
 
@@ -86,7 +86,9 @@ npm run dev
 
 Then open <http://localhost:3000>.
 
-## After a new phase is merged
+## After an update
+
+When there is a new version on GitHub:
 
 ```powershell
 git pull
@@ -94,11 +96,13 @@ npm install
 npm run setup
 ```
 
-`npm run setup` updates the database to the new version and adds demo data **only for parts that are still empty**. It never deletes or overwrites what you entered.
+`npm run setup` updates the database to the new version and adds demo data **only for parts that are still empty**. It never deletes or overwrites what you entered. Stop and start `npm run dev` afterwards.
 
 ---
 
 ## Environment variables (`.env.local`)
+
+After changing `.env.local`, stop the app (`Ctrl+C`) and start it again with `npm run dev`.
 
 | Name | Needed | What it is |
 |---|---|---|
@@ -107,15 +111,48 @@ npm run setup
 | `SESSION_SECRET` | yes | Long random text (32+ characters) that signs your login cookie. |
 | `USER_NAME` | no | Your name in the greeting. Default `Stijn`. |
 | `WEATHER_PLACE`, `WEATHER_LAT`, `WEATHER_LON` | no | Weather location. Default Hengelo. |
-| `ANTHROPIC_API_KEY` | phase 8 | Claude API key for the AI features. |
-| `ICLOUD_USERNAME`, `ICLOUD_APP_PASSWORD` | phase 7 | Apple Calendar connection. |
-| `FINNHUB_API_KEY` | phase 5 | Free key for market headlines. |
+| `ANTHROPIC_API_KEY` | for AI | Claude API key for the assistant, morning brief and weekly review summary. |
+| `ANTHROPIC_MODEL` | no | Claude model. Default `claude-opus-5-5`. `claude-sonnet-5-5` is about half the price. |
+| `ICLOUD_USERNAME` | for calendar | Your Apple ID e-mail address. |
+| `ICLOUD_APP_PASSWORD` | for calendar | An app-specific password (see below). Not your normal Apple password. |
+| `ICLOUD_CALENDARS` | no | Only show these calendars, comma-separated, e.g. `Home,Work`. Empty = all. |
+| `CALENDAR_ICS_URLS` | no | Alternative to iCloud login: public calendar links (`webcal://…`), comma-separated. |
+| `FINNHUB_API_KEY` | no | Free key from <https://finnhub.io> for market headlines on the Money page. |
 
 Never share `.env.local` or put it on GitHub. It is already excluded in `.gitignore`.
 
 ## Connecting Apple Calendar (iCloud)
 
-Arrives in phase 7. The steps will be added here.
+The dashboard only **reads** your calendar. It never changes events.
+
+1. Go to <https://account.apple.com> and sign in with your Apple ID.
+2. Open **Sign-In and Security** → **App-Specific Passwords** → **+** (or "Generate an app-specific password"). Two-factor authentication must be on; Apple will ask to turn it on if it isn't.
+3. Name it `Dashboard` and copy the password Apple shows (looks like `abcd-efgh-ijkl-mnop`).
+4. Open `.env.local` in Notepad and fill in:
+   ```
+   ICLOUD_USERNAME="you@icloud.com"
+   ICLOUD_APP_PASSWORD="abcd-efgh-ijkl-mnop"
+   ```
+   Use the e-mail address you sign in to Apple with.
+5. Save, then stop and restart `npm run dev`. The **Agenda** card on Today now shows today's and tomorrow's events.
+
+Optional: to show only some calendars, add their names as they appear in the Calendar app, for example `ICLOUD_CALENDARS="Home,Work"`.
+
+If the card says iCloud refused the login, create a new app-specific password and paste it again (no spaces before or after). You can revoke the password on the same Apple page at any time. Events are refreshed every 5 minutes.
+
+**Without the iCloud password:** on your iPhone open Calendar → Calendars → ⓘ next to a calendar → turn on **Public Calendar** → **Share Link** → copy. Put that link in `CALENDAR_ICS_URLS="webcal://…"`. Anyone with that link can see that calendar, so the iCloud password route is more private.
+
+## Connecting Claude (AI features)
+
+1. Go to <https://console.anthropic.com>, make an account and add a payment method or prepaid credits under **Billing**. This is separate from a claude.ai subscription.
+2. Open **API Keys** → **Create Key**, name it `Dashboard`, and copy the key (starts with `sk-ant-`). You only see it once.
+3. Add it to `.env.local`:
+   ```
+   ANTHROPIC_API_KEY="sk-ant-..."
+   ```
+4. Restart `npm run dev`.
+
+You pay per use. With the default model a question to the assistant costs roughly a few euro cents, the morning brief about 1-2 cents a day and a weekly review a few cents. Set a monthly spend limit in the Anthropic Console under **Limits** if you want a hard cap. For lower costs set `ANTHROPIC_MODEL="claude-sonnet-5-5"`.
 
 ---
 
@@ -137,6 +174,51 @@ Arrives in phase 7. The steps will be added here.
 - **Health log**: sleep hours (e.g. 7,5) and quality 1-5, workouts and a journal entry. Use the arrows to fill in an earlier day.
 - **Manage habits**: add, rename, change how often, archive (hides it but keeps the history) or delete.
 
+## How to use Trading
+
+- **Log a trade** with **New trade** (or `Ctrl+K` → Trade). Pick account, NQ or MNQ, long/short, setup, entry and exit, contracts. P&L is calculated for you ($20 per point for NQ, $2 for MNQ) but you can type your own (for fees). Add R, a screenshot, emotions, mistakes and whether you broke a rule.
+- **Account risk card**: balance, distance to the **max loss limit** (Lucid 25K Flex: $1,000 end-of-day trailing, locks at $25,100) and the balance curve with the limit as a dashed line. Check your own account rules in the Lucid dashboard and change them under **Accounts** if they differ (for example a daily loss limit).
+- **Filters** at the top: account and period. Stats, win rate, average R and the mistake list follow the filter.
+- **Setups** and **Mistakes** lists can be edited at the bottom of the page.
+- The demo trades are only examples. Delete them from the journal when you start logging your own.
+
+## How to use Business & content
+
+- **TikTok board**: videos move from Idea → Script → Filmed → Posted. Drag a card or use the arrows. Click the ✎ on a card to write the script or set a planned day. Add your TikTok accounts with **+ Add a TikTok account**.
+- **Projects**: side hustles with status, next action and deadline.
+- **Ideas inbox**: dump ideas fast (also `Ctrl+K` → Idea). Turn an idea into a task, video or project with one click.
+
+## How to use Money
+
+- **Add income or expenses** with the form (amounts like `12,50`). Use the arrows to switch months.
+- **Spending by category** shows each category against its monthly budget. Edit categories and budgets under **Categories**.
+- **Savings goals**: type an amount next to a goal and press **Add**.
+- **Market snapshot**: NQ price (Yahoo, about 15 minutes delayed), a live TradingView chart, this week's important USD news (Forex Factory, Amsterdam time) and headlines (needs `FINNHUB_API_KEY`).
+
+## How to use Goals & OKRs
+
+- A **goal** for the year has **objectives** per quarter, and each objective has **key results** with a start, target and current number.
+- Click the current number of a key result to update it. The bar turns amber when a key result is behind for how far the quarter is.
+- **Link** tasks, habits and projects to a key result to see the work behind it. Linked tasks show a 🎯 badge on Today.
+
+## How to use the AI assistant
+
+- Click the purple ✦ button at the bottom right, or press `Ctrl+J`, on any page.
+- Ask anything about your data: "How did my trading go this week?", "Which habit am I slipping on?", "What's on my calendar tomorrow?", "Plan my tomorrow with 3 tasks".
+- It reads your tasks, calendar, habits, sleep, journal, trades, money, content and goals. It cannot change anything by itself: when it suggests a task or journal entry you get a card with **Confirm** and **Dismiss**. Only Confirm saves it.
+- The 🗑 button clears the conversation.
+
+## Morning brief
+
+The first time you open Today each day, Claude writes a short brief: your calendar, top tasks, trading risk room and USD news times, a habit nudge and a key result that needs attention. It is saved for the day. Click **Refresh** to write it again (for example after planning your tasks).
+
+## Weekly review
+
+- On **Sunday** (and on Monday if you missed it) Today shows a "Time for your weekly review" card.
+- The **Review** page builds the review for the week: tasks done and slipped, habit consistency, trading stats and mistakes, videos posted, spending and budget, key result progress, sleep and workouts. With a Claude key you also get a written summary and 3 questions tailored to your week; without one you get 3 standard questions.
+- Write your answers and press **Save answers**. **Refresh numbers** updates the numbers and summary but keeps your answers.
+- Older weeks are in the **Archive** at the bottom. Use the arrows to open any week.
+
 ## Your data
 
 Everything is stored in one file: `prisma/dev.db`. **Back it up** by copying that file somewhere safe (for example OneDrive). To look inside the database, run `npm run db:studio`.
@@ -157,12 +239,15 @@ Everything is stored in one file: `prisma/dev.db`. **Back it up** by copying tha
 - **I forgot my password**: open `.env.local`, change `APP_PASSWORD`, then stop and restart `npm run dev`.
 - **`npm install` fails on `better-sqlite3`**: your Node.js version is probably too old or very new. Install the current LTS from nodejs.org and run `npm install` again.
 - **Port 3000 in use**: run `npm run dev -- -p 3001` and open http://localhost:3001.
+- **The assistant says the API key was refused**: check `ANTHROPIC_API_KEY` in `.env.local` (no spaces, the whole key), and that your Anthropic account has credits. Restart `npm run dev` after any change.
+- **Agenda shows an iCloud error**: see "Connecting Apple Calendar" above. Use an app-specific password, not your Apple ID password.
+- **NQ price or news is empty**: those come from free public sources that sometimes block or change. The rest of the page keeps working.
 
 ## Tech
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Prisma 7 with SQLite · dnd-kit for drag and drop · lucide icons.
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Prisma 7 with SQLite · Claude API (`@anthropic-ai/sdk`) · tsdav + ical.js for CalDAV · dnd-kit for drag and drop · lucide icons.
 
-Folder overview: `app/` pages, `components/` UI pieces, `actions/` functions that save data, `lib/` helpers (database, dates, weather, login), `prisma/` database schema, migrations and demo data, `proxy.ts` the password lock.
+Folder overview: `app/` pages, `components/` UI pieces, `actions/` functions that save data, `lib/` helpers (database, dates, weather, calendar, market data, AI, login), `prisma/` database schema, migrations and demo data, `proxy.ts` the password lock.
 
 ### Hosting later
 

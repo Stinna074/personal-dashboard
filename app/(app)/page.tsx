@@ -7,7 +7,9 @@ import { getHabits } from "@/lib/stats/habits";
 import { HabitChecklist } from "@/components/habits/habit-checklist";
 import Link from "next/link";
 import { Suspense } from "react";
+import { defaultReviewWeek, isoWeekNumber } from "@/lib/review";
 import { Agenda } from "@/components/today/agenda";
+import { MorningBrief } from "@/components/today/morning-brief";
 import { Card } from "@/components/ui";
 import { FocusInput } from "@/components/today/focus-input";
 import { TaskBoard } from "@/components/today/task-board";
@@ -18,7 +20,9 @@ import { CalendarDays, Flame, Quote, Sparkles } from "lucide-react";
 
 export default async function TodayPage() {
   const today = todayKey();
-  const [note, tasks, oldTasks, weather, history, streak, habits] = await Promise.all([
+  const reviewWeek = defaultReviewWeek(today);
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
+  const [note, tasks, oldTasks, weather, history, streak, habits, savedReview] = await Promise.all([
     db.dailyNote.findUnique({ where: { day: today } }),
     db.task.findMany({ where: { day: today }, orderBy: { sortOrder: "asc" }, include: { keyResult: { select: { title: true } } } }),
     db.task.findMany({ where: { day: { lt: today }, done: false }, orderBy: [{ day: "asc" }, { sortOrder: "asc" }] }),
@@ -26,7 +30,9 @@ export default async function TodayPage() {
     taskHistory(today, 7),
     doneStreak(today),
     getHabits(today),
+    db.weeklyReview.findUnique({ where: { weekStart: reviewWeek }, select: { id: true } }),
   ]);
+  const reviewDue = !savedReview && (weekday === 0 || weekday === 1); // Sunday, or Monday if you missed it
   const dailyHabits = habits.filter((h) => h.frequency === "daily");
   const habitsDone = dailyHabits.filter((h) => h.doneToday).length;
   const quote = quoteForDay(dayOfYear(today));
@@ -94,6 +100,16 @@ export default async function TodayPage() {
               </div>
             </div>
           </Card>
+
+          {reviewDue && (
+            <Link href="/review" className="card-shadow flex items-center justify-between gap-4 rounded-2xl border border-accent/40 bg-accent-soft/60 p-5 hover:bg-accent-soft">
+              <div>
+                <div className="font-semibold">Time for your weekly review</div>
+                <div className="text-sm text-muted">Look back at week {isoWeekNumber(reviewWeek)}, answer 3 questions, and pick one thing to change.</div>
+              </div>
+              <span className="bg-brand shrink-0 rounded-xl px-4 py-2 text-sm font-medium">Open review</span>
+            </Link>
+          )}
 
           {oldTasks.length > 0 && (
             <CarryOver tasks={oldTasks.map((t) => ({ id: t.id, title: t.title, day: formatDay(t.day) }))} />
@@ -175,7 +191,9 @@ export default async function TodayPage() {
           </Card>
 
           <Card title={<span className="flex items-center gap-2"><Sparkles size={16} className="text-accent" /> Morning brief</span>}>
-            <p className="text-sm text-muted">A short AI summary of your day arrives in build phase 8.</p>
+            <Suspense fallback={<p className="text-sm text-muted">Writing your morning brief…</p>}>
+              <MorningBrief today={today} />
+            </Suspense>
           </Card>
         </div>
       </div>

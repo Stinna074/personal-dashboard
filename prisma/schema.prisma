@@ -256,6 +256,7 @@ model ChatMessage {
   id        String   @id @default(cuid())
   role      String // user | assistant
   content   String
+  meta      String? // JSON: proposals the assistant made (task / journal), with their status
   createdAt DateTime @default(now())
 }
 

@@ -105,6 +105,7 @@ export function money(v: number, opts: { sign?: boolean; currency?: "USD" | "EUR
   const s = new Intl.NumberFormat("nl-NL", {
     style: "currency",
     currency: opts.currency ?? "USD",
+    currencyDisplay: "narrowSymbol",
     maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2,
     minimumFractionDigits: 0,
   }).format(v);
