@@ -287,6 +287,39 @@ async function seedMoney() {
   console.log(`• Money: added ${income.length + expenses.length} categories, ${rows.length} transactions and 3 savings goals`);
 }
 
+async function seedGoals() {
+  if ((await db.goal.count()) > 0) return console.log("• Goals: already have data, skipped");
+  const today = todayKey();
+  const year = Number(today.slice(0, 4));
+  const quarter = Math.floor((Number(today.slice(5, 7)) - 1) / 3) + 1;
+  const habit = (name: string) => db.habit.findFirst({ where: { name } });
+  const project = (name: string) => db.project.findFirst({ where: { name } });
+
+  const g1 = await db.goal.create({ data: { year, title: "Become a consistently profitable funded trader" } });
+  const o1 = await db.objective.create({ data: { goalId: g1.id, quarter, title: "Trade the Lucid account with discipline" } });
+  const kr1 = await db.keyResult.create({ data: { objectiveId: o1.id, title: "Trading days without breaking a rule", startValue: 0, target: 20, current: 11, unit: "days" } });
+  await db.keyResult.create({ data: { objectiveId: o1.id, title: "Profit on the 25K Flex", startValue: 0, target: 1250, current: 820, unit: "$" } });
+  for (const name of ["Pre-market prep before 15:30", "Trading journal after the session"]) {
+    const h = await habit(name);
+    if (h) await db.habit.update({ where: { id: h.id }, data: { keyResultId: kr1.id } });
+  }
+  await db.task.updateMany({ where: { title: "Pre-market prep: mark NQ levels and daily bias" }, data: { keyResultId: kr1.id } });
+
+  const g2 = await db.goal.create({ data: { year, title: "Grow TikTok into a real side income" } });
+  const o2 = await db.objective.create({ data: { goalId: g2.id, quarter, title: "Post consistently" } });
+  const kr2 = await db.keyResult.create({ data: { objectiveId: o2.id, title: "Videos posted", startValue: 0, target: 24, current: 2, unit: "videos" } });
+  await db.keyResult.create({ data: { objectiveId: o2.id, title: "Followers", startValue: 1200, target: 3000, current: 1650 } });
+  await db.task.updateMany({ where: { title: "Film 2 TikToks for this week" }, data: { keyResultId: kr2.id } });
+
+  const g3 = await db.goal.create({ data: { year, title: "Build a solid financial base" } });
+  const o3 = await db.objective.create({ data: { goalId: g3.id, quarter, title: "Grow savings and side income" } });
+  const kr3 = await db.keyResult.create({ data: { objectiveId: o3.id, title: "Emergency fund", startValue: 5000, target: 12000, current: 7400, unit: "€" } });
+  await db.keyResult.create({ data: { objectiveId: o3.id, title: "Webshop relaunched", startValue: 0, target: 1, current: 0 } });
+  const p = await project("Webshop relaunch");
+  if (p) await db.project.update({ where: { id: p.id }, data: { keyResultId: kr3.id } });
+  console.log("• Goals: added 3 yearly goals with objectives and key results for this quarter");
+}
+
 async function main() {
   await seedToday();
   await seedHabits();
@@ -294,6 +327,7 @@ async function main() {
   await seedTrading();
   await seedBusiness();
   await seedMoney();
+  await seedGoals();
   // Later build phases add their demo data here (trading, content, money, goals).
 }
 

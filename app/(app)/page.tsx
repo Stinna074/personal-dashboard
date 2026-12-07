@@ -18,7 +18,7 @@ export default async function TodayPage() {
   const today = todayKey();
   const [note, tasks, oldTasks, weather, history, streak, habits] = await Promise.all([
     db.dailyNote.findUnique({ where: { day: today } }),
-    db.task.findMany({ where: { day: today }, orderBy: { sortOrder: "asc" } }),
+    db.task.findMany({ where: { day: today }, orderBy: { sortOrder: "asc" }, include: { keyResult: { select: { title: true } } } }),
     db.task.findMany({ where: { day: { lt: today }, done: false }, orderBy: [{ day: "asc" }, { sortOrder: "asc" }] }),
     getWeather(),
     taskHistory(today, 7),
@@ -104,6 +104,7 @@ export default async function TodayPage() {
               done: t.done,
               isPriority: t.isPriority,
               timesCarried: t.timesCarried,
+              keyResult: t.keyResult?.title ?? null,
             }))}
           />
         </div>

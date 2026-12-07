@@ -24,6 +24,7 @@ export type TaskItem = {
   done: boolean;
   isPriority: boolean;
   timesCarried: number;
+  keyResult?: string | null;
 };
 
 export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
@@ -234,6 +235,11 @@ function SortableTask({
       ) : (
         <span className="flex-1 cursor-text" onDoubleClick={() => setEditing(true)} title="Double-click to edit">
           {task.title}
+          {task.keyResult && (
+            <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-xs text-accent" title="Counts towards this key result">
+              🎯 {task.keyResult}
+            </span>
+          )}
           {task.timesCarried > 0 && (
             <span className="ml-2 rounded bg-warn/15 px-1.5 py-0.5 text-xs text-warn" title="Times moved from an earlier day">
               carried {task.timesCarried}×
