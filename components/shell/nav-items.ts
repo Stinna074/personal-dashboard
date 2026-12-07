@@ -1,6 +1,6 @@
 export type BadgeKey = "tasks" | "review" | "inbox";
 export type Badges = Partial<Record<BadgeKey, number>>;
-type IconKey = "sun" | "activity" | "chart" | "briefcase" | "wallet" | "target" | "calendar";
+type IconKey = "sun" | "activity" | "chart" | "briefcase" | "wallet" | "target" | "calendar" | "pie" | "social";
 type NavItem = { href: string; label: string; icon: IconKey; badge?: BadgeKey };
 
 export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
@@ -17,13 +17,15 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/habits", label: "Habits & health", icon: "activity" },
       { href: "/goals", label: "Goals", icon: "target" },
       { href: "/money", label: "Money", icon: "wallet" },
+      { href: "/portfolio", label: "Portfolio", icon: "pie" },
     ],
   },
   {
     label: "Work",
     items: [
-      { href: "/trading", label: "Trading", icon: "chart" },
+      { href: "/social", label: "Social", icon: "social" },
       { href: "/business", label: "Business", icon: "briefcase", badge: "inbox" },
+      { href: "/trading", label: "Trading", icon: "chart" },
     ],
   },
 ];

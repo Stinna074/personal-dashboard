@@ -14,16 +14,19 @@ import { Card, PageHeader, pillPrimary, pillSecondary } from "@/components/ui";
 import { FocusInput } from "@/components/today/focus-input";
 import { TaskBoard } from "@/components/today/task-board";
 import { CarryOver } from "@/components/today/carry-over";
-import { StatCard } from "@/components/stat-card";
 import { Ring } from "@/components/charts/ring";
-import { ArrowRight, CalendarCheck, CalendarDays, CircleCheck, Flame, ListChecks, Quote, Sparkles, Star } from "lucide-react";
+import { ArrowRight, CalendarCheck, CalendarDays, ChartCandlestick, ChartPie, Flame, Footprints, ListChecks, Moon, Quote, Sparkles, Users, Wallet } from "lucide-react";
+import { getHealth, hoursMinutes } from "@/lib/health/stats";
+import { compact, getSocialStats } from "@/lib/social/stats";
+import { getPortfolio } from "@/lib/portfolio/portfolio";
 import { QuickAddButton } from "@/components/shell/quick-add-button";
 
 export default async function TodayPage() {
   const today = todayKey();
   const reviewWeek = defaultReviewWeek(today);
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
-  const [note, tasks, oldTasks, weather, history, streak, habits, savedReview] = await Promise.all([
+  const month = today.slice(0, 7);
+  const [note, tasks, oldTasks, weather, history, streak, habits, savedReview, health, tiktok, linkedin, holdingCount, monthTx, monthTrades] = await Promise.all([
     db.dailyNote.findUnique({ where: { day: today } }),
     db.task.findMany({ where: { day: today }, orderBy: { sortOrder: "asc" }, include: { keyResult: { select: { title: true } } } }),
     db.task.findMany({ where: { day: { lt: today }, done: false }, orderBy: [{ day: "asc" }, { sortOrder: "asc" }] }),
@@ -32,7 +35,17 @@ export default async function TodayPage() {
     doneStreak(today),
     getHabits(today),
     db.weeklyReview.findUnique({ where: { weekStart: reviewWeek }, select: { id: true } }),
+    getHealth(today, 7),
+    getSocialStats("tiktok", today, 28),
+    getSocialStats("linkedin", today, 28),
+    db.holding.count(),
+    db.transaction.findMany({ where: { day: { startsWith: month } }, include: { category: { select: { kind: true } } } }),
+    db.trade.findMany({ where: { day: { startsWith: month } }, select: { pnl: true } }),
   ]);
+  const portfolio = holdingCount ? await getPortfolio() : null;
+  const income = monthTx.filter((t) => t.category.kind === "income").reduce((sum, t) => sum + t.amount, 0);
+  const spent = monthTx.filter((t) => t.category.kind !== "income").reduce((sum, t) => sum + t.amount, 0);
+  const tradingPnl = monthTrades.reduce((sum, t) => sum + t.pnl, 0);
   const reviewDue = !savedReview && (weekday === 0 || weekday === 1); // Sunday, or Monday if you missed it
   const dailyHabits = habits.filter((h) => h.frequency === "daily");
   const habitsDone = dailyHabits.filter((h) => h.doneToday).length;
@@ -41,8 +54,6 @@ export default async function TodayPage() {
 
   const todayStat = history.at(-1)!;
   const weekDone = history.reduce((s, d) => s + d.done, 0);
-  const prevWeek = history.slice(0, -1);
-  const avgCompletion = prevWeek.length ? Math.round(prevWeek.reduce((s, d) => s + d.completion, 0) / prevWeek.length) : 0;
   const prioDone = tasks.filter((t) => t.isPriority && t.done).length;
   const prioTotal = tasks.filter((t) => t.isPriority).length;
 
@@ -148,46 +159,69 @@ export default async function TodayPage() {
           </div>
         </section>
 
-        {/* Four numbers */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:col-span-12 xl:grid-cols-4 uw:col-span-4 uw:grid-cols-2 uw:gap-8">
-          <StatCard
-            icon={<CircleCheck size={16} />}
-            title="Completed today"
-            value={`${todayStat.completion}%`}
-            note={`${todayStat.done} of ${todayStat.total} tasks · 6-day avg ${avgCompletion}%`}
-            trend={todayStat.completion >= avgCompletion ? "up" : "down"}
-            chart={{ kind: "area", color: "var(--c1)", unit: "%", max: 100, points: history.map((d) => ({ label: d.label, value: d.completion })) }}
+        {/* At a glance: one number from every part of the dashboard */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:col-span-12 xl:grid-cols-5 uw:col-span-4 uw:grid-cols-2 uw:gap-4 uwx:grid-cols-3">
+          <Tile href="#tasks" icon={<ListChecks size={15} />} label="Tasks" value={`${todayStat.done}/${todayStat.total}`} sub={`${weekDone} done this week`} />
+          <Tile href="/habits" icon={<Flame size={15} />} label="Habits" value={`${habitsDone}/${dailyHabits.length}`} sub={`${streak}-day task streak`} />
+          <Tile
+            href="/habits"
+            icon={<Footprints size={15} />}
+            label="Steps"
+            value={health.latest.steps?.day === today ? Math.round(health.latest.steps.value).toLocaleString("nl-NL") : "–"}
+            sub={health.avg7.steps ? `avg ${Math.round(health.avg7.steps).toLocaleString("nl-NL")}` : "Link Apple Health"}
           />
-          <StatCard
-            icon={<ListChecks size={16} />}
-            title="Done this week"
-            value={String(weekDone)}
-            note="Tasks finished in the last 7 days"
-            highlight
-            chart={{ kind: "bar", color: "var(--c2)", unit: " tasks", points: history.map((d) => ({ label: d.label, value: d.done })) }}
+          <Tile
+            href="/habits"
+            icon={<Moon size={15} />}
+            label="Sleep"
+            value={health.latest.sleep_total ? hoursMinutes(health.latest.sleep_total.value) : note?.sleepHours ? hoursMinutes(note.sleepHours) : "–"}
+            sub={health.latest.resting_hr ? `rest HR ${Math.round(health.latest.resting_hr.value)} bpm` : "last night"}
           />
-          <StatCard
-            icon={<Star size={16} />}
-            title="Top 3 hit rate"
-            value={`${prioDone}/${Math.max(prioTotal, 3)}`}
-            note="Priorities finished per day"
-            chart={{ kind: "area", color: "var(--c3)", unit: " of 3", max: 3, points: history.map((d) => ({ label: d.label, value: d.priorityDone })) }}
+          <Tile
+            href="/portfolio"
+            icon={<ChartPie size={15} />}
+            label="Portfolio"
+            value={portfolio ? eurShort(portfolio.valueEur) : "–"}
+            sub={portfolio ? `${portfolio.dayGainPct >= 0 ? "+" : ""}${portfolio.dayGainPct.toFixed(2).replace(".", ",")}% today` : "Add your stocks"}
+            tone={portfolio ? (portfolio.dayGainPct >= 0 ? "good" : "bad") : undefined}
           />
-          <section className="glass card-shadow flex flex-col rounded-3xl p-5 uw:p-6">
-            <div className="flex items-start justify-between gap-2">
-              <span className="grid size-9 place-items-center rounded-full bg-card-hover text-lg">{weather ? weather.icon : "–"}</span>
-              {weather && <span className="rounded-full bg-card-hover px-2.5 py-0.5 text-xs font-medium">{weather.rainChance}% rain</span>}
-            </div>
-            <div className="mt-auto pt-6">
-              <div className="figure text-4xl leading-none">{weather ? `${weather.temp}°` : "–"}</div>
-              <div className="mt-2 text-sm font-semibold">{WEATHER_PLACE}</div>
-              <p className="mt-0.5 text-xs text-muted">
-                {weather
-                  ? `${weather.label} · ${weather.min}° / ${weather.max}° · wind ${weather.wind} km/h · sun ${weather.sunrise}–${weather.sunset}`
-                  : "No weather data. The forecast service could not be reached."}
-              </p>
-            </div>
-          </section>
+          <Tile
+            href="/money"
+            icon={<Wallet size={15} />}
+            label="Left this month"
+            value={eurShort(income - spent)}
+            sub={`${eurShort(spent)} spent`}
+            tone={income - spent >= 0 ? undefined : "bad"}
+          />
+          <Tile
+            href="/social"
+            icon={<Users size={15} />}
+            label="TikTok"
+            value={compact(tiktok.followers)}
+            sub={tiktok.hasData ? `${compact(tiktok.views)} views · 28d` : "Import analytics"}
+          />
+          <Tile
+            href="/social"
+            icon={<Users size={15} />}
+            label="LinkedIn"
+            value={compact(linkedin.followers)}
+            sub={linkedin.hasData ? `${compact(linkedin.views)} impressions · 28d` : "Import analytics"}
+          />
+          <Tile
+            href="/trading"
+            icon={<ChartCandlestick size={15} />}
+            label="Trading, month"
+            value={monthTrades.length ? `${tradingPnl >= 0 ? "+" : ""}$${Math.round(tradingPnl).toLocaleString("nl-NL")}` : "–"}
+            sub={`${monthTrades.length} trades`}
+            tone={monthTrades.length ? (tradingPnl >= 0 ? "good" : "bad") : undefined}
+          />
+          <Tile
+            href="/"
+            icon={<span className="text-sm leading-none">{weather?.icon ?? "☁"}</span>}
+            label={WEATHER_PLACE}
+            value={weather ? `${weather.temp}°` : "–"}
+            sub={weather ? `${weather.min}° / ${weather.max}° · ${weather.rainChance}% rain` : "No forecast"}
+          />
         </div>
       </div>
 
@@ -259,4 +293,21 @@ function HeroStat({ label, value }: { label: string; value: string }) {
       <dt className="mt-1 text-xs opacity-60">{label}</dt>
     </div>
   );
+}
+
+function Tile({ href, icon, label, value, sub, tone }: { href: string; icon: React.ReactNode; label: string; value: string; sub: string; tone?: "good" | "bad" }) {
+  return (
+    <Link href={href} className="glass card-shadow block rounded-2xl p-4 transition-colors hover:bg-card-hover">
+      <div className="flex items-center gap-2 text-xs font-medium text-muted">
+        <span className="grid size-6 place-items-center rounded-full bg-card-hover text-fg">{icon}</span>
+        <span className="truncate">{label}</span>
+      </div>
+      <div className="figure mt-2 truncate text-2xl leading-tight">{value}</div>
+      <div className={`truncate text-xs ${tone === "good" ? "text-good" : tone === "bad" ? "text-danger" : "text-muted"}`}>{sub}</div>
+    </Link>
+  );
+}
+
+function eurShort(v: number) {
+  return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
 }

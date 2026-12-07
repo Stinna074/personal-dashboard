@@ -8,6 +8,8 @@ import {
   Briefcase,
   CalendarCheck,
   ChartCandlestick,
+  ChartPie,
+  Share2,
   Lock,
   Menu,
   Moon,
@@ -30,6 +32,8 @@ const ICONS = {
   wallet: Wallet,
   target: Target,
   calendar: CalendarCheck,
+  pie: ChartPie,
+  social: Share2,
 };
 
 const iconButton = "grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-card-hover hover:text-fg";

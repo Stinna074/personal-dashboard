@@ -264,3 +264,78 @@ model Setting {
   key   String @id
   value String
 }
+
+// ---------- Social analytics (TikTok, LinkedIn) ----------
+
+// One row per platform per day. Filled from TikTok Studio / LinkedIn exports or typed in.
+// views = TikTok video views or LinkedIn impressions.
+model SocialDaily {
+  id           String   @id @default(cuid())
+  platform     String // tiktok | linkedin
+  day          String // YYYY-MM-DD
+  followers    Int? // total at the end of the day
+  newFollowers Int?
+  views        Int?
+  reach        Int? // LinkedIn members reached
+  profileViews Int?
+  likes        Int? // TikTok likes or LinkedIn reactions
+  comments     Int?
+  shares       Int? // TikTok shares or LinkedIn reposts
+  engagements  Int?
+  updatedAt    DateTime @updatedAt
+
+  @@unique([platform, day])
+}
+
+model SocialPost {
+  id         String   @id @default(cuid())
+  platform   String
+  key        String // post link, or title + date when there is no link
+  title      String
+  url        String?
+  postedDay  String?
+  views      Int      @default(0)
+  likes      Int      @default(0)
+  comments   Int      @default(0)
+  shares     Int      @default(0)
+  saves      Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([platform, key])
+}
+
+// ---------- Stock portfolio ----------
+
+model Holding {
+  id        String   @id @default(cuid())
+  symbol    String // Yahoo Finance ticker, e.g. AAPL, ASML.AS, VWRL.AS
+  name      String?
+  quantity  Float
+  avgPrice  Float // average buy price per share, in the holding's currency
+  currency  String   @default("EUR")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// Total value once per day, saved when the portfolio page loads, for the history chart.
+model PortfolioSnapshot {
+  day      String @id
+  valueEur Float
+  costEur  Float
+}
+
+// ---------- Health (Apple Health, e.g. from the HLTH tracker) ----------
+
+// One value per metric per day, e.g. steps, sleep_total, resting_hr, hrv.
+model HealthMetric {
+  id        String   @id @default(cuid())
+  day       String
+  metric    String
+  value     Float
+  unit      String?
+  source    String?
+  updatedAt DateTime @updatedAt
+
+  @@unique([day, metric])
+  @@index([metric, day])
+}
