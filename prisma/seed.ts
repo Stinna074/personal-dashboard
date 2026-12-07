@@ -202,11 +202,40 @@ async function seedTrading() {
   console.log(`• Trading: added Lucid 25K Flex account, ${setups.length} setups, ${mistakes.length} mistakes and ${created} demo trades`);
 }
 
+async function seedBusiness() {
+  if ((await db.contentItem.count()) + (await db.project.count()) + (await db.inboxItem.count()) > 0)
+    return console.log("• Business: already have data, skipped");
+  const today = todayKey();
+  // No TikTok accounts yet: add yours on the Business page.
+  const videos = [
+    { title: "3 mistakes I made in my first prop firm challenge", stage: "script", plannedDay: addDays(today, 2), script: "Hook: I blew my first challenge in 4 days.\n1. No daily loss limit\n2. Trading the news\n3. Revenge trades\nCTA: follow for part 2" },
+    { title: "Day in the life of a Dutch day trader", stage: "idea" },
+    { title: "What is a Silver Bullet setup? (60 sec)", stage: "filmed", plannedDay: addDays(today, 1) },
+    { title: "My morning routine before the NY open", stage: "posted", postedDay: addDays(today, -3) },
+    { title: "Why I journal every trade", stage: "posted", postedDay: addDays(today, -10) },
+    { title: "Funded payout reaction", stage: "idea" },
+  ];
+  for (const [i, v] of videos.entries()) await db.contentItem.create({ data: { ...v, sortOrder: i } });
+
+  await db.project.createMany({
+    data: [
+      { name: "Webshop relaunch", status: "active", nextAction: "Pick a new Shopify theme", deadline: addDays(today, 12) },
+      { name: "Trading course (mini)", status: "idea", nextAction: "Write the outline of 5 lessons" },
+      { name: "Freelance client website", status: "active", nextAction: "Send the first design to the client", deadline: addDays(today, -1) },
+    ],
+  });
+  await db.inboxItem.createMany({
+    data: [{ text: "TikTok series: 30 days of funded trading" }, { text: "Ask accountant about BV vs eenmanszaak" }, { text: "Try a standing desk" }],
+  });
+  console.log("• Business: added 6 videos, 3 projects and 3 inbox ideas");
+}
+
 async function main() {
   await seedToday();
   await seedHabits();
   await seedHealth();
   await seedTrading();
+  await seedBusiness();
   // Later build phases add their demo data here (trading, content, money, goals).
 }
 

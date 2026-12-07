@@ -3,17 +3,27 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { addTask } from "@/actions/tasks";
+import { addInboxItem } from "@/actions/business";
+import { getTradeOptions } from "@/actions/trading";
+import { TradeForm } from "@/components/trading/trade-form";
 
-// Quick add, opened with Ctrl+K (Windows) or Cmd+K (Mac).
-// Ideas and trades are added here in later build phases.
-type Kind = "task";
+// Quick add, opened with Ctrl+K (Windows) or Cmd+K (Mac), or the + button in the top bar.
+type Kind = "task" | "idea" | "trade";
+type TradeOptions = Awaited<ReturnType<typeof getTradeOptions>>;
+
+const PLACEHOLDER: Record<Kind, string> = {
+  task: "What needs to be done today?",
+  idea: "Capture an idea for later…",
+  trade: "",
+};
 
 export function QuickAdd() {
   const [open, setOpen] = useState(false);
-  const [kind] = useState<Kind>("task");
+  const [kind, setKind] = useState<Kind>("task");
   const [text, setText] = useState("");
   const [priority, setPriority] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [tradeOptions, setTradeOptions] = useState<TradeOptions | null>(null);
   const [pending, start] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -40,8 +50,25 @@ export function QuickAdd() {
   }, []);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 0);
-  }, [open]);
+    if (open && kind !== "trade") setTimeout(() => inputRef.current?.focus(), 0);
+  }, [open, kind]);
+
+  function choose(k: Kind) {
+    setKind(k);
+    setStatus(null);
+    if (k === "trade") {
+      start(async () => {
+        const opts = await getTradeOptions();
+        if (opts.accounts.length === 0) {
+          setKind("task");
+          setStatus("Add a trading account first (Trading page).");
+          return;
+        }
+        setTradeOptions(opts);
+        setOpen(false);
+      });
+    }
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -50,6 +77,9 @@ export function QuickAdd() {
       if (kind === "task") {
         const res = await addTask(text, { priority });
         setStatus(res.priorityFull ? "Added, but your top 3 is full, so it is a normal task." : "Task added.");
+      } else {
+        await addInboxItem(text);
+        setStatus("Idea saved to your inbox.");
       }
       setText("");
       setPriority(false);
@@ -57,32 +87,63 @@ export function QuickAdd() {
     });
   }
 
+  if (tradeOptions) {
+    return (
+      <TradeForm
+        {...tradeOptions}
+        onClose={() => {
+          setTradeOptions(null);
+          setKind("task");
+        }}
+      />
+    );
+  }
   if (!open) return null;
+
+  const tab = (k: Kind, label: string, key: string) => (
+    <button
+      type="button"
+      onClick={() => choose(k)}
+      className={`rounded-lg px-2.5 py-1 ${kind === k ? "bg-brand font-medium" : "text-muted hover:bg-card-hover hover:text-fg"}`}
+    >
+      {label} <span className="text-[10px] opacity-60">{key}</span>
+    </button>
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-[15vh]" onClick={() => setOpen(false)}>
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.altKey && ["1", "2", "3"].includes(e.key)) {
+            e.preventDefault();
+            choose((["task", "idea", "trade"] as Kind[])[Number(e.key) - 1]);
+          }
+        }}
         className="w-full max-w-lg rounded-2xl border border-line bg-card p-5 shadow-2xl"
       >
         <div className="mb-3 flex gap-2 text-sm">
-          <span className="bg-brand rounded-lg px-2.5 py-1 font-medium">Task</span>
-          <span className="rounded-lg px-2.5 py-1 text-muted/60" title="Arrives in phase 4">Idea</span>
-          <span className="rounded-lg px-2.5 py-1 text-muted/60" title="Arrives in phase 3">Trade</span>
+          {tab("task", "Task", "Alt+1")}
+          {tab("idea", "Idea", "Alt+2")}
+          {tab("trade", "Trade", "Alt+3")}
         </div>
         <input
           ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="What needs to be done today?"
+          placeholder={PLACEHOLDER[kind]}
           className="w-full bg-transparent text-lg outline-none placeholder:text-muted/60"
         />
         <div className="mt-4 flex items-center justify-between gap-2 text-sm">
-          <label className="flex items-center gap-2 text-muted">
-            <input type="checkbox" checked={priority} onChange={(e) => setPriority(e.target.checked)} />
-            Make it a top 3 priority
-          </label>
+          {kind === "task" ? (
+            <label className="flex items-center gap-2 text-muted">
+              <input type="checkbox" checked={priority} onChange={(e) => setPriority(e.target.checked)} />
+              Make it a top 3 priority
+            </label>
+          ) : (
+            <span className="text-muted">Saved to the ideas inbox on Business.</span>
+          )}
           <div className="flex items-center gap-3">
             {status && <span className="text-accent">{status}</span>}
             <button disabled={pending} className="bg-brand rounded-lg px-4 py-1.5 font-medium disabled:opacity-60">

@@ -148,3 +148,13 @@ export async function deleteListItem(kind: "setup" | "mistake", id: string) {
   else await db.mistake.delete({ where: { id } }).catch(() => null);
   refresh();
 }
+
+/** Lists for the quick-add trade form. */
+export async function getTradeOptions() {
+  const [accounts, setups, mistakes] = await Promise.all([
+    db.tradingAccount.findMany({ where: { active: true }, orderBy: { createdAt: "asc" }, select: { id: true, name: true } }),
+    db.setup.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.mistake.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+  ]);
+  return { accounts, setups, mistakes, today: todayKey() };
+}
