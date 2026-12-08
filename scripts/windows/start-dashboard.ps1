@@ -20,10 +20,10 @@ $log = Join-Path $root "logs\dashboard.log"
 
 # First time (or after an update): make the production build.
 if (-not (Test-Path (Join-Path $root ".next\BUILD_ID"))) {
-  "$(Get-Date -Format 'dd-MM-yyyy HH:mm') Building..." | Out-File -Append $log
-  & npm run build *>> $log
+  "$(Get-Date -Format 'dd-MM-yyyy HH:mm') Building..." | Add-Content -Encoding UTF8 -Path $log
+  & cmd.exe /c "npm run build >> `"$log`" 2>&1"
 }
 
-"$(Get-Date -Format 'dd-MM-yyyy HH:mm') Starting dashboard" | Out-File -Append $log
+"$(Get-Date -Format 'dd-MM-yyyy HH:mm') Starting dashboard" | Add-Content -Encoding UTF8 -Path $log
 Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "npm start >> `"$log`" 2>&1" -WorkingDirectory $root -WindowStyle Hidden
 Write-Host "The dashboard is starting at http://localhost:3000"
