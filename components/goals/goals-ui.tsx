@@ -23,6 +23,8 @@ export type KRView = {
   target: number;
   current: number;
   unit: string | null;
+  source: string | null; // set = the value fills itself
+  sourceLabel: string | null;
   progress: number; // 0-100
   onTrack: boolean;
   tasksDone: number;
@@ -40,6 +42,7 @@ export type LinkOptions = {
   habits: { id: string; name: string }[];
   projects: { id: string; name: string }[];
   tasks: { id: string; title: string; day: string }[];
+  sources: { value: string; label: string; group: string }[];
 };
 
 const fmt = (v: number) => v.toLocaleString("nl-NL", { maximumFractionDigits: 2 });
@@ -147,7 +150,7 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
 
       {modal?.type === "goal" && <GoalForm year={year} goal={modal.goal} onClose={close} />}
       {modal?.type === "objective" && <ObjectiveForm goalId={modal.goalId} objective={modal.objective} defaultQuarter={quarter ?? 1} onClose={close} />}
-      {modal?.type === "kr" && <KeyResultForm objectiveId={modal.objectiveId} kr={modal.kr} onClose={close} />}
+      {modal?.type === "kr" && <KeyResultForm objectiveId={modal.objectiveId} kr={modal.kr} sources={options.sources} onClose={close} />}
       {modal?.type === "links" && <LinksForm kr={modal.kr} options={options} onClose={close} />}
     </div>
   );
@@ -170,14 +173,21 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="min-w-0 flex-1">{kr.title}</span>
         <span className="flex items-center gap-1.5 tabular-nums">
-          <input
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={save}
-            onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
-            aria-label={`Current value of ${kr.title}`}
-            className="w-20 rounded-md border border-line bg-card px-2 py-0.5 text-right outline-none focus:border-accent"
-          />
+          {kr.source ? (
+            <span className="flex items-center gap-1.5" title={`Fills itself: ${kr.sourceLabel ?? "linked data"}`}>
+              <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-accent">auto</span>
+              <span className="font-medium">{fmt(kr.current)}</span>
+            </span>
+          ) : (
+            <input
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onBlur={save}
+              onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
+              aria-label={`Current value of ${kr.title}`}
+              className="w-20 rounded-md border border-line bg-card px-2 py-0.5 text-right outline-none focus:border-accent"
+            />
+          )}
           <span className="text-muted">
             / {fmt(kr.target)} {kr.unit}
           </span>
@@ -217,6 +227,7 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
           ))}
         </div>
       )}
+      {kr.source && kr.sourceLabel && <div className="mt-1 text-[11px] text-muted">Fills itself from: {kr.sourceLabel}</div>}
       {!kr.onTrack && <div className="mt-1 text-[11px] text-warn">Behind schedule for this point in the quarter</div>}
     </li>
   );
@@ -356,8 +367,19 @@ function ObjectiveForm({
   );
 }
 
-function KeyResultForm({ objectiveId, kr, onClose }: { objectiveId: string; kr?: KRView; onClose: () => void }) {
+function KeyResultForm({
+  objectiveId,
+  kr,
+  sources,
+  onClose,
+}: {
+  objectiveId: string;
+  kr?: KRView;
+  sources: LinkOptions["sources"];
+  onClose: () => void;
+}) {
   const [f, setF] = useState({
+    source: kr?.source ?? "",
     title: kr?.title ?? "",
     startValue: kr ? fmt(kr.startValue) : "0",
     target: kr ? fmt(kr.target) : "",
@@ -393,6 +415,24 @@ function KeyResultForm({ objectiveId, kr, onClose }: { objectiveId: string; kr?:
           Target
           <input inputMode="decimal" value={f.target} onChange={(e) => set("target", e.target.value)} className={`${inputClass} mt-1`} />
         </label>
+        <label className={`${labelClass} col-span-2`}>
+          Fills itself from
+          <select value={f.source} onChange={(e) => set("source", e.target.value)} className={`${inputClass} mt-1`}>
+            <option value="">Nothing, I type the number myself</option>
+            {[...new Set(sources.map((o) => o.group))].map((g) => (
+              <optgroup key={g} label={g}>
+                {sources
+                  .filter((o) => o.group === g)
+                  .map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        {!f.source && (
         <label className={labelClass}>
           Current value
           <input
@@ -403,6 +443,7 @@ function KeyResultForm({ objectiveId, kr, onClose }: { objectiveId: string; kr?:
             className={`${inputClass} mt-1`}
           />
         </label>
+        )}
         <label className={labelClass}>
           Unit
           <input value={f.unit} onChange={(e) => set("unit", e.target.value)} placeholder="days, €, videos…" className={`${inputClass} mt-1`} />

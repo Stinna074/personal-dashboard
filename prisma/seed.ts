@@ -321,6 +321,11 @@ async function seedGoals() {
 }
 
 async function main() {
+  // After "Remove demo data" in the app, never add demo data again.
+  if (await db.setting.findUnique({ where: { key: "demoRemoved" } })) {
+    console.log("• Demo data was removed in the app, so no demo data is added.");
+    return;
+  }
   await seedToday();
   await seedHabits();
   await seedHealth();
@@ -328,7 +333,6 @@ async function main() {
   await seedBusiness();
   await seedMoney();
   await seedGoals();
-  // Later build phases add their demo data here (trading, content, money, goals).
 }
 
 main()

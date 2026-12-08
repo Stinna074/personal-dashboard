@@ -10,6 +10,7 @@ const isDay = (d?: string | null) => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d);
 
 function refresh() {
   revalidatePath("/business");
+  revalidatePath("/social");
   revalidatePath("/");
 }
 

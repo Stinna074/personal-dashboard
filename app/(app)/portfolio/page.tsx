@@ -2,7 +2,7 @@ import { formatMoney } from "@/lib/format";
 import { CalendarClock, ChartPie, Coins, TrendingUp, Wallet } from "lucide-react";
 import { getPortfolio } from "@/lib/portfolio/portfolio";
 import { eur } from "@/lib/dates";
-import { Card, PageHeader, WidePage } from "@/components/ui";
+import { Card, EmptyState, PageHeader, WidePage } from "@/components/ui";
 import { StatCard } from "@/components/stat-card";
 import { LineChart } from "@/components/charts/line-chart";
 import { Donut } from "@/components/charts/donut";
@@ -20,6 +20,25 @@ export default async function PortfolioPage() {
   const p = await getPortfolio();
   const sorted = [...p.positions].sort((a, b) => (b.valueEur ?? 0) - (a.valueEur ?? 0));
   const best = [...p.positions].filter((x) => x.dayChangePct !== null).sort((a, b) => b.dayChangePct! - a.dayChangePct!);
+
+  if (p.positions.length === 0) {
+    return (
+      <div className="space-y-6 uw:space-y-8">
+        <PageHeader title="Portfolio" subtitle="Your stocks and ETFs, valued in euro with prices from Yahoo Finance." />
+        <EmptyState
+          icon={<ChartPie size={24} />}
+          title="Add your first stock"
+          text={
+            <>
+              Type the ticker as Yahoo Finance writes it: <b>AAPL</b> for Apple, <b>ASML.AS</b> for ASML in Amsterdam, <b>VWRL.AS</b> for the Vanguard
+              All-World ETF. Then the number of shares and your average buy price.
+            </>
+          }
+          action={<AddHoldingButton />}
+        />
+      </div>
+    );
+  }
 
   return (
     <WidePage

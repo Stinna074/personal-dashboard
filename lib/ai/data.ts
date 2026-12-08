@@ -1,4 +1,6 @@
 import "server-only";
+import { sleepByDay } from "@/lib/health/stats";
+import { syncKeyResults } from "@/lib/goals/sources";
 import { db } from "@/lib/db";
 import { addDays, todayKey, weekStart } from "@/lib/dates";
 import { getHabits } from "@/lib/stats/habits";
@@ -46,9 +48,10 @@ export async function readHabits(today = todayKey()) {
 }
 
 export async function readHealth(from: string, to: string) {
-  const [notes, workouts] = await Promise.all([
+  const [notes, workouts, sleep] = await Promise.all([
     db.dailyNote.findMany({ where: { day: { gte: from, lte: to } }, orderBy: { day: "asc" } }),
     db.workout.findMany({ where: { day: { gte: from, lte: to } }, orderBy: { day: "asc" } }),
+    sleepByDay(from, to),
   ]);
   return {
     days: notes
@@ -56,7 +59,8 @@ export async function readHealth(from: string, to: string) {
       .map((n) => ({
         day: n.day,
         focus: n.focus ?? undefined,
-        sleepHours: n.sleepHours ?? undefined,
+        sleepHours: sleep.get(n.day)?.hours ?? undefined,
+        sleepFrom: sleep.get(n.day)?.source === "apple" ? "Apple Health" : undefined,
         sleepQuality1to5: n.sleepQuality ?? undefined,
         journal: n.journal ?? undefined,
       })),
@@ -129,6 +133,7 @@ export async function readTrading(from: string, to: string, today = todayKey()) 
 }
 
 export async function readGoals(year = Number(todayKey().slice(0, 4))) {
+  await syncKeyResults();
   const goals = await db.goal.findMany({
     where: { year },
     orderBy: { id: "asc" },

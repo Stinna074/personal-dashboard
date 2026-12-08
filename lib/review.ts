@@ -4,6 +4,8 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { db } from "@/lib/db";
 import { addDays, todayKey, weekStart } from "@/lib/dates";
 import { getHabits } from "@/lib/stats/habits";
+import { sleepByDay } from "@/lib/health/stats";
+import { syncKeyResults } from "@/lib/goals/sources";
 import { krProgress, readTrading } from "@/lib/ai/data";
 import { AI_MODEL, ai, aiConfigured, aiErrorMessage, fallbackParams } from "@/lib/ai/client";
 
@@ -43,6 +45,7 @@ export async function computeWeekStats(start: string) {
   const quarter = Math.floor((Number(end.slice(5, 7)) - 1) / 3) + 1;
   const year = Number(end.slice(0, 4));
 
+  await syncKeyResults();
   const [tasks, habits, trading, posted, planned, notes, workouts, categories, monthTx, krs] = await Promise.all([
     db.task.findMany({ where: { day: { gte: start, lte: end } } }),
     getHabits(end < today ? end : today),
@@ -84,7 +87,7 @@ export async function computeWeekStats(start: string) {
   const monthSpent = monthTx.filter((t) => t.category.kind === "expense").reduce((s, t) => s + t.amount, 0);
 
   // Sleep
-  const sleep = notes.filter((n) => n.sleepHours != null);
+  const sleep = [...(await sleepByDay(start, lastDay)).values()].map((v) => v.hours);
   const quality = notes.filter((n) => n.sleepQuality != null);
 
   const keyResults = krs.map((k) => ({ title: k.title, objective: k.objective.title, progress: krProgress(k), current: k.current, target: k.target, unit: k.unit }));
@@ -111,7 +114,7 @@ export async function computeWeekStats(start: string) {
       overBudget,
     },
     health: {
-      avgSleep: sleep.length ? Math.round((sleep.reduce((s, n) => s + (n.sleepHours ?? 0), 0) / sleep.length) * 10) / 10 : null,
+      avgSleep: sleep.length ? Math.round((sleep.reduce((s, h) => s + h, 0) / sleep.length) * 10) / 10 : null,
       avgQuality: quality.length ? Math.round((quality.reduce((s, n) => s + (n.sleepQuality ?? 0), 0) / quality.length) * 10) / 10 : null,
       workouts: workouts.length,
       journalDays: notes.filter((n) => n.journal?.trim()).length,

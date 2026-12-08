@@ -13,7 +13,7 @@ import { HealthConnect } from "@/components/habits/health-connect";
 import { BarSparkline } from "@/components/charts/sparkline";
 import { LineChart } from "@/components/charts/line-chart";
 import { StackedBars } from "@/components/charts/stacked-bars";
-import { getHealth, hoursMinutes } from "@/lib/health/stats";
+import { getHealth, hoursMinutes, sleepByDay } from "@/lib/health/stats";
 
 type Search = { month?: string; habit?: string; day?: string };
 
@@ -29,7 +29,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
     getHabits(today, { includeArchived: true }),
     db.dailyNote.findUnique({ where: { day: logDay } }),
     db.workout.findMany({ where: { day: logDay }, orderBy: { createdAt: "asc" } }),
-    db.dailyNote.findMany({ where: { day: { gte: addDays(today, -13), lte: today } }, select: { day: true, sleepHours: true } }),
+    sleepByDay(addDays(today, -13) < logDay ? addDays(today, -13) : logDay, today),
   ]);
   const habits = allHabits.filter((h) => h.active);
   const daily = habits.filter((h) => h.frequency === "daily");
@@ -54,7 +54,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
   const avg14 = Math.round(consistency.reduce((s, d) => s + d.value, 0) / consistency.length);
   const sleepPoints = Array.from({ length: 14 }, (_, i) => {
     const day = addDays(today, i - 13);
-    const hours = sleepRows.find((r) => r.day === day)?.sleepHours ?? 0;
+    const hours = sleepRows.get(day)?.hours ?? 0;
     return { label: day.split("-").reverse().join("-").slice(0, 5), value: hours };
   });
   const sleepLogged = sleepPoints.slice(-7).filter((p) => p.value > 0);
@@ -206,6 +206,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
           prevHref={href({ day: addDays(logDay, -1) })}
           nextHref={logDay < today ? href({ day: addDays(logDay, 1) }) : null}
           sleepHours={note?.sleepHours ?? null}
+          appleSleepHours={sleepRows.get(logDay)?.source === "apple" ? sleepRows.get(logDay)!.hours : null}
           sleepQuality={note?.sleepQuality ?? null}
           journal={note?.journal ?? ""}
           workouts={workouts.map((w) => ({ id: w.id, type: w.type, minutes: w.minutes, notes: w.notes }))}

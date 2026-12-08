@@ -59,3 +59,18 @@ export function hoursMinutes(h: number | null | undefined) {
   const total = Math.round(h * 60);
   return `${Math.floor(total / 60)} h ${String(total % 60).padStart(2, "0")} m`;
 }
+
+/**
+ * Hours slept per day, one number per day: Apple Health (sleep_total) when it has the night,
+ * otherwise what you typed in the health log.
+ */
+export async function sleepByDay(from: string, to: string): Promise<Map<string, { hours: number; source: "apple" | "manual" }>> {
+  const [apple, notes] = await Promise.all([
+    db.healthMetric.findMany({ where: { metric: "sleep_total", day: { gte: from, lte: to } }, select: { day: true, value: true } }),
+    db.dailyNote.findMany({ where: { day: { gte: from, lte: to }, sleepHours: { not: null } }, select: { day: true, sleepHours: true } }),
+  ]);
+  const out = new Map<string, { hours: number; source: "apple" | "manual" }>();
+  for (const n of notes) out.set(n.day, { hours: n.sleepHours!, source: "manual" });
+  for (const a of apple) if (a.value > 0) out.set(a.day, { hours: a.value, source: "apple" });
+  return out;
+}
