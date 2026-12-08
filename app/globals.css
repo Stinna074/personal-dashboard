@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/instrument-sans";
+
+/* Dark mode is switched with a "dark" class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Two base colours: espresso #3B2418 and paper #F2E8DA.
+   Light mode = brown ink on paper, dark mode = paper ink on espresso.
+   --c1..--c3 are the chart colours: rust, deep teal and ochre. They differ in
+   hue and in lightness, so they stay apart for colour-blind eyes. */
+:root {
+  --espresso: #3b2418;
+  --paper: #f2e8da;
+
+  --bg: #e9dccb;
+  /* Glass panels: see-through paper over the blurred background. */
+  --panel: rgba(250, 245, 238, 0.5);
+  --card: rgba(253, 250, 245, 0.62);
+  --card-hover: rgba(59, 36, 24, 0.06);
+  --line: rgba(59, 36, 24, 0.12);
+  --fg: #3b2418;
+  --muted: #7d6656;
+  --accent: #a8441e;
+  --accent-soft: rgba(168, 68, 30, 0.12);
+  --ink: #3b2418; /* solid buttons, active nav item, hero card */
+  --on-ink: #f2e8da;
+  --danger: #b23a2a;
+  --good: #4f7a3a;
+  --warn: #a87414;
+  --c1: #a8441e;
+  --c2: #3e6d6a;
+  --c3: #c9962f;
+  --blob-1: #c9a27e;
+  --blob-2: #3b2418;
+  --blob-3: #f2e8da;
+  --blob-opacity-2: 0.28;
+  --shadow: 0 20px 50px -24px rgba(59, 36, 24, 0.35);
+}
+
+.dark {
+  --bg: #2a1910;
+  --panel: rgba(59, 36, 24, 0.55);
+  --card: rgba(242, 232, 218, 0.07);
+  --card-hover: rgba(242, 232, 218, 0.08);
+  --line: rgba(242, 232, 218, 0.12);
+  --fg: #f2e8da;
+  --muted: #bca894;
+  --accent: #e8875a;
+  --accent-soft: rgba(232, 135, 90, 0.16);
+  --ink: #f2e8da;
+  --on-ink: #3b2418;
+  --danger: #f08a6e;
+  --good: #a9c785;
+  --warn: #e7b65a;
+  --c1: #e8875a;
+  --c2: #84bdb5;
+  --c3: #e7b65a;
+  --blob-1: #7a4a30;
+  --blob-2: #3b2418;
+  --blob-3: #a8784f;
+  --blob-opacity-2: 0.9;
+  --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-panel: var(--panel);
+  --color-card-hover: var(--card-hover);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-danger: var(--danger);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
+  --font-sans: "Instrument Sans Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-mono: Consolas, ui-monospace, monospace;
+}
+
+@theme {
+  /* Soft, large corners on panels and cards. */
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  /* Ultrawide monitors: uw = 2560 px and wider, uwx = 3800 px and wider
+     (a 49 inch 5120 x 1440 screen at 100-125 % scaling). */
+  --breakpoint-uw: 160rem;
+  --breakpoint-uwx: 237.5rem;
+}
+
+/* Solid button / active state: ink colour with paper text. */
+@utility bg-brand {
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+@utility card-shadow {
+  box-shadow: var(--shadow);
+}
+
+/* Small uppercase label used for card titles and captions. */
+@utility label-caps {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Large figure for key numbers. */
+@utility figure {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Italic serif accent word inside a sans headline ("A *big* week"). */
+@utility accent-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Frosted glass surface. */
+@utility glass {
+  background-color: var(--card);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid var(--line);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  color: var(--fg);
+  background-color: var(--bg);
+  /* Soft blurred colour fields in espresso and paper, like a photo seen through frosted glass. */
+  background-image:
+    radial-gradient(60vw 60vh at 8% 0%, color-mix(in srgb, var(--blob-1) 70%, transparent), transparent 70%),
+    radial-gradient(55vw 70vh at 100% 15%, color-mix(in srgb, var(--blob-2) calc(var(--blob-opacity-2) * 100%), transparent), transparent 70%),
+    radial-gradient(70vw 60vh at 55% 110%, color-mix(in srgb, var(--blob-3) 80%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+
+  /* A 49 inch 5120 x 1440 screen sits further away: scale all text up a little. */
+  @media (min-width: 237.5rem) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+}
+
+/* Thin scrollbars that match the paper. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
