@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format";
 import "server-only";
 import { shortDayLabel } from "@/lib/dates";
 
@@ -102,12 +103,5 @@ export function pnlCurve(allTrades: TradeLike[]) {
 }
 
 export function money(v: number, opts: { sign?: boolean; currency?: "USD" | "EUR" } = {}) {
-  const s = new Intl.NumberFormat("nl-NL", {
-    style: "currency",
-    currency: opts.currency ?? "USD",
-    currencyDisplay: "narrowSymbol",
-    maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2,
-    minimumFractionDigits: 0,
-  }).format(v);
-  return opts.sign && v > 0 ? `+${s}` : s;
+  return formatMoney(v, opts.currency ?? "USD", { sign: opts.sign, maxDecimals: Math.abs(v) >= 1000 ? 0 : 2 });
 }

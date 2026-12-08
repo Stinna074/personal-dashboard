@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format";
 import { CalendarClock, ChartPie, Coins, TrendingUp, Wallet } from "lucide-react";
 import { getPortfolio } from "@/lib/portfolio/portfolio";
 import { eur } from "@/lib/dates";
@@ -99,7 +100,7 @@ export default async function PortfolioPage() {
                     </td>
                     <td className="py-2.5 text-right tabular-nums">{h.quantity.toLocaleString("nl-NL")}</td>
                     <td className="py-2.5 text-right tabular-nums">
-                      {h.price === null ? "–" : new Intl.NumberFormat("nl-NL", { style: "currency", currency: h.currency }).format(h.price)}
+                      {h.price === null ? "–" : formatMoney(h.price, h.currency, { decimals: 2 })}
                     </td>
                     <td className={`py-2.5 text-right tabular-nums ${tone(h.dayChangePct)}`}>{pct(h.dayChangePct)}</td>
                     <td className="py-2.5 pl-4">

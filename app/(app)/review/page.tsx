@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { reviewAnswered } from "@/lib/review-types";
 import { Suspense } from "react";
 import { CalendarCheck, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
@@ -131,7 +132,11 @@ async function ReviewBody({ week, auto }: { week: string; auto: boolean }) {
               {error ?? (aiConfigured() ? "No summary yet. Press Refresh numbers to try again." : "Add ANTHROPIC_API_KEY to .env.local to get a written summary from Claude.")}
             </p>
           )}
-          <p className="mt-4 text-xs text-muted">Saved {formatDay(review.updatedAt.toISOString().slice(0, 10))}{stats.week.complete ? "" : " · the week was still running"}</p>
+          <p className="mt-4 text-xs text-muted">
+            Numbers from {formatDay(review.updatedAt.toISOString().slice(0, 10))}
+            {stats.week.complete ? "" : " · the week was still running"}
+            {reviewAnswered(review.answers) ? "" : " · answer the reflection questions to finish this review"}
+          </p>
         </Card>
         <Card className="xl:col-span-5" title="Reflection">
           <ReflectionForm week={week} initial={answers} />

@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format";
 // Date helpers. Everything uses Europe/Amsterdam time, dd-mm-yyyy and a 24-hour clock.
 
 export const TIME_ZONE = "Europe/Amsterdam";
@@ -107,8 +108,8 @@ export function addMonths(month: string, amount: number): string {
   return date.toISOString().slice(0, 7);
 }
 
-/** "€ 1.234,56" */
-export const eur = (v: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(v);
+/** "€1.234,56", "−€12,00" */
+export const eur = (v: number) => formatMoney(v, "EUR", { decimals: 2 });
 
 /** Current time in ms. Wrapped so server components can read the clock explicitly. */
 export function nowMs(): number {

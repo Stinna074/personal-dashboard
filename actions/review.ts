@@ -20,5 +20,6 @@ export async function saveReviewAnswers(week: string, answers: ReviewAnswer[]) {
   const clean = answers.slice(0, 3).map((a) => ({ question: String(a.question).slice(0, 300), answer: String(a.answer ?? "").slice(0, 5000) }));
   await db.weeklyReview.update({ where: { weekStart: week }, data: { answers: JSON.stringify(clean) } });
   revalidatePath("/review");
+  revalidatePath("/", "layout");
   return { ok: true };
 }

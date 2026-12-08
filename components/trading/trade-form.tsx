@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/components/date-input";
 import { useState, useTransition } from "react";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -155,7 +156,7 @@ export function TradeForm({
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <label className={labelClass}>
             Date
-            <input type="date" value={f.day} max={today} onChange={(e) => set("day", e.target.value)} className={`${inputClass} mt-1`} />
+            <DateInput value={f.day} max={today} onChange={(v) => set("day", v)} className={`${inputClass} mt-1`} />
           </label>
           <label className={labelClass}>
             Time

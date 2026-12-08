@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/components/date-input";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Pencil, Plus, Target, Trash2 } from "lucide-react";
@@ -132,7 +133,7 @@ function ProjectForm({ project, keyResults, onClose }: { project?: ProjectView; 
           </label>
           <label className={labelClass}>
             Deadline
-            <input type="date" value={f.deadline} onChange={(e) => set("deadline", e.target.value)} className={`${inputClass} mt-1`} />
+            <DateInput value={f.deadline} onChange={(v) => set("deadline", v)} className={`${inputClass} mt-1`} />
           </label>
         </div>
         <label className={labelClass}>

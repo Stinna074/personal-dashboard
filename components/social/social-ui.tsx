@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/components/date-input";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
@@ -111,7 +112,7 @@ export function SocialLogForm({ today }: { today: string }) {
       <div className="grid grid-cols-2 gap-3">
         <label className={`${labelClass} col-span-2`}>
           Date
-          <input type="date" value={f.day} max={today} onChange={(e) => setF({ ...f, day: e.target.value })} className={`${inputClass} mt-1`} />
+          <DateInput value={f.day} max={today} onChange={(v) => setF({ ...f, day: v })} className={`${inputClass} mt-1`} />
         </label>
         {field("followers", "Followers (total)")}
         {field("views", platform === "tiktok" ? "Video views" : "Impressions")}

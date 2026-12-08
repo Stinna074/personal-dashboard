@@ -16,7 +16,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Dark mode is the default. The choice is saved in a cookie by the theme toggle.
   const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
   return (
-    <html lang="en-GB" className={theme === "dark" ? "dark" : ""}>
+    <html lang="nl-NL" className={theme === "dark" ? "dark" : ""}>
       <body className="min-h-dvh font-sans antialiased">{children}</body>
     </html>
   );

@@ -102,7 +102,7 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
     <div className="grid gap-6 lg:grid-cols-5">
       <div className="space-y-6 lg:col-span-2">
         <Card title="Today's tasks">
-          <Donut slices={slices} centerValue={`${percent}%`} centerLabel="of today's tasks done" />
+          <Donut slices={slices} centerValue={`${percent}%`} centerLabel="of today's tasks done" stacked />
         </Card>
 
         <Card title="Top 3 priorities">

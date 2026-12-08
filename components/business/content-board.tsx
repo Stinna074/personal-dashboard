@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/components/date-input";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -210,12 +211,12 @@ function ItemForm({ item, accounts, onClose }: { item?: ContentItemView; account
           </label>
           <label className={labelClass}>
             Planned for
-            <input type="date" value={f.plannedDay} onChange={(e) => set("plannedDay", e.target.value)} className={`${inputClass} mt-1`} />
+            <DateInput value={f.plannedDay} onChange={(v) => set("plannedDay", v)} className={`${inputClass} mt-1`} />
           </label>
           {f.stage === "posted" && (
             <label className={labelClass}>
               Posted on
-              <input type="date" value={f.postedDay} onChange={(e) => set("postedDay", e.target.value)} className={`${inputClass} mt-1`} />
+              <DateInput value={f.postedDay} onChange={(v) => set("postedDay", v)} className={`${inputClass} mt-1`} />
             </label>
           )}
         </div>
