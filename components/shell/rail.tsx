@@ -20,6 +20,7 @@ import {
   Target,
   Wallet,
   X,
+  DatabaseBackup,
 } from "lucide-react";
 import { NAV_GROUPS, type Badges } from "./nav-items";
 import { logout } from "@/app/login/actions";
@@ -160,6 +161,9 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
       <header className="glass sticky top-0 z-30 flex items-center gap-3 rounded-none border-x-0 border-t-0 px-4 py-3 md:hidden">
         <Brand name={name} place={place} />
         <div className="ml-auto flex items-center gap-1">
+          <button onClick={openAssistant} className={iconButton} aria-label="Ask Claude">
+            <Sparkles size={18} />
+          </button>
           <button onClick={openQuickAdd} className="bg-brand grid size-9 place-items-center rounded-full" aria-label="Quick add">
             <Plus size={18} />
           </button>
@@ -205,6 +209,9 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
               <Clock />
             </div>
             <ThemeButton initial={theme} />
+            <a href="/api/backup" download className={iconButton} aria-label="Download backup" title="Download backup">
+              <DatabaseBackup size={16} />
+            </a>
             <form action={logout}>
               <button className={iconButton} aria-label="Lock dashboard" title="Lock">
                 <Lock size={16} />
@@ -228,6 +235,9 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
             <NavList badges={badges} onNavigate={() => setOpen(false)} />
             <div className="mt-auto flex items-center gap-2 border-t border-line pt-3">
               <ThemeButton initial={theme} />
+              <a href="/api/backup" download className={iconButton} aria-label="Download backup">
+                <DatabaseBackup size={16} />
+              </a>
               <form action={logout}>
                 <button className={iconButton} aria-label="Lock dashboard">
                   <Lock size={16} />

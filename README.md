@@ -78,32 +78,45 @@ Open <http://localhost:3000> in your browser and enter your password. To stop th
 
 ---
 
-## Every day
+## Every day: let it start with Windows
+
+`npm run dev` is for building the app. For daily use, run the normal (production) build in the background. It is faster, uses less memory, and keeps running when you close PowerShell, so the iPhone health upload always works.
+
+Do this **once** in PowerShell, in the project folder:
 
 ```powershell
 cd "C:\Users\Gebruiker\PROJECT PERSONAL DASHBOARD\personal-dashboard"
-npm run dev
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-autostart.ps1
+powershell -ExecutionPolicy Bypass -File scripts\windows\start-dashboard.ps1
 ```
 
-Then open <http://localhost:3000>.
+The first start makes the build, which takes about a minute. After that, open <http://localhost:3000>. From now on the dashboard starts by itself every time you log in to Windows. No window stays open.
+
+| You want to… | Run this in the project folder |
+|---|---|
+| Start it | `powershell -ExecutionPolicy Bypass -File scripts\windows\start-dashboard.ps1` |
+| Stop it | `powershell -ExecutionPolicy Bypass -File scripts\windows\stop-dashboard.ps1` |
+| Restart it (after changing `.env.local`) | stop, then start |
+| Turn off starting with Windows | `powershell -ExecutionPolicy Bypass -File scripts\windows\remove-autostart.ps1` |
+| See what went wrong | open `logs\dashboard.log` |
 
 ## After an update
 
-When there is a new version on GitHub:
+When there is a new version on GitHub, one command does everything (stop, `git pull`, `npm install`, `npm run setup`, build, start):
 
 ```powershell
-git pull
-npm install
-npm run setup
+powershell -ExecutionPolicy Bypass -File scripts\windows\update-dashboard.ps1
 ```
 
-`npm run setup` updates the database to the new version and adds demo data **only for parts that are still empty**. It never deletes or overwrites what you entered. Stop and start `npm run dev` afterwards.
+`npm run setup` updates the database to the new version and adds demo data **only for parts that are still empty**. It never deletes or overwrites what you entered.
+
+If you are changing code yourself, stop the background app first and use `npm run dev` as before.
 
 ---
 
 ## Environment variables (`.env.local`)
 
-After changing `.env.local`, stop the app (`Ctrl+C`) and start it again with `npm run dev`.
+After changing `.env.local`, restart the app (run the stop script, then the start script).
 
 | Name | Needed | What it is |
 |---|---|---|
@@ -119,7 +132,8 @@ After changing `.env.local`, stop the app (`Ctrl+C`) and start it again with `np
 | `ICLOUD_CALENDARS` | no | Only show these calendars, comma-separated, e.g. `Home,Work`. Empty = all. |
 | `CALENDAR_ICS_URLS` | no | Alternative to iCloud login: public calendar links (`webcal://…`), comma-separated. |
 | `FINNHUB_API_KEY` | no | Free key from <https://finnhub.io> for market headlines on the Money page. |
-| `HEALTH_TOKEN` | for Apple Health | Long random text (16+ characters). Your iPhone sends it with each health upload. |
+| `HEALTH_TOKEN` | for Apple Health | Long random text (16+ characters). Your iPhone sends it with each health upload, in the `Authorization` header (a token in the URL is refused). |
+| `BACKUP_DIR` | no | Folder for the daily backup. Empty = `Dashboard backups` in your OneDrive folder. |
 
 Never share `.env.local` or put it on GitHub. It is already excluded in `.gitignore`.
 
@@ -250,12 +264,16 @@ The first time you open Today each day, Claude writes a short brief: your calend
 
 - On **Sunday** (and on Monday if you missed it) Today shows a "Time for your weekly review" card.
 - The **Review** page builds the review for the week: tasks done and slipped, habit consistency, trading stats and mistakes, videos posted, spending and budget, key result progress, sleep and workouts. With a Claude key you also get a written summary and 3 questions tailored to your week; without one you get 3 standard questions.
-- Write your answers and press **Save answers**. **Refresh numbers** updates the numbers and summary but keeps your answers.
+- Write your answers and press **Save answers**. The review only counts as done (and the reminder disappears) once you saved at least one answer. **Refresh numbers** updates the numbers and summary but keeps your answers.
 - Older weeks are in the **Archive** at the bottom. Use the arrows to open any week.
 
 ## Your data
 
-Everything is stored in one file: `prisma/dev.db`. **Back it up** by copying that file somewhere safe (for example OneDrive). To look inside the database, run `npm run db:studio`.
+Everything is stored in one file: `prisma/dev.db`. Trade screenshots are in the `uploads` folder. To look inside the database, run `npm run db:studio`.
+
+**Backups happen by themselves.** Every day the app runs, it saves a copy of the database as `dashboard-yyyy-mm-dd.db` in `OneDrive\Dashboard backups` (or `BACKUP_DIR`), plus new screenshots in its `uploads` folder. The last 30 days are kept. You can also click the **database icon** at the bottom of the sidebar to download a backup right now.
+
+To restore a backup: stop the app, copy the backup file over `prisma\dev.db` (rename it to `dev.db`), and start the app again.
 
 ## Useful commands
 

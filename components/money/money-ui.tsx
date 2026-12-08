@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/components/date-input";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, PiggyBank, Plus, Trash2, X } from "lucide-react";
@@ -60,8 +61,8 @@ export function TransactionForm({ categories, today }: { categories: Category[];
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <input type="date" value={f.day} max={today} onChange={(e) => setF({ ...f, day: e.target.value })} className={inputClass} aria-label="Date" />
+      <div className="grid gap-2">
+        <DateInput value={f.day} max={today} onChange={(v) => setF({ ...f, day: v })} className={inputClass} aria-label="Date" />
         <input inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} placeholder="€ 0,00" className={inputClass} aria-label="Amount" />
       </div>
       <select value={categoryId} onChange={(e) => setF({ ...f, categoryId: e.target.value })} className={inputClass} aria-label="Category">
@@ -130,7 +131,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         {(["expense", "income"] as const).map((k) => (
           <div key={k}>
             <div className="mb-2 label-caps text-muted">{k === "expense" ? "Expenses" : "Income"}</div>
-            <ul className="grid gap-x-4 gap-y-1 md:grid-cols-2">
+            <ul className="grid gap-y-1">
               {categories
                 .filter((c) => c.kind === k)
                 .map((c) => (
@@ -184,9 +185,11 @@ function CategoryRow({ category, onError }: { category: Category; onError: (e: s
     });
   return (
     <li className="flex items-center gap-2">
-      <input value={name} onChange={(e) => setName(e.target.value)} onBlur={save} className={`${inputClass} py-1.5`} aria-label="Category name" />
+      <input value={name} onChange={(e) => setName(e.target.value)} onBlur={save} className={`${inputClass} min-w-0 flex-1 py-1.5`} aria-label="Category name" />
       {category.kind === "expense" && (
-        <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} onBlur={save} placeholder="no budget" className={`${inputClass} w-28 py-1.5`} aria-label="Monthly budget" />
+        <div className="w-28 shrink-0">
+          <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} onBlur={save} placeholder="no budget" className={`${inputClass} py-1.5`} aria-label="Monthly budget" />
+        </div>
       )}
       <button
         aria-label={`Delete ${category.name}`}
@@ -308,7 +311,7 @@ function GoalForm({ goal, onClose }: { goal?: Goal; onClose: () => void }) {
         </label>
         <label className={`${labelClass} col-span-2`}>
           Deadline (optional)
-          <input type="date" value={f.deadline} onChange={(e) => setF({ ...f, deadline: e.target.value })} className={`${inputClass} mt-1`} />
+          <DateInput value={f.deadline} onChange={(v) => setF({ ...f, deadline: v })} className={`${inputClass} mt-1`} />
         </label>
         {error && <p className="col-span-2 text-sm text-danger">{error}</p>}
         <div className="col-span-2 flex justify-between pt-2">

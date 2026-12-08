@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/format";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -21,7 +22,7 @@ type Account = {
 };
 
 const TYPES = { eod_trailing: "End-of-day trailing", trailing: "Intraday trailing", static: "Static" } as const;
-const usd = (v: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currencyDisplay: "narrowSymbol", currency: "USD", maximumFractionDigits: 0 }).format(v);
+const usd = (v: number) => formatMoney(v, "USD", { decimals: 0 });
 
 export function AccountManager({ accounts }: { accounts: Account[] }) {
   const [editing, setEditing] = useState<Account | "new" | null>(null);

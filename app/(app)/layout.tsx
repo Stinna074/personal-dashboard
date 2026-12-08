@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { reviewAnswered } from "@/lib/review-types";
 import { Rail } from "@/components/shell/rail";
 import { QuickAdd } from "@/components/shell/quick-add";
 import { Assistant } from "@/components/assistant/assistant";
@@ -21,9 +22,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [openTasks, inbox, review] = await Promise.all([
     db.task.count({ where: { day: today, done: false } }),
     db.inboxItem.count({ where: { processed: false } }),
-    db.weeklyReview.findUnique({ where: { weekStart: defaultReviewWeek(today) }, select: { id: true } }),
+    db.weeklyReview.findUnique({ where: { weekStart: defaultReviewWeek(today) }, select: { answers: true } }),
   ]);
-  const reviewDue = !review && (weekday === 0 || weekday === 1) ? 1 : 0;
+  const reviewDue = !reviewAnswered(review?.answers) && (weekday === 0 || weekday === 1) ? 1 : 0;
 
   return (
     <div className="min-h-dvh md:flex">

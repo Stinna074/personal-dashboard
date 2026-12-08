@@ -19,6 +19,8 @@ import { ArrowRight, CalendarCheck, CalendarDays, ChartCandlestick, ChartPie, Fl
 import { getHealth, hoursMinutes } from "@/lib/health/stats";
 import { compact, getSocialStats } from "@/lib/social/stats";
 import { getPortfolio } from "@/lib/portfolio/portfolio";
+import { formatMoney } from "@/lib/format";
+import { reviewAnswered } from "@/lib/review-types";
 import { QuickAddButton } from "@/components/shell/quick-add-button";
 
 export default async function TodayPage() {
@@ -34,7 +36,7 @@ export default async function TodayPage() {
     taskHistory(today, 7),
     doneStreak(today),
     getHabits(today),
-    db.weeklyReview.findUnique({ where: { weekStart: reviewWeek }, select: { id: true } }),
+    db.weeklyReview.findUnique({ where: { weekStart: reviewWeek }, select: { answers: true } }),
     getHealth(today, 7),
     getSocialStats("tiktok", today, 28),
     getSocialStats("linkedin", today, 28),
@@ -46,7 +48,7 @@ export default async function TodayPage() {
   const income = monthTx.filter((t) => t.category.kind === "income").reduce((sum, t) => sum + t.amount, 0);
   const spent = monthTx.filter((t) => t.category.kind !== "income").reduce((sum, t) => sum + t.amount, 0);
   const tradingPnl = monthTrades.reduce((sum, t) => sum + t.pnl, 0);
-  const reviewDue = !savedReview && (weekday === 0 || weekday === 1); // Sunday, or Monday if you missed it
+  const reviewDue = !reviewAnswered(savedReview?.answers) && (weekday === 0 || weekday === 1); // Sunday, or Monday if you missed it
   const dailyHabits = habits.filter((h) => h.frequency === "daily");
   const habitsDone = dailyHabits.filter((h) => h.doneToday).length;
   const quote = quoteForDay(dayOfYear(today));
@@ -211,7 +213,7 @@ export default async function TodayPage() {
             href="/trading"
             icon={<ChartCandlestick size={15} />}
             label="Trading, month"
-            value={monthTrades.length ? `${tradingPnl >= 0 ? "+" : ""}$${Math.round(tradingPnl).toLocaleString("nl-NL")}` : "–"}
+            value={monthTrades.length ? formatMoney(tradingPnl, "USD", { sign: true, decimals: 0 }) : "–"}
             sub={`${monthTrades.length} trades`}
             tone={monthTrades.length ? (tradingPnl >= 0 ? "good" : "bad") : undefined}
           />
@@ -309,5 +311,5 @@ function Tile({ href, icon, label, value, sub, tone }: { href: string; icon: Rea
 }
 
 function eurShort(v: number) {
-  return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
+  return formatMoney(v, "EUR", { decimals: 0 });
 }

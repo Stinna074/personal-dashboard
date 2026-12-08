@@ -66,7 +66,7 @@ export function HabitChecklist({ habits: initial, compact = false }: { habits: C
             {h.doneToday && <Check size={16} strokeWidth={3} />}
           </button>
           <div className="min-w-0 flex-1">
-            <div className={`truncate font-medium ${h.doneToday ? "text-fg" : ""}`}>{h.name}</div>
+            <div className={`line-clamp-2 break-words font-medium leading-snug ${h.doneToday ? "text-fg" : ""}`}>{h.name}</div>
             {h.frequency === "weekly" ? (
               <div className="mt-1 flex items-center gap-2 text-xs text-muted">
                 <div className="h-1.5 w-24 overflow-hidden rounded-full bg-line">

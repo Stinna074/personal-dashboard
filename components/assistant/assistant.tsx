@@ -144,14 +144,6 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
 
   return (
     <>
-      <button
-        onClick={() => setOpen((o) => !o)}
-        aria-label="Open assistant"
-        title="Assistant (Ctrl+J)"
-        className="bg-brand card-shadow fixed right-4 bottom-4 z-40 flex h-14 w-14 items-center justify-center rounded-full transition hover:scale-105 md:right-6 md:bottom-6"
-      >
-        {open ? <X size={22} /> : <Sparkles size={22} />}
-      </button>
 
       {open && (
         <div className="fixed inset-0 z-50 flex justify-end bg-[#1e120b]/55 md:bg-transparent" onClick={() => setOpen(false)}>

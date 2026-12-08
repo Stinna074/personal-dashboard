@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/format";
 import { useId, useState } from "react";
 
 type Point = { label: string; value: number };
@@ -29,7 +30,7 @@ export function LineChart({
   const format = (v: number) =>
     unit === "number"
       ? v.toLocaleString("nl-NL")
-      : new Intl.NumberFormat("nl-NL", { style: "currency", currencyDisplay: "narrowSymbol", currency: unit === "eur" ? "EUR" : "USD", maximumFractionDigits: 0 }).format(v);
+      : formatMoney(v, unit === "eur" ? "EUR" : "USD", { decimals: 0 });
   const [hover, setHover] = useState<number | null>(null);
   if (points.length === 0) return <p className="py-10 text-center text-sm text-muted">No data yet.</p>;
 

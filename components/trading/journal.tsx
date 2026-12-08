@@ -1,12 +1,13 @@
 "use client";
 
+import { formatMoney } from "@/lib/format";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteTrade } from "@/actions/trading";
 import { TradeForm, type Option, type TradeRow } from "./trade-form";
 
-const usd = (v: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currencyDisplay: "narrowSymbol", currency: "USD", maximumFractionDigits: 2 }).format(v);
+const usd = (v: number) => formatMoney(v, "USD", { sign: true, maxDecimals: 2 });
 const dmy = (d: string) => d.split("-").reverse().join("-");
 
 type Props = { trades: TradeRow[]; accounts: Option[]; setups: Option[]; mistakes: Option[]; today: string };
@@ -48,10 +49,10 @@ export function TradeJournal({ trades, accounts, setups, mistakes, today }: Prop
               <th className="px-5 py-2 font-medium">Date</th>
               <th className="py-2 font-medium">Account</th>
               <th className="py-2 font-medium">Trade</th>
-              <th className="py-2 font-medium">Setup</th>
+              <th className="py-2 pl-3 font-medium">Setup</th>
               <th className="py-2 text-right font-medium">Entry → Exit</th>
-              <th className="py-2 text-right font-medium">P&L</th>
-              <th className="py-2 text-right font-medium">R</th>
+              <th className="w-28 py-2 pl-4 text-right font-medium">P&L</th>
+              <th className="w-20 py-2 pl-4 text-right font-medium">R</th>
               <th className="py-2 pl-4 font-medium">Mistakes / emotions</th>
               <th className="px-5 py-2" />
             </tr>
@@ -63,19 +64,19 @@ export function TradeJournal({ trades, accounts, setups, mistakes, today }: Prop
                   {dmy(t.day)}
                   <span className="ml-1.5 text-muted">{t.time}</span>
                 </td>
-                <td className="py-2.5">{name(accounts, t.accountId)}</td>
+                <td className="whitespace-nowrap py-2.5 pr-3">{name(accounts, t.accountId)}</td>
                 <td className="whitespace-nowrap py-2.5">
                   <span className={`mr-1.5 rounded px-1.5 py-0.5 text-xs font-semibold ${t.direction === "long" ? "bg-good/15 text-good" : "bg-danger/15 text-danger"}`}>
                     {t.direction === "long" ? "LONG" : "SHORT"}
                   </span>
                   {t.contracts}× {t.instrument}
                 </td>
-                <td className="py-2.5">{name(setups, t.setupId)}</td>
+                <td className="py-2.5 pl-3">{name(setups, t.setupId)}</td>
                 <td className="whitespace-nowrap py-2.5 text-right tabular-nums text-muted">
                   {t.entry !== null && t.exit !== null ? `${t.entry.toLocaleString("nl-NL")} → ${t.exit.toLocaleString("nl-NL")}` : "–"}
                 </td>
-                <td className={`py-2.5 text-right font-semibold tabular-nums ${t.pnl >= 0 ? "text-good" : "text-danger"}`}>{usd(t.pnl)}</td>
-                <td className="py-2.5 text-right tabular-nums">{t.rMultiple !== null ? `${t.rMultiple.toLocaleString("nl-NL")}R` : "–"}</td>
+                <td className={`whitespace-nowrap py-2.5 pl-4 text-right font-semibold tabular-nums ${t.pnl >= 0 ? "text-good" : "text-danger"}`}>{usd(t.pnl)}</td>
+                <td className="whitespace-nowrap py-2.5 pl-4 text-right tabular-nums">{t.rMultiple !== null ? `${t.rMultiple.toLocaleString("nl-NL")}R` : "–"}</td>
                 <td className="max-w-64 py-2.5 pl-4">
                   <div className="flex flex-wrap gap-1">
                     {t.ruleBroken && <span className="rounded bg-danger/15 px-1.5 py-0.5 text-xs text-danger">Rule broken</span>}

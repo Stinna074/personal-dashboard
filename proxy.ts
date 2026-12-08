@@ -18,5 +18,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except the login page, Next.js internals and static files.
-  matcher: ["/((?!login|_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|ico|webmanifest)$).*)"],
+  // Files under /api (like trade screenshots in /api/uploads) always need the password, whatever their extension.
+  matcher: ["/((?!login|_next/static|_next/image|favicon.ico|(?!api/).*\\.(?:png|svg|ico|webmanifest)$).*)"],
 };

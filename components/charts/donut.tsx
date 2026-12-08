@@ -11,14 +11,14 @@ const C = 2 * Math.PI * R;
 const GAP = 4; // px of surface between slices
 
 /** Donut chart with a big number in the middle, legend and hover. */
-export function Donut({ slices, centerValue, centerLabel }: { slices: Slice[]; centerValue: string; centerLabel: string }) {
+export function Donut({ slices, centerValue, centerLabel, stacked = false }: { slices: Slice[]; centerValue: string; centerLabel: string; stacked?: boolean }) {
   const [hover, setHover] = useState<number | null>(null);
   const total = slices.reduce((s, x) => s + x.value, 0);
   const visible = slices.filter((s) => s.value > 0).length;
   let offset = 0;
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+    <div className={`flex flex-col items-center gap-5 ${stacked ? "" : "sm:flex-row lg:flex-col xl:flex-row"}`}>
       <div className="relative shrink-0">
         <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="-rotate-90" role="img" aria-label={`${centerValue} ${centerLabel}`}>
           <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="var(--line)" strokeWidth={STROKE} />
@@ -63,11 +63,11 @@ export function Donut({ slices, centerValue, centerLabel }: { slices: Slice[]; c
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(null)}
           >
-            <span className="flex items-center gap-2">
-              <span className="size-3 rounded-full" style={{ background: s.color }} />
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="size-3 shrink-0 rounded-full" style={{ background: s.color }} />
               {s.label}
             </span>
-            <span className="font-semibold tabular-nums">{s.value}</span>
+            <span className="shrink-0 font-semibold tabular-nums">{s.value}</span>
           </li>
         ))}
       </ul>
