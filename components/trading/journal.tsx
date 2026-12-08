@@ -20,7 +20,7 @@ export function AddTradeButton(props: Omit<Props, "trades">) {
         onClick={() => setOpen(true)}
         disabled={props.accounts.length === 0}
         title={props.accounts.length === 0 ? "Add an account first" : undefined}
-        className="bg-brand flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium shadow-lg shadow-indigo-500/30 disabled:opacity-50"
+        className="bg-brand flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium disabled:opacity-50"
       >
         <Plus size={16} /> New trade
       </button>
@@ -65,7 +65,7 @@ export function TradeJournal({ trades, accounts, setups, mistakes, today }: Prop
                 </td>
                 <td className="py-2.5">{name(accounts, t.accountId)}</td>
                 <td className="whitespace-nowrap py-2.5">
-                  <span className={`mr-1.5 rounded px-1.5 py-0.5 text-xs font-semibold ${t.direction === "long" ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-400"}`}>
+                  <span className={`mr-1.5 rounded px-1.5 py-0.5 text-xs font-semibold ${t.direction === "long" ? "bg-good/15 text-good" : "bg-danger/15 text-danger"}`}>
                     {t.direction === "long" ? "LONG" : "SHORT"}
                   </span>
                   {t.contracts}× {t.instrument}
@@ -74,11 +74,11 @@ export function TradeJournal({ trades, accounts, setups, mistakes, today }: Prop
                 <td className="whitespace-nowrap py-2.5 text-right tabular-nums text-muted">
                   {t.entry !== null && t.exit !== null ? `${t.entry.toLocaleString("nl-NL")} → ${t.exit.toLocaleString("nl-NL")}` : "–"}
                 </td>
-                <td className={`py-2.5 text-right font-semibold tabular-nums ${t.pnl >= 0 ? "text-emerald-500" : "text-rose-400"}`}>{usd(t.pnl)}</td>
+                <td className={`py-2.5 text-right font-semibold tabular-nums ${t.pnl >= 0 ? "text-good" : "text-danger"}`}>{usd(t.pnl)}</td>
                 <td className="py-2.5 text-right tabular-nums">{t.rMultiple !== null ? `${t.rMultiple.toLocaleString("nl-NL")}R` : "–"}</td>
                 <td className="max-w-64 py-2.5 pl-4">
                   <div className="flex flex-wrap gap-1">
-                    {t.ruleBroken && <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-xs text-rose-400">Rule broken</span>}
+                    {t.ruleBroken && <span className="rounded bg-danger/15 px-1.5 py-0.5 text-xs text-danger">Rule broken</span>}
                     {t.mistakeIds.map((id) => (
                       <span key={id} className="rounded bg-orange-500/15 px-1.5 py-0.5 text-xs text-orange-400">
                         {name(mistakes, id)}

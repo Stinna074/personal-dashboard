@@ -18,10 +18,10 @@ export type ProjectView = {
 type KR = { id: string; title: string };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  idea: { label: "Idea", cls: "bg-violet-500/15 text-violet-400" },
-  active: { label: "Active", cls: "bg-emerald-500/15 text-emerald-500" },
-  paused: { label: "Paused", cls: "bg-amber-500/15 text-amber-400" },
-  done: { label: "Done", cls: "bg-slate-500/20 text-muted" },
+  idea: { label: "Idea", cls: "bg-accent/15 text-accent" },
+  active: { label: "Active", cls: "bg-good/15 text-good" },
+  paused: { label: "Paused", cls: "bg-warn/15 text-warn" },
+  done: { label: "Done", cls: "bg-muted/20 text-muted" },
 };
 const dmy = (d: string) => d.split("-").reverse().join("-");
 
@@ -46,7 +46,7 @@ export function Projects({ projects, keyResults, today }: { projects: ProjectVie
         </button>
       </div>
       {list.length === 0 && <p className="py-4 text-sm text-muted">No projects yet.</p>}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2 uw:grid-cols-1 uwx:grid-cols-2">
         {list.map((p) => {
           const overdue = p.deadline && p.deadline < today && p.status !== "done";
           const kr = keyResults.find((k) => k.id === p.keyResultId);
@@ -62,7 +62,7 @@ export function Projects({ projects, keyResults, today }: { projects: ProjectVie
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
                 {p.deadline && (
-                  <span className={`flex items-center gap-1 ${overdue ? "font-medium text-rose-400" : ""}`}>
+                  <span className={`flex items-center gap-1 ${overdue ? "font-medium text-danger" : ""}`}>
                     <CalendarDays size={13} /> {overdue ? "Overdue · " : ""}
                     {dmy(p.deadline)}
                   </span>

@@ -23,11 +23,11 @@ export function FocusInput({ initial }: { initial: string }) {
         onChange={(e) => setValue(e.target.value)}
         onBlur={save}
         onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
-        placeholder="What is the one thing that makes today a win?"
+        placeholder="Type one thing to finish today"
         maxLength={200}
-        className="w-full bg-transparent text-xl font-medium outline-none placeholder:text-muted/60"
+        className="w-full bg-transparent text-2xl font-semibold tracking-tight outline-none placeholder:text-current placeholder:opacity-50 md:text-3xl uw:text-4xl"
       />
-      <span className="shrink-0 text-xs text-muted">{pending ? "Saving…" : value !== saved ? "Enter to save" : ""}</span>
+      <span className="shrink-0 text-xs opacity-60">{pending ? "Saving…" : value !== saved ? "Enter to save" : ""}</span>
     </div>
   );
 }

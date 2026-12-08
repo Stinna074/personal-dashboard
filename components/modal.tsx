@@ -11,12 +11,12 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 pt-[6vh]" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#1e120b]/55 p-4 pt-[6vh]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} rounded-2xl border border-line bg-card p-6 shadow-2xl`}
+        className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} rounded-3xl border border-line bg-bg p-6 shadow-2xl`}
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
@@ -30,5 +30,5 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   );
 }
 
-export const inputClass = "w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent";
+export const inputClass = "w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent";
 export const labelClass = "block text-xs font-medium text-muted";

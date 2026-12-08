@@ -7,7 +7,7 @@ import { addWorkout, deleteWorkout, saveJournal, saveSleep } from "@/actions/hea
 
 type Workout = { id: string; type: string; minutes: number | null; notes: string | null };
 
-const input = "rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent";
+const input = "rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent";
 const QUALITY = ["Very bad", "Bad", "OK", "Good", "Great"];
 const WORKOUT_TYPES = ["Gym", "Run", "Walk", "Cycling", "Swimming", "Football", "Yoga", "Other"];
 
@@ -46,7 +46,7 @@ export function HealthLog({
         )}
       </div>
       {/* key={day} resets the forms when you switch days */}
-      <div key={day} className="grid gap-6 lg:grid-cols-3">
+      <div key={day} className="grid gap-6 lg:grid-cols-3 uw:grid-cols-1">
         <SleepForm day={day} hours={sleepHours} quality={sleepQuality} />
         <WorkoutForm day={day} workouts={workouts} />
         <JournalForm day={day} text={journal} />

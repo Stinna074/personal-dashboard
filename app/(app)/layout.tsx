@@ -1,8 +1,11 @@
 import { cookies } from "next/headers";
-import { TopBar } from "@/components/shell/topbar";
+import { Rail } from "@/components/shell/rail";
 import { QuickAdd } from "@/components/shell/quick-add";
 import { Assistant } from "@/components/assistant/assistant";
 import { aiConfigured } from "@/lib/ai/client";
+import { db } from "@/lib/db";
+import { todayKey } from "@/lib/dates";
+import { defaultReviewWeek } from "@/lib/review";
 
 // All pages behind the password show live data, so never cache them as static pages.
 export const dynamic = "force-dynamic";
@@ -11,10 +14,26 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
   const name = process.env.USER_NAME ?? "Stijn";
   const place = process.env.WEATHER_PLACE ?? "Hengelo";
+
+  // Small counters next to menu items.
+  const today = todayKey();
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
+  const [openTasks, inbox, review] = await Promise.all([
+    db.task.count({ where: { day: today, done: false } }),
+    db.inboxItem.count({ where: { processed: false } }),
+    db.weeklyReview.findUnique({ where: { weekStart: defaultReviewWeek(today) }, select: { id: true } }),
+  ]);
+  const reviewDue = !review && (weekday === 0 || weekday === 1) ? 1 : 0;
+
   return (
-    <div className="min-h-dvh">
-      <TopBar name={name} subtitle={`${place} · Personal dashboard`} theme={theme} />
-      <main className="mx-auto w-full max-w-[1400px] p-4 pb-24 md:p-6 md:pb-24">{children}</main>
+    <div className="min-h-dvh md:flex">
+      <Rail name={name} place={place} theme={theme} badges={{ tasks: openTasks, inbox, review: reviewDue }} />
+      {/* Content sits in one large glass panel. No max width: on an ultrawide screen the pages use the full width. */}
+      <div className="min-w-0 flex-1 md:py-3 md:pr-3 uw:py-4 uw:pr-4">
+        <main className="glass card-shadow min-h-[calc(100dvh-1.5rem)] px-4 pt-6 pb-24 max-md:border-0 max-md:bg-transparent max-md:backdrop-blur-none md:rounded-[2rem] md:bg-panel md:px-8 md:pt-8 uw:px-10 uw:pt-10">
+          {children}
+        </main>
+      </div>
       <QuickAdd />
       <Assistant configured={aiConfigured()} />
     </div>

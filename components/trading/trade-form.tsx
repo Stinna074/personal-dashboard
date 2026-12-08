@@ -278,7 +278,7 @@ export function TradeForm({
               </button>
             ))}
             <span className="flex gap-1">
-              <input value={newMistake} onChange={(e) => setNewMistake(e.target.value)} placeholder="New mistake" className="w-32 rounded-full border border-line bg-bg px-3 py-1 text-xs outline-none" />
+              <input value={newMistake} onChange={(e) => setNewMistake(e.target.value)} placeholder="New mistake" className="w-32 rounded-full border border-line bg-card px-3 py-1 text-xs outline-none" />
               <button type="button" onClick={() => addItem("mistake")} disabled={!newMistake.trim()} className="rounded-full border border-line px-2 text-xs text-muted disabled:opacity-40">
                 Add
               </button>

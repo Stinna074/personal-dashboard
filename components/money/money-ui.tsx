@@ -97,7 +97,7 @@ export function TransactionList({ transactions, categories }: { transactions: Tx
               <span className="font-medium">{c?.name}</span>
               {t.note && <span className="text-muted"> · {t.note}</span>}
             </span>
-            <span className={`font-semibold tabular-nums ${income ? "text-emerald-500" : ""}`}>
+            <span className={`font-semibold tabular-nums ${income ? "text-good" : ""}`}>
               {income ? "+" : "−"}
               {eur(t.amount)}
             </span>
@@ -129,7 +129,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       <div className="space-y-5">
         {(["expense", "income"] as const).map((k) => (
           <div key={k}>
-            <div className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">{k === "expense" ? "Expenses" : "Income"}</div>
+            <div className="mb-2 label-caps text-muted">{k === "expense" ? "Expenses" : "Income"}</div>
             <ul className="grid gap-x-4 gap-y-1 md:grid-cols-2">
               {categories
                 .filter((c) => c.kind === k)
@@ -258,7 +258,7 @@ function GoalRow({ goal: g, today, onEdit }: { goal: Goal; today: string; onEdit
           }}
           className="flex gap-1"
         >
-          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+ €" className="w-20 rounded-md border border-line bg-bg px-2 py-1 outline-none" aria-label={`Add money to ${g.name}`} />
+          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+ €" className="w-20 rounded-md border border-line bg-card px-2 py-1 outline-none" aria-label={`Add money to ${g.name}`} />
           <button disabled={pending || !amount} className="rounded-md border border-line px-2 hover:bg-card-hover disabled:opacity-40">
             Add
           </button>

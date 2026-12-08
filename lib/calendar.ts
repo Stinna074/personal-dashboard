@@ -31,7 +31,7 @@ export type AgendaResult =
   | { status: "not-configured" }
   | { status: "error"; message: string };
 
-const DEFAULT_COLOR = "#8b7cf6";
+const DEFAULT_COLOR = "#a8441e";
 const CACHE_MS = 5 * 60 * 1000;
 const ERROR_CACHE_MS = 60 * 1000;
 const cache = new Map<string, { at: number; ttl: number; result: AgendaResult }>();

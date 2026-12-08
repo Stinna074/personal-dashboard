@@ -47,7 +47,7 @@ const fmt = (v: number) => v.toLocaleString("nl-NL", { maximumFractionDigits: 2 
 function Bar({ value, onTrack }: { value: number; onTrack?: boolean }) {
   return (
     <div className="h-2 overflow-hidden rounded-full bg-line">
-      <div className={`h-full rounded-full ${onTrack === false ? "bg-amber-400" : "bg-brand"}`} style={{ width: `${Math.max(Math.min(value, 100), 2)}%` }} />
+      <div className={`h-full rounded-full ${onTrack === false ? "bg-warn" : "bg-brand"}`} style={{ width: `${Math.max(Math.min(value, 100), 2)}%` }} />
     </div>
   );
 }
@@ -63,7 +63,7 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
   const close = () => setModal(null);
 
   return (
-    <div className="space-y-6">
+    <div className="grid items-start gap-6 uw:grid-cols-2 uwx:grid-cols-3">
       {goals.length === 0 && (
         <div className="rounded-2xl border border-dashed border-line p-8 text-center text-muted">
           No goals for {year} yet. Start with one big goal for the year.
@@ -72,15 +72,15 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
       {goals.map((g) => {
         const objectives = g.objectives.filter((o) => quarter === null || o.quarter === quarter);
         return (
-          <section key={g.id} className="card-shadow rounded-2xl border border-line bg-card p-5">
+          <section key={g.id} className="glass card-shadow rounded-3xl p-5 uw:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="text-xs font-medium uppercase tracking-wide text-muted">Goal {year}</div>
-                <h2 className="text-xl font-semibold">{g.title}</h2>
+                <div className="label-caps text-muted">Goal {year}</div>
+                <h2 className="mt-1 text-xl">{g.title}</h2>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-40">
-                  <div className="mb-1 text-right text-sm font-semibold tabular-nums">{g.progress}%</div>
+                  <div className="figure mb-1 text-right text-xl">{g.progress}%</div>
                   <Bar value={g.progress} />
                 </div>
                 <button
@@ -99,7 +99,7 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
                 <div key={o.id} className="rounded-xl border border-line bg-card-hover/40 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="bg-brand rounded-md px-2 py-0.5 text-xs font-semibold">Q{o.quarter}</span>
+                      <span className="bg-brand rounded-full px-2.5 py-0.5 text-xs font-semibold">Q{o.quarter}</span>
                       <span className="font-semibold">{o.title}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
@@ -141,7 +141,7 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
           </section>
         );
       })}
-      <button onClick={() => setModal({ type: "goal" })} className="bg-brand flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium">
+      <button onClick={() => setModal({ type: "goal" })} className="bg-brand flex w-fit items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium">
         <Plus size={16} /> New goal for {year}
       </button>
 
@@ -176,12 +176,12 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
             onBlur={save}
             onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
             aria-label={`Current value of ${kr.title}`}
-            className="w-20 rounded-md border border-line bg-bg px-2 py-0.5 text-right outline-none focus:border-accent"
+            className="w-20 rounded-md border border-line bg-card px-2 py-0.5 text-right outline-none focus:border-accent"
           />
           <span className="text-muted">
             / {fmt(kr.target)} {kr.unit}
           </span>
-          <span className={`ml-1 w-12 text-right font-semibold ${kr.onTrack ? "" : "text-amber-400"}`}>{kr.progress}%</span>
+          <span className={`ml-1 w-12 text-right font-semibold ${kr.onTrack ? "" : "text-warn"}`}>{kr.progress}%</span>
           <button
             aria-label="Linked work"
             title="Link tasks, habits and projects"
@@ -217,7 +217,7 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
           ))}
         </div>
       )}
-      {!kr.onTrack && <div className="mt-1 text-[11px] text-amber-400">Behind schedule for this point in the quarter</div>}
+      {!kr.onTrack && <div className="mt-1 text-[11px] text-warn">Behind schedule for this point in the quarter</div>}
     </li>
   );
 }

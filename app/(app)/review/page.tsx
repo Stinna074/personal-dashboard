@@ -24,10 +24,11 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader title="Weekly review" subtitle="Every Sunday: look back at the numbers, reflect, and pick one thing to change." />
-        <div className="mb-6 flex items-center gap-2">
-          <Link href={`/review?week=${addDays(week, -7)}`} aria-label="Previous week" className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg">
+      <PageHeader
+        title="Weekly review" subtitle="The week in numbers, 3 reflection questions and one change for next week."
+        actions={
+          <div className="glass flex items-center gap-1 rounded-full p-1">
+          <Link href={`/review?week=${addDays(week, -7)}`} aria-label="Previous week" className="rounded-full p-1.5 text-muted hover:bg-card-hover hover:text-fg">
             <ChevronLeft size={18} />
           </Link>
           <div className="text-center leading-tight">
@@ -35,7 +36,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
             <div className="text-xs text-muted tabular-nums">{range(week)}</div>
           </div>
           {week < thisWeek ? (
-            <Link href={`/review?week=${addDays(week, 7)}`} aria-label="Next week" className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg">
+            <Link href={`/review?week=${addDays(week, 7)}`} aria-label="Next week" className="rounded-full p-1.5 text-muted hover:bg-card-hover hover:text-fg">
               <ChevronRight size={18} />
             </Link>
           ) : (
@@ -43,8 +44,9 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
               <ChevronRight size={18} />
             </span>
           )}
-        </div>
-      </div>
+    </div>
+  }
+/>
 
       <Suspense
         key={week}
@@ -59,7 +61,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         <ReviewBody week={week} auto={week === fallback} />
       </Suspense>
 
-      <Card title={<span className="flex items-center gap-2"><CalendarCheck size={16} className="text-accent" /> Archive</span>}>
+      <Card title={<><CalendarCheck size={14} /> Archive</>}>
         {archive.length === 0 ? (
           <p className="text-sm text-muted">Your saved reviews appear here.</p>
         ) : (
@@ -119,7 +121,7 @@ async function ReviewBody({ week, auto }: { week: string; auto: boolean }) {
       <div className="grid gap-6 xl:grid-cols-12">
         <Card
           className="xl:col-span-7"
-          title={<span className="flex items-center gap-2"><Sparkles size={16} className="text-accent" /> Summary</span>}
+          title={<><Sparkles size={14} /> Summary</>}
           action={<GenerateReviewButton week={week} label="Refresh numbers" />}
         >
           {review.summary ? (
@@ -165,10 +167,10 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
     <>
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map((t) => (
-          <section key={t.label} className="card-shadow flex items-center gap-4 rounded-2xl border border-line bg-card p-5">
+          <section key={t.label} className="glass card-shadow flex items-center gap-4 rounded-3xl p-5">
             <Ring percent={t.pct} color={t.color} size={60} />
             <div className="min-w-0">
-              <div className="text-2xl font-bold tabular-nums">{t.value}</div>
+              <div className="figure text-3xl">{t.value}</div>
               <div className="font-medium">{t.label}</div>
               <div className="text-xs text-muted">{t.note}</div>
             </div>
@@ -176,7 +178,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3 uw:grid-cols-4 uwx:grid-cols-6">
         <Card title="Habits this week">
           {s.habits.rows.length === 0 ? (
             <p className="text-sm text-muted">No habits yet.</p>
@@ -206,7 +208,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
           </dl>
           {s.trading.mistakes.length > 0 && (
             <div className="mt-4">
-              <div className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted">Mistakes</div>
+              <div className="mb-1.5 label-caps text-muted">Mistakes</div>
               <ul className="space-y-1 text-sm">
                 {s.trading.mistakes.slice(0, 5).map((m) => (
                   <li key={m.name} className="flex justify-between">
@@ -226,7 +228,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
 
         <Card title="Tasks that slipped">
           {s.tasks.slippedTitles.length === 0 ? (
-            <p className="text-sm text-muted">{s.tasks.planned ? "Nothing slipped. Well done." : "No tasks planned this week."}</p>
+            <p className="text-sm text-muted">{s.tasks.planned ? "Nothing slipped." : "No tasks planned this week."}</p>
           ) : (
             <ul className="list-disc space-y-1 pl-5 text-sm">
               {s.tasks.slippedTitles.map((t, i) => (
@@ -238,7 +240,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
 
         <Card title="Content">
           <p className="text-sm">
-            <span className="text-2xl font-bold">{s.content.posted}</span> <span className="text-muted">videos posted · {s.content.planned} were planned</span>
+            <span className="figure text-3xl">{s.content.posted}</span> <span className="text-muted">videos posted · {s.content.planned} were planned</span>
           </p>
           {s.content.postedTitles.length > 0 && (
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">

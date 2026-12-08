@@ -111,8 +111,8 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
           ) : (
             <ol className="space-y-3">
               {priorities.map((t, i) => (
-                <li key={t.id} className="flex items-center gap-3 rounded-xl bg-card-hover/60 px-3 py-2.5">
-                  <span className="bg-brand grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">{i + 1}</span>
+                <li key={t.id} className="flex items-center gap-3 border-b border-line pb-3 last:border-0 last:pb-0">
+                  <span className="figure w-6 shrink-0 text-3xl italic leading-none text-accent">{i + 1}</span>
                   <span className={`flex-1 ${t.done ? "text-muted line-through" : "font-medium"}`}>{t.title}</span>
                   <CheckButton done={t.done} onClick={() => onToggle(t)} />
                 </li>
@@ -126,7 +126,7 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
       <div className="lg:col-span-3">
         <Card
           title="To-do list"
-          action={<span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">{open.length} open</span>}
+          action={<span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">{open.length} open</span>}
         >
           <AddTaskForm onAdded={(msg) => setMessage(msg)} />
           <DndContext id="today-tasks" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -230,7 +230,7 @@ function SortableTask({
             if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur();
             if (e.key === "Escape") setEditing(false);
           }}
-          className="flex-1 rounded border border-line bg-bg px-2 py-0.5 outline-none focus:border-accent"
+          className="flex-1 rounded border border-line bg-card px-2 py-0.5 outline-none focus:border-accent"
         />
       ) : (
         <span className="flex-1 cursor-text" onDoubleClick={() => setEditing(true)} title="Double-click to edit">
@@ -286,7 +286,7 @@ function AddTaskForm({ onAdded }: { onAdded: (message: string | null) => void })
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Add a task…"
-        className="flex-1 rounded-lg border border-line bg-bg px-3 py-2 outline-none focus:border-accent"
+        className="flex-1 rounded-lg border border-line bg-card px-3 py-2 outline-none focus:border-accent"
       />
       <button disabled={pending} aria-label="Add task" className="grid place-items-center bg-brand rounded-xl px-3 disabled:opacity-60">
         <Plus size={18} />

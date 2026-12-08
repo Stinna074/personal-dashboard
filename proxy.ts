@@ -3,6 +3,9 @@ import { SESSION_COOKIE, isValidSessionToken } from "@/lib/auth";
 
 // Sends you to /login until you have entered the password.
 export async function proxy(request: NextRequest) {
+  // The phone posts health data with its own secret token (checked in the route itself).
+  if (request.nextUrl.pathname === "/api/health/ingest") return NextResponse.next();
+
   const ok = await isValidSessionToken(request.cookies.get(SESSION_COOKIE)?.value);
   if (ok) return NextResponse.next();
 

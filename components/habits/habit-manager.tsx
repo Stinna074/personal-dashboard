@@ -6,7 +6,7 @@ import { createHabit, deleteHabit, setHabitActive, updateHabit } from "@/actions
 
 type Habit = { id: string; name: string; frequency: "daily" | "weekly"; targetPerWeek: number; active: boolean };
 
-const input = "rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent";
+const input = "rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent";
 
 export function HabitManager({ habits }: { habits: Habit[] }) {
   const [name, setName] = useState("");
