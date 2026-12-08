@@ -111,7 +111,7 @@ export function QuickAdd() {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-[#1e120b]/55 p-4 pt-[15vh]" onClick={() => setOpen(false)}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-scrim p-4 pt-[15vh]" onClick={() => setOpen(false)}>
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
@@ -121,7 +121,7 @@ export function QuickAdd() {
             choose((["task", "idea", "trade"] as Kind[])[Number(e.key) - 1]);
           }
         }}
-        className="w-full max-w-lg rounded-3xl border border-line bg-bg p-5 shadow-2xl"
+        className="w-full max-w-lg rounded-3xl border border-line bg-bg p-5 card-shadow"
       >
         <div className="mb-3 flex gap-2 text-sm">
           {tab("task", "Task", "Alt+1")}
@@ -133,7 +133,7 @@ export function QuickAdd() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={PLACEHOLDER[kind]}
-          className="w-full bg-transparent text-lg outline-none placeholder:text-muted/60"
+          className="w-full bg-transparent text-lg outline-none focus-visible:ring-2 focus-visible:ring-accent/40 placeholder:text-muted/60"
         />
         <div className="mt-4 flex items-center justify-between gap-2 text-sm">
           {kind === "task" ? (
@@ -151,7 +151,7 @@ export function QuickAdd() {
             </button>
           </div>
         </div>
-        <p className="mt-3 text-xs text-muted">Enter to add · Esc to close</p>
+        <p className="mt-3 text-xs text-muted">Enter to add, Esc to close.</p>
       </form>
     </div>
   );

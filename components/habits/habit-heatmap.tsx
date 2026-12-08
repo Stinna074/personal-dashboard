@@ -65,7 +65,7 @@ export function HabitHeatmap({
     ? hover.future
       ? `${label(hover.day)}: still to come`
       : selectedHabit
-        ? `${label(hover.day)}: ${hover.done ? "done" : "not done"} · click to change`
+        ? `${label(hover.day)}: ${hover.done ? "done" : "not done"}. Click to change`
         : `${label(hover.day)}: ${hover.done} of ${hover.total} daily habits`
     : selectedHabit
       ? `${selectedHabit.name}: done on ${doneDays} of ${pastDays} days. Click a day to fix a missed check-off.`

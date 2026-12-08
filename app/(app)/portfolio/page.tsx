@@ -10,7 +10,7 @@ import { AreaSparkline } from "@/components/charts/sparkline";
 import { AddHoldingButton, EditHoldingButton } from "@/components/portfolio/portfolio-ui";
 
 // Colours for the allocation donut: the three chart colours, then softer mixes of them.
-const SLICE = ["var(--c1)", "var(--c2)", "var(--c3)", "#7a4a30", "#8fa98a", "#c9a27e", "#5b3a29", "#d98b6a"];
+const SLICE = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)", "var(--c7)", "var(--c8)"];
 
 const pct = (v: number | null, sign = true) => (v === null ? "–" : `${sign && v > 0 ? "+" : ""}${v.toFixed(2).replace(".", ",")}%`);
 const signedEur = (v: number | null) => (v === null ? "–" : `${v > 0 ? "+" : ""}${eur(v)}`);
@@ -46,7 +46,7 @@ export default async function PortfolioPage() {
         <>
           <PageHeader
             title="Portfolio"
-            subtitle={`${p.positions.length} ${p.positions.length === 1 ? "position" : "positions"} · prices from Yahoo Finance, delayed · all values in euro`}
+            subtitle={`${p.positions.length} ${p.positions.length === 1 ? "position" : "positions"}. Prices from Yahoo Finance, delayed. All values in euro.`}
             actions={<AddHoldingButton />}
           />
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4 uw:gap-8">
@@ -78,7 +78,7 @@ export default async function PortfolioPage() {
               icon={<Coins size={16} />}
               title="Best today"
               value={best[0] ? best[0].symbol : "–"}
-              note={best[0] ? `${best[0].name} · ${pct(best[0].dayChangePct)}` : "Add your stocks to see movers"}
+              note={best[0] ? `${best[0].name}, ${pct(best[0].dayChangePct)}` : "Add your stocks to see movers"}
             />
           </div>
         </>

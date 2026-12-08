@@ -62,7 +62,7 @@ export async function getInsights(today: string): Promise<{ insights: Insight[];
         Math.abs(a - b) < 5
           ? `Your win rate is about the same after a short night (${pct(b)}) as after 7+ hours (${pct(a)}).`
           : `Win rate ${pct(a)} after 7+ hours of sleep, ${pct(b)} after less.`,
-      detail: `Average day ${money(Math.round(pa), { sign: true })} vs ${money(Math.round(pb), { sign: true })} · ${rested.length} rested and ${short.length} short-night trading days`,
+      detail: `Average day ${money(Math.round(pa), { sign: true })} vs ${money(Math.round(pb), { sign: true })}, over ${rested.length} rested and ${short.length} short-night trading days`,
     });
   }
 

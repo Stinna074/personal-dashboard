@@ -78,8 +78,8 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
           <section key={g.id} className="glass card-shadow rounded-3xl p-5 uw:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="label-caps text-muted">Goal {year}</div>
-                <h2 className="mt-1 text-xl">{g.title}</h2>
+                <h2 className="text-xl">{g.title}</h2>
+                <p className="mt-1 text-sm text-muted">Your goal for {year}</p>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-40">
@@ -99,7 +99,7 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
             <div className="mt-5 space-y-4">
               {objectives.length === 0 && <p className="text-sm text-muted">No objectives {quarter ? `in Q${quarter}` : "yet"}.</p>}
               {objectives.map((o) => (
-                <div key={o.id} className="rounded-xl border border-line bg-card-hover/40 p-4">
+                <div key={o.id} className="border-l-2 border-line py-1 pl-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="bg-brand rounded-full px-2.5 py-0.5 text-xs font-semibold">Q{o.quarter}</span>
@@ -175,7 +175,7 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
         <span className="flex items-center gap-1.5 tabular-nums">
           {kr.source ? (
             <span className="flex items-center gap-1.5" title={`Fills itself: ${kr.sourceLabel ?? "linked data"}`}>
-              <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-accent">auto</span>
+              <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent">Auto</span>
               <span className="font-medium">{fmt(kr.current)}</span>
             </span>
           ) : (
@@ -185,7 +185,7 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
               onBlur={save}
               onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
               aria-label={`Current value of ${kr.title}`}
-              className="w-20 rounded-md border border-line bg-card px-2 py-0.5 text-right outline-none focus:border-accent"
+              className="w-20 rounded-md border border-line bg-card px-2 py-0.5 text-right outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus:border-accent"
             />
           )}
           <span className="text-muted">
@@ -222,7 +222,7 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
           )}
           {kr.projects.map((p) => (
             <span key={p.name} className="flex items-center gap-1">
-              <Rocket size={12} /> {p.name} · {p.status}
+              <Rocket size={12} /> {p.name}, {p.status}
             </span>
           ))}
         </div>
@@ -466,7 +466,7 @@ function LinksForm({ kr, options, onClose }: { kr: KRView; options: LinkOptions;
   const toggle = (list: string[], set: (v: string[]) => void, id: string) => set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
   return (
-    <Modal title={`Linked work · ${kr.title}`} onClose={onClose}>
+    <Modal title={`Linked work for ${kr.title}`} onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

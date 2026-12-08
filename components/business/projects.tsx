@@ -52,7 +52,7 @@ export function Projects({ projects, keyResults, today }: { projects: ProjectVie
           const overdue = p.deadline && p.deadline < today && p.status !== "done";
           const kr = keyResults.find((k) => k.id === p.keyResultId);
           return (
-            <div key={p.id} className="rounded-xl border border-line bg-card-hover/40 p-4">
+            <div key={p.id} className="border-l-2 border-line py-1 pl-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="font-semibold">{p.name}</div>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[p.status]?.cls ?? ""}`}>{STATUS[p.status]?.label ?? p.status}</span>
@@ -64,7 +64,7 @@ export function Projects({ projects, keyResults, today }: { projects: ProjectVie
               <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
                 {p.deadline && (
                   <span className={`flex items-center gap-1 ${overdue ? "font-medium text-danger" : ""}`}>
-                    <CalendarDays size={13} /> {overdue ? "Overdue · " : ""}
+                    <CalendarDays size={13} /> {overdue ? "Overdue, " : ""}
                     {dmy(p.deadline)}
                   </span>
                 )}

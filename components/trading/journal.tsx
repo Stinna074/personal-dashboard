@@ -81,7 +81,7 @@ export function TradeJournal({ trades, accounts, setups, mistakes, today }: Prop
                   <div className="flex flex-wrap gap-1">
                     {t.ruleBroken && <span className="rounded bg-danger/15 px-1.5 py-0.5 text-xs text-danger">Rule broken</span>}
                     {t.mistakeIds.map((id) => (
-                      <span key={id} className="rounded bg-orange-500/15 px-1.5 py-0.5 text-xs text-orange-400">
+                      <span key={id} className="rounded bg-warn/15 px-1.5 py-0.5 text-xs text-warn">
                         {name(mistakes, id)}
                       </span>
                     ))}

@@ -27,7 +27,7 @@ export function CarryOver({ tasks }: { tasks: OldTask[] }) {
         {tasks.map((t) => (
           <li key={t.id} className="flex items-center justify-between gap-2">
             <span>
-              {t.title} <span className="text-muted">· {t.day}</span>
+              {t.title} <span className="text-muted">from {t.day}</span>
             </span>
             <span className="flex shrink-0 gap-3">
               <button disabled={pending} onClick={() => start(() => carryOverTasks([t.id]))} className="text-accent hover:underline">

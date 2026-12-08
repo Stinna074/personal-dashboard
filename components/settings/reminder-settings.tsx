@@ -18,7 +18,7 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       onClick={() => onChange(!on)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-accent" : "bg-line"}`}
     >
-      <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
+      <span className={`absolute top-0.5 size-5 rounded-full bg-on-ink shadow transition-transform left-0.5 ${on ? "translate-x-5" : "translate-x-0"}`} />
     </button>
   );
 }
@@ -62,7 +62,7 @@ export function ReminderSettingsForm({ initial }: { initial: ReminderSettings })
         ))}
       </ul>
 
-      <div className="space-y-4 rounded-2xl border border-line p-4">
+      <div className="space-y-4 border-l-2 border-line py-1 pl-4">
         <div className="flex items-center gap-4">
           <Toggle on={s.push} label="Phone notifications" onChange={(push) => setS((s) => ({ ...s, push }))} />
           <div>

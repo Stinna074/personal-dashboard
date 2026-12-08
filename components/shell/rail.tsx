@@ -99,11 +99,11 @@ function Brand({ name, place, compact }: { name: string; place: string; compact?
   return (
     <div className="flex min-w-0 items-center gap-3">
       <div className="bg-brand grid size-10 shrink-0 place-items-center rounded-xl text-lg font-semibold">
-        <span className="accent-serif text-xl">{name.charAt(0).toUpperCase()}</span>
+        <span className="display text-xl">{name.charAt(0).toUpperCase()}</span>
       </div>
       <div className={`min-w-0 leading-tight ${compact ? "hidden lg:block" : ""}`}>
-        <div className="truncate font-semibold">{name}</div>
-        <div className="truncate text-xs text-muted">{place} · dashboard</div>
+        <div className="display truncate text-base">{name}</div>
+        <div className="truncate text-xs text-muted">{place}</div>
       </div>
     </div>
   );
@@ -115,7 +115,7 @@ function NavList({ badges, compact, onNavigate }: { badges: Badges; compact?: bo
     <nav className="flex flex-col gap-5">
       {NAV_GROUPS.map((group) => (
         <div key={group.label}>
-          <div className={`mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-muted/80 ${compact ? "hidden lg:block" : ""}`}>{group.label}</div>
+          <div className={`label-text mb-1.5 px-3 ${compact ? "hidden lg:block" : ""}`}>{group.label}</div>
           <ul className="flex flex-col gap-0.5">
             {group.items.map((item) => {
               const Icon = ICONS[item.icon];
@@ -136,7 +136,7 @@ function NavList({ badges, compact, onNavigate }: { badges: Badges; compact?: bo
                     {!!count && (
                       <span
                         className={`grid min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold leading-5 ${
-                          active ? "bg-on-ink/20" : "bg-accent text-white dark:text-[#3b2418]"
+                          active ? "bg-on-ink/20" : "bg-accent text-on-ink"
                         } ${compact ? "absolute -right-1 -top-1 lg:static" : ""}`}
                       >
                         {count}
@@ -191,11 +191,11 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
             className="flex items-center gap-2.5 rounded-full bg-card-hover px-3 py-2 text-sm text-muted transition-colors hover:text-fg max-lg:justify-center"
             title="Ask Claude (Ctrl+J)"
           >
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#c9a27e] to-[#a8441e] text-white">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-on-ink">
               <Sparkles size={13} />
             </span>
             <span className="hidden flex-1 truncate text-left lg:inline">Ask Claude…</span>
-            <kbd className="hidden rounded-md border border-line px-1.5 text-[10px] font-medium lg:inline">Ctrl J</kbd>
+            <kbd className="hidden rounded-md border border-line px-1.5 text-xs lg:inline">Ctrl J</kbd>
           </button>
 
           <button
@@ -205,7 +205,7 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
           >
             <Search size={16} className="shrink-0" />
             <span className="hidden flex-1 truncate text-left lg:inline">Search…</span>
-            <kbd className="hidden rounded-md border border-line px-1.5 text-[10px] font-medium lg:inline">Ctrl /</kbd>
+            <kbd className="hidden rounded-md border border-line px-1.5 text-xs lg:inline">Ctrl /</kbd>
           </button>
 
           <div className="-mx-1 flex-1 overflow-y-auto px-1">
@@ -219,7 +219,7 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
           >
             <Plus size={17} />
             <span className="hidden lg:inline">Quick add</span>
-            <kbd className="hidden text-[10px] opacity-60 lg:inline">Ctrl K</kbd>
+            <kbd className="hidden text-xs opacity-70 lg:inline">Ctrl K</kbd>
           </button>
 
           <div className="flex items-center gap-2 border-t border-line pt-3 max-lg:flex-col">
@@ -245,8 +245,8 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
       {/* Phone menu */}
       {open && (
         <div className="fixed inset-0 z-40 md:hidden">
-          <div className="absolute inset-0 bg-[#1e120b]/50" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-2 right-2 flex w-72 flex-col gap-5 rounded-3xl border border-line bg-bg p-4 shadow-2xl">
+          <div className="absolute inset-0 bg-scrim" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-2 right-2 flex w-72 flex-col gap-5 rounded-3xl border border-line bg-bg p-4 card-shadow">
             <div className="flex items-center justify-between">
               <Clock />
               <button aria-label="Close menu" onClick={() => setOpen(false)} className={iconButton}>

@@ -65,8 +65,8 @@ export function SearchDialog() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-[#1e120b]/55 p-4 pt-[10vh]" onMouseDown={() => setOpen(false)}>
-      <div role="dialog" aria-label="Search" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-2xl overflow-hidden rounded-3xl border border-line bg-bg shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-scrim p-4 pt-[10vh]" onMouseDown={() => setOpen(false)}>
+      <div role="dialog" aria-label="Search" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-2xl overflow-hidden rounded-3xl border border-line bg-bg card-shadow">
         <div className="flex items-center gap-3 border-b border-line px-5 py-4">
           <Search size={18} className="shrink-0 text-muted" />
           <input
@@ -87,7 +87,7 @@ export function SearchDialog() {
             }}
             placeholder="Search tasks, ideas, trades, journal, videos, projects…"
             aria-label="Search"
-            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:ring-2 focus-visible:ring-accent/40 placeholder:text-muted"
           />
           <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-lg p-1 text-muted hover:bg-card-hover hover:text-fg">
             <X size={18} />

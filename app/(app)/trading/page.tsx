@@ -128,7 +128,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
           highlight
           title="Net P&L"
           value={money(net, { sign: true })}
-          note={`${trades.length} trades · ${RANGES[range].toLowerCase()}`}
+          note={`${trades.length} trades, ${RANGES[range].toLowerCase()}`}
           trend={trades.length ? (net >= 0 ? "up" : "down") : undefined}
           trendLabel={net >= 0 ? "profit" : "loss"}
           chart={{ kind: "area", color: "var(--c1)", unit: " $", points: curve.length ? curve : [{ label: "–", value: 0 }, { label: "–", value: 0 }] }}
@@ -137,14 +137,14 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
           icon={<Target size={16} />}
           title="Win rate"
           value={`${winRate}%`}
-          note={`${wins} wins · ${trades.length - wins} losses or break-even · bars: win rate per day`}
+          note={`${wins} wins, ${trades.length - wins} losses or break-even. Bars: win rate per day`}
           chart={{ kind: "bar", color: "var(--c2)", unit: "%", points: winRateByDay.length ? winRateByDay : [{ label: "–", value: 0 }] }}
         />
         <StatCard
           icon={<Gauge size={16} />}
           title="Average R"
           value={avgR !== null ? `${avgR.toFixed(2).replace(".", ",")}R` : "–"}
-          note={`Over ${rs.length} trades with an R-multiple · bars: trades per day`}
+          note={`Over ${rs.length} trades with an R-multiple. Bars: trades per day`}
           chart={{ kind: "bar", color: "var(--c3)", unit: " trades", points: perDayCount.length ? perDayCount : [{ label: "–", value: 0 }] }}
         />
       </div>
@@ -186,12 +186,12 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
                   <Metric label="Balance" value={money(s.balance)} />
                   <Metric label="Net P&L" value={money(s.netPnl, { sign: true })} tone={s.netPnl >= 0 ? "good" : "bad"} />
                   <Metric label="Today" value={money(s.todayPnl, { sign: true })} tone={s.todayPnl >= 0 ? "good" : "bad"} />
-                  <Metric label="Win rate · avg R" value={`${s.winRate}% · ${s.avgR !== null ? s.avgR.toLocaleString("nl-NL") + "R" : "–"}`} />
+                  <Metric label="Win rate and average R" value={`${s.winRate}%, ${s.avgR !== null ? s.avgR.toLocaleString("nl-NL") + "R" : "–"}`} />
                 </div>
                 <div className="mt-5 space-y-4">
                   <RiskBar
                     label="Distance to max loss limit"
-                    value={`${money(s.distanceToMll)} left · limit at ${money(s.maxLossLimit)}`}
+                    value={`${money(s.distanceToMll)} left, limit at ${money(s.maxLossLimit)}`}
                     used={ddUsed}
                   />
                   {a.dailyLossLimit ? (
@@ -237,7 +237,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
                   <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
                     <span className="font-medium">{m.name}</span>
                     <span className="text-xs text-muted">
-                      {m.count}× · cost {money(m.cost)} · last {m.last?.split("-").reverse().join("-")}
+                      {m.count}×, cost {money(m.cost)}, last {m.last?.split("-").reverse().join("-")}
                     </span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-line">

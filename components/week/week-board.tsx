@@ -134,7 +134,7 @@ function AddForDay({ day }: { day: string }) {
         onChange={(e) => setText(e.target.value)}
         placeholder="Add a task…"
         aria-label={`Add a task for ${day}`}
-        className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm outline-none placeholder:text-muted"
+        className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/40 placeholder:text-muted"
       />
       <button disabled={pending || !text.trim()} aria-label="Add" className="rounded-full p-1 text-muted hover:bg-card-hover hover:text-fg disabled:opacity-40">
         <Plus size={16} />

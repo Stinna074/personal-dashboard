@@ -7,7 +7,7 @@ import { addWorkout, deleteWorkout, saveJournal, saveSleep } from "@/actions/hea
 
 type Workout = { id: string; type: string; minutes: number | null; notes: string | null };
 
-const input = "rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent";
+const input = "rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus:border-accent";
 const QUALITY = ["Very bad", "Bad", "OK", "Good", "Great"];
 const WORKOUT_TYPES = ["Gym", "Run", "Walk", "Cycling", "Swimming", "Football", "Yoga", "Other"];
 
@@ -59,7 +59,7 @@ export function HealthLog({
 
 function Section({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-card-hover/40 p-4">
+    <div className="border-l-2 border-line py-1 pl-4">
       <div className="mb-3 flex items-center gap-2 font-medium">
         <span className="text-accent">{icon}</span>
         {title}
@@ -164,7 +164,7 @@ function WorkoutForm({ day, workouts }: { day: string; workouts: Workout[] }) {
             <li key={w.id} className="group flex items-start justify-between gap-2 rounded-lg bg-card px-3 py-2 text-sm">
               <div>
                 <span className="font-medium">{w.type}</span>
-                {w.minutes && <span className="text-muted"> · {w.minutes} min</span>}
+                {w.minutes && <span className="text-muted">, {w.minutes} min</span>}
                 {w.notes && <div className="text-xs text-muted">{w.notes}</div>}
               </div>
               <button aria-label="Delete workout" onClick={() => start(() => deleteWorkout(w.id))} className="text-muted hover:text-danger">

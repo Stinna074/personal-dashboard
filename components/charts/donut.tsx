@@ -38,7 +38,7 @@ export function Donut({ slices, centerValue, centerLabel, stacked = false }: { s
                   strokeWidth={hover === i ? STROKE + 6 : STROKE}
                   strokeDasharray={`${dash} ${C - dash}`}
                   strokeDashoffset={-offset}
-                  className="cursor-pointer transition-all duration-150"
+                  className="cursor-pointer transition-opacity duration-150"
                   opacity={hover === null || hover === i ? 1 : 0.5}
                   onMouseEnter={() => setHover(i)}
                   onMouseLeave={() => setHover(null)}

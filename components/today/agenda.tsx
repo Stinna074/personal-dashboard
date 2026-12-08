@@ -26,7 +26,7 @@ export async function Agenda({ today }: { today: string }) {
     <div className="space-y-4">
       <EventList events={todays} empty="Nothing in your calendar today." now={now} />
       <div>
-        <h3 className="mb-2 text-xs font-semibold text-muted">Tomorrow · {formatDayLong(tomorrow)}</h3>
+        <h3 className="mb-2 text-xs font-semibold text-muted">Tomorrow, {formatDayLong(tomorrow)}</h3>
         <EventList events={tomorrows} empty="Nothing planned tomorrow." now={now} dim />
       </div>
     </div>
@@ -50,7 +50,7 @@ function EventList({ events, empty, now, dim }: { events: CalendarEvent[]; empty
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="truncate text-sm font-semibold">{e.title}</span>
-                {live && <span className="shrink-0 rounded-full bg-accent px-2 text-[11px] font-semibold leading-5 text-white dark:text-[#3b2418]">Now</span>}
+                {live && <span className="shrink-0 rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-on-ink">Now</span>}
               </div>
               <div className="flex items-center gap-1 truncate text-xs text-muted">
                 {e.location ? (
@@ -58,7 +58,7 @@ function EventList({ events, empty, now, dim }: { events: CalendarEvent[]; empty
                     <MapPin size={11} /> {e.location}
                   </>
                 ) : (
-                  <>{e.allDay ? e.calendar : `until ${e.endTime} · ${e.calendar}`}</>
+                  <>{e.allDay ? e.calendar : `until ${e.endTime}, ${e.calendar}`}</>
                 )}
               </div>
             </div>

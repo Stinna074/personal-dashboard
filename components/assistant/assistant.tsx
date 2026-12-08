@@ -146,12 +146,12 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
     <>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-[#1e120b]/55 md:bg-transparent" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex justify-end bg-scrim md:bg-transparent" onClick={() => setOpen(false)}>
           <aside
             role="dialog"
             aria-label="Assistant"
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full flex-col border-l shadow-2xl shadow-black/20 border-line bg-bg md:my-4 md:mr-4 md:h-[calc(100%-2rem)] md:w-[440px] md:rounded-2xl md:border"
+            className="flex h-full w-full flex-col border-l card-shadow border-line bg-bg md:my-4 md:mr-4 md:h-[calc(100%-2rem)] md:w-[440px] md:rounded-2xl md:border"
           >
             <header className="flex items-center gap-3 border-b border-line px-4 py-3">
               <span className="bg-brand flex h-9 w-9 items-center justify-center rounded-xl">
@@ -159,7 +159,7 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
               </span>
               <div className="flex-1 leading-tight">
                 <div className="font-semibold">Assistant</div>
-                <div className="text-xs text-muted">Reads your dashboard · asks before saving</div>
+                <div className="text-xs text-muted">Reads your dashboard and asks before saving</div>
               </div>
               <button onClick={clearChat} disabled={busy || messages.length === 0} title="Clear conversation" className="rounded-lg p-2 text-muted hover:bg-card-hover hover:text-fg disabled:opacity-40">
                 <Trash2 size={16} />
@@ -213,7 +213,7 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
                   ))}
                   {live.status && (
                     <div className="flex items-center gap-2 text-sm text-muted">
-                      <Loader2 size={14} className="animate-spin" /> {live.status}
+                      <Loader2 size={14} className="motion-safe:animate-spin" /> {live.status}
                     </div>
                   )}
                 </div>
@@ -243,13 +243,13 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
                   rows={Math.min(5, Math.max(1, input.split("\n").length))}
                   placeholder={configured ? "Ask about your day, trades, habits…" : "Add an API key first"}
                   disabled={!configured}
-                  className="max-h-32 flex-1 resize-none bg-transparent text-sm outline-none placeholder:text-muted"
+                  className="max-h-32 flex-1 resize-none bg-transparent text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/40 placeholder:text-muted"
                 />
                 <button type="submit" disabled={busy || !input.trim() || !configured} aria-label="Send" className="bg-brand rounded-lg p-2 disabled:opacity-40">
-                  {busy ? <Loader2 size={16} className="animate-spin" /> : <CornerDownLeft size={16} />}
+                  {busy ? <Loader2 size={16} className="motion-safe:animate-spin" /> : <CornerDownLeft size={16} />}
                 </button>
               </div>
-              <p className="mt-1.5 text-[11px] text-muted">Enter to send · Shift+Enter for a new line · Ctrl+J to open or close</p>
+              <p className="mt-1.5 text-xs text-muted">Enter to send, Shift+Enter for a new line, Ctrl+J to open or close.</p>
             </form>
           </aside>
         </div>
@@ -271,7 +271,7 @@ function ProposalCard({ proposal: p, onConfirm, onDismiss }: { proposal: Proposa
     <div className="rounded-xl border border-accent/40 bg-accent-soft/50 p-3 text-sm">
       <div className="flex items-center gap-2 text-xs font-medium text-accent">
         {p.kind === "task" ? <ListTodo size={14} /> : <NotebookPen size={14} />}
-        {p.kind === "task" ? `New task · ${day}${p.top3 ? " · Top 3" : ""}` : `Journal entry · ${day}`}
+        {p.kind === "task" ? `New task for ${day}${p.top3 ? ", in the top 3" : ""}` : `Journal entry for ${day}`}
       </div>
       <p className="mt-1.5 whitespace-pre-wrap">{p.kind === "task" ? p.title : p.text}</p>
       <div className="mt-2.5 flex items-center gap-2">
@@ -286,7 +286,7 @@ function ProposalCard({ proposal: p, onConfirm, onDismiss }: { proposal: Proposa
           </>
         ) : p.status === "saved" ? (
           <span className="flex items-center gap-1 text-xs font-medium text-good">
-            <Check size={14} /> Saved{p.note ? ` · ${p.note}` : ""}
+            <Check size={14} /> Saved{p.note ? `: ${p.note}` : ""}
           </span>
         ) : (
           <span className="text-xs text-muted">Dismissed</span>

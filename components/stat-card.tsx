@@ -5,7 +5,7 @@ import { AreaSparkline, BarSparkline, type Point } from "@/components/charts/spa
 type Chart = { kind: "area" | "bar"; color: string; unit: string; max?: number; points: Point[] };
 
 /**
- * Number card: icon top left, trend pill top right, big value, label and note,
+ * Number card: label with a small icon top left, trend pill top right, big value and note,
  * small chart at the bottom. `highlight` fills the card with the ink colour.
  */
 export function StatCard({
@@ -32,28 +32,28 @@ export function StatCard({
   return (
     <section
       className={`card-shadow flex flex-col rounded-3xl p-5 uw:p-6 ${
-        highlight ? "bg-brand bg-gradient-to-br from-white/0 to-white/10 dark:to-black/10" : "glass"
+        highlight ? "bg-brand" : "glass"
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className={`grid size-9 place-items-center rounded-full ${highlight ? "bg-on-ink/15" : "bg-card-hover"}`}>
-          {icon}
-        </span>
+      <div className="flex items-center justify-between gap-2">
+        <div className={`flex min-w-0 items-center gap-2 text-sm font-medium ${highlight ? "" : "[&_svg]:text-muted"}`}>
+          <span className="shrink-0 [&_svg]:size-4">{icon}</span>
+          <span className="min-w-0 leading-snug">{title}</span>
+        </div>
         {trend && (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
               highlight ? "bg-on-ink/15" : trend === "up" ? "bg-good/15 text-good" : "bg-danger/15 text-danger"
             }`}
           >
-            {trend === "up" ? "↑" : "↓"} {trendLabel ?? (trend === "up" ? "above avg" : "below avg")}
+            {trendLabel ?? (trend === "up" ? "above average" : "below average")}
           </span>
         )}
       </div>
-      <div className="mt-auto flex items-end justify-between gap-4 pt-6">
+      <div className="mt-auto flex items-end justify-between gap-4 pt-5">
         <div className="min-w-0">
           <div className="figure text-4xl leading-none">{value}</div>
-          <div className="mt-2 text-sm font-semibold">{title}</div>
-          <p className={`mt-0.5 text-xs ${highlight ? "opacity-70" : "text-muted"}`}>{note}</p>
+          <p className={`mt-2 text-xs ${highlight ? "opacity-75" : "text-muted"}`}>{note}</p>
         </div>
         {chart && (
           <div className="w-28 shrink-0 uw:w-36">

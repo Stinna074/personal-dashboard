@@ -41,8 +41,8 @@ export function AccountManager({ accounts }: { accounts: Account[] }) {
               </div>
               <div className="text-xs text-muted">
                 {a.firm}
-                {a.plan && ` ${a.plan}`} · start {usd(a.startBalance)} · max drawdown {usd(a.maxDrawdown)} ({TYPES[a.drawdownType as keyof typeof TYPES] ?? a.drawdownType}
-                {a.drawdownLockAt ? `, locks at ${usd(a.drawdownLockAt)}` : ""}) · daily loss limit {a.dailyLossLimit ? usd(a.dailyLossLimit) : "none"}
+                {a.plan && ` ${a.plan}`}. Start {usd(a.startBalance)}, max drawdown {usd(a.maxDrawdown)} ({TYPES[a.drawdownType as keyof typeof TYPES] ?? a.drawdownType}
+                {a.drawdownLockAt ? `, locks at ${usd(a.drawdownLockAt)}` : ""}), daily loss limit {a.dailyLossLimit ? usd(a.dailyLossLimit) : "none"}
               </div>
             </div>
             {confirm === a.id ? (

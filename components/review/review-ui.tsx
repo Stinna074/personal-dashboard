@@ -24,7 +24,7 @@ export function GenerateReviewButton({ week, label, primary }: { week: string; l
             : "flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-muted hover:bg-card-hover hover:text-fg disabled:opacity-60"
         }
       >
-        {primary ? <Sparkles size={16} /> : <RefreshCw size={12} className={pending ? "animate-spin" : ""} />}
+        {primary ? <Sparkles size={16} /> : <RefreshCw size={12} className={pending ? "motion-safe:animate-spin" : ""} />}
         {pending ? "Working… (can take a minute)" : label}
       </button>
       {error && <p className="text-xs text-danger">{error}</p>}
@@ -60,7 +60,7 @@ export function ReflectionForm({ week, initial }: { week: string; initial: Revie
             }}
             rows={3}
             placeholder="Write a few honest lines…"
-            className="w-full resize-y rounded-xl border border-line bg-bg/40 px-3 py-2 text-sm outline-none focus:border-accent"
+            className="w-full resize-y rounded-xl border border-line bg-bg/40 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus:border-accent"
           />
         </label>
       ))}

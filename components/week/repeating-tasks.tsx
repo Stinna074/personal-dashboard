@@ -90,7 +90,7 @@ function RuleForm({ initial, today, onDone }: { initial: Rule | null; today: str
 
   return (
     <form
-      className="space-y-3 rounded-2xl border border-line p-4"
+      className="space-y-3 border-l-2 border-line py-1 pl-4"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);

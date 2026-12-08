@@ -15,7 +15,7 @@ import { FocusInput } from "@/components/today/focus-input";
 import { TaskBoard } from "@/components/today/task-board";
 import { CarryOver } from "@/components/today/carry-over";
 import { Ring } from "@/components/charts/ring";
-import { ArrowRight, CalendarCheck, CalendarDays, ChartCandlestick, ChartPie, Flame, Footprints, Moon, Quote, Sparkles, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarCheck, CalendarDays, ChartCandlestick, Cloud, ChartPie, Flame, Footprints, Moon, Quote, Sparkles, Users, Wallet } from "lucide-react";
 import { getHealth, hoursMinutes } from "@/lib/health/stats";
 import { compact, getSocialStats } from "@/lib/social/stats";
 import { getPortfolio } from "@/lib/portfolio/portfolio";
@@ -78,7 +78,7 @@ export default async function TodayPage() {
     <div className="space-y-6 uw:space-y-8">
       <PageHeader
         title={`${greeting()}, ${name}`}
-        subtitle={`${formatDayLong(today)} · week ${isoWeekNumber(today)} · ${attention === 0 ? "nothing needs your attention" : `${attention} ${attention === 1 ? "thing needs" : "things need"} your attention`}`}
+        subtitle={`${formatDayLong(today)}, week ${isoWeekNumber(today)}. ${attention === 0 ? "Nothing needs your attention." : `${attention} ${attention === 1 ? "thing needs" : "things need"} your attention.`}`}
         actions={
           <>
             <Link href="/review" className={pillSecondary}>
@@ -93,7 +93,7 @@ export default async function TodayPage() {
         <div className="glass card-shadow flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3 text-sm">
           <span>
             <span className="font-semibold">Example data is still mixed in</span>
-            <span className="text-muted"> · it changes your real numbers, like win rate and savings rate.</span>
+            <span className="text-muted">. It changes your real numbers, like win rate and savings rate.</span>
           </span>
           <Link href="/demo-data" className={`${pillSecondary} px-3 py-1 text-xs`}>
             Review and remove
@@ -106,30 +106,39 @@ export default async function TodayPage() {
 
       {/* One grid. Phone order: focus, tiles, tasks, calendar, habits, brief. From xl the order is the visual layout. */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 uw:gap-8">
-        {/* Focus card */}
+        {/* Focus card: the one thing for today, the signature of the screen */}
         <section className="bg-brand card-shadow relative order-1 overflow-hidden rounded-3xl p-6 md:p-8 xl:order-none xl:col-span-8 uw:col-span-5">
-          <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-gradient-to-br from-[#a8441e]/45 to-transparent blur-2xl dark:from-[#c9a27e]/50" />
-          <div className="pointer-events-none absolute -bottom-32 left-1/3 size-80 rounded-full bg-gradient-to-tr from-[#c9a27e]/25 to-transparent blur-3xl" />
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center">
             <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-2 rounded-full bg-on-ink/12 px-3 py-1 text-xs font-medium">
-                <span className="size-1.5 rounded-full bg-[#e8875a]" /> Week {isoWeekNumber(today)} · {streak}-day streak
-              </span>
-              <p className="mt-5 text-lg opacity-80">
-                Today&apos;s <span className="accent-serif px-0.5 text-2xl">one</span> thing
-              </p>
-              <div className="mt-1">
+              <p className="text-sm font-medium opacity-75">Today&apos;s one thing</p>
+              <div className="mt-2">
                 <FocusInput initial={note?.focus ?? ""} />
               </div>
-              <p className="mt-3 max-w-xl text-sm opacity-70">
-                {todayStat.done} of {todayStat.total} tasks done today.{" "}
-                {prioTotal - prioDone > 0 ? `${prioTotal - prioDone} of your top 3 still open.` : prioTotal ? "Top 3 finished." : "No top 3 picked yet."}
-              </p>
+              <dl className="mt-6 grid max-w-lg grid-cols-3 gap-4 border-t border-on-ink/20 pt-4 text-sm">
+                <div>
+                  <dt className="opacity-75">Tasks done</dt>
+                  <dd className="figure mt-0.5 text-xl">
+                    {todayStat.done} of {todayStat.total}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="opacity-75">Top 3</dt>
+                  <dd className="mt-0.5 text-base font-medium leading-7">
+                    {prioTotal - prioDone > 0 ? `${prioTotal - prioDone} still open` : prioTotal ? "Finished" : "Not picked yet"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="opacity-75">Streak, week {isoWeekNumber(today)}</dt>
+                  <dd className="figure mt-0.5 text-xl">
+                    {streak} {streak === 1 ? "day" : "days"}
+                  </dd>
+                </div>
+              </dl>
               <div className="mt-6 flex flex-wrap gap-2">
-                <a href="#tasks" className="inline-flex items-center gap-1.5 rounded-full bg-on-ink px-4 py-2 text-sm font-medium text-ink">
+                <a href="#tasks" className="inline-flex items-center gap-1.5 rounded-full bg-on-ink px-4 py-2 text-sm font-medium text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink">
                   View tasks <ArrowRight size={15} />
                 </a>
-                <Link href="/habits" className="inline-flex items-center gap-1.5 rounded-full border border-on-ink/25 px-4 py-2 text-sm font-medium hover:bg-on-ink/10">
+                <Link href="/habits" className="inline-flex items-center gap-1.5 rounded-full border border-on-ink/25 px-4 py-2 text-sm font-medium transition-colors hover:bg-on-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-ink">
                   <Flame size={15} /> Habits
                 </Link>
               </div>
@@ -149,9 +158,9 @@ export default async function TodayPage() {
         <section className="glass card-shadow order-4 rounded-3xl p-5 xl:order-none xl:col-span-4 uw:col-span-3 uw:p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="figure text-5xl leading-none text-accent">{String(d).padStart(2, "0")}</span>
+              <span className="display text-5xl leading-none text-accent">{String(d).padStart(2, "0")}</span>
               <div className="leading-tight">
-                <div className="font-semibold">{weekdayLabel}</div>
+                <div className="display text-lg">{weekdayLabel}</div>
                 <div className="text-xs text-muted">{monthLabel}</div>
               </div>
             </div>
@@ -165,7 +174,7 @@ export default async function TodayPage() {
               const dt = new Date(`${day}T12:00:00Z`);
               return (
                 <li key={day} className={`rounded-xl py-1.5 ${isToday ? "bg-brand card-shadow" : day < today ? "opacity-50" : ""}`}>
-                  <div className="text-[10px] font-medium uppercase opacity-70">{["S", "M", "T", "W", "T", "F", "S"][dt.getUTCDay()]}</div>
+                  <div className="text-xs opacity-75">{["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][dt.getUTCDay()]}</div>
                   <div className="text-sm font-semibold tabular-nums">{dt.getUTCDate()}</div>
                 </li>
               );
@@ -180,7 +189,8 @@ export default async function TodayPage() {
 
         {/* At a glance: one number from every part of the dashboard */}
         {/* Tasks and habits have their own cards below, so they are not repeated here. */}
-        <div className="order-2 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:order-none xl:col-span-12 xl:grid-cols-4 2xl:grid-cols-8 uw:col-span-4 uw:grid-cols-2 uw:gap-4 uwx:grid-cols-4">
+        <section aria-label="At a glance" className="glass card-shadow order-2 overflow-hidden rounded-3xl xl:order-none xl:col-span-12 uw:col-span-4">
+          <div className="-ml-px -mt-px grid grid-cols-2 sm:grid-cols-4 2xl:grid-cols-8 uw:grid-cols-2 uwx:grid-cols-4">
           <Tile
             href="/habits"
             icon={<Footprints size={15} />}
@@ -216,14 +226,14 @@ export default async function TodayPage() {
             icon={<Users size={15} />}
             label="TikTok"
             value={compact(tiktok.followers)}
-            sub={tiktok.hasData ? `${compact(tiktok.views)} views · 28d` : "Import analytics"}
+            sub={tiktok.hasData ? `${compact(tiktok.views)} views in 28 days` : "Import analytics"}
           />
           <Tile
             href="/social"
             icon={<Users size={15} />}
             label="LinkedIn"
             value={compact(linkedin.followers)}
-            sub={linkedin.hasData ? `${compact(linkedin.views)} impressions · 28d` : "Import analytics"}
+            sub={linkedin.hasData ? `${compact(linkedin.views)} impressions in 28 days` : "Import analytics"}
           />
           <Tile
             href="/trading"
@@ -235,12 +245,13 @@ export default async function TodayPage() {
           />
           <Tile
             href="/"
-            icon={<span className="text-sm leading-none">{weather?.icon ?? "☁"}</span>}
+            icon={<Cloud size={15} />}
             label={WEATHER_PLACE}
             value={weather ? `${weather.temp}°` : "–"}
-            sub={weather ? `${weather.min}° / ${weather.max}° · ${weather.rainChance}% rain` : "No forecast"}
+            sub={weather ? `${weather.label}, ${weather.min}° to ${weather.max}°, ${weather.rainChance}% rain` : "No forecast"}
           />
-        </div>
+          </div>
+        </section>
 
         {/* Tasks */}
         <div id="tasks" className="order-3 scroll-mt-6 space-y-6 xl:order-none xl:col-span-8 uw:col-span-6">
@@ -292,9 +303,7 @@ export default async function TodayPage() {
           </Card>
           <figure className="glass card-shadow rounded-3xl p-6">
             <Quote size={18} className="text-accent" />
-            <blockquote className="mt-3 text-xl leading-snug">
-              <span className="accent-serif text-2xl">“{quote.text}”</span>
-            </blockquote>
+            <blockquote className="display mt-3 text-2xl leading-snug italic">“{quote.text}”</blockquote>
             <figcaption className="mt-3 text-sm text-muted">{quote.author}</figcaption>
           </figure>
         </div>
@@ -305,12 +314,12 @@ export default async function TodayPage() {
 
 function Tile({ href, icon, label, value, sub, tone }: { href: string; icon: React.ReactNode; label: string; value: string; sub: string; tone?: "good" | "bad" }) {
   return (
-    <Link href={href} className="glass card-shadow block rounded-2xl p-4 transition-colors hover:bg-card-hover">
-      <div className="flex items-center gap-2 text-xs font-medium text-muted">
-        <span className="grid size-6 place-items-center rounded-full bg-card-hover text-fg">{icon}</span>
+    <Link href={href} className="block border-l border-t border-line px-5 py-4 transition-colors hover:bg-card-hover focus-visible:-outline-offset-2">
+      <div className="flex items-center gap-2 text-sm text-muted">
+        <span className="shrink-0">{icon}</span>
         <span className="truncate">{label}</span>
       </div>
-      <div className="figure mt-2 truncate text-2xl leading-tight">{value}</div>
+      <div className="figure mt-1.5 truncate text-2xl leading-tight">{value}</div>
       <div className={`truncate text-xs ${tone === "good" ? "text-good" : tone === "bad" ? "text-danger" : "text-muted"}`}>{sub}</div>
     </Link>
   );
