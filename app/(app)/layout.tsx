@@ -8,14 +8,16 @@ import { aiConfigured } from "@/lib/ai/client";
 import { db } from "@/lib/db";
 import { todayKey } from "@/lib/dates";
 import { defaultReviewWeek } from "@/lib/review";
+import { cfg, ensureConfig } from "@/lib/config";
 
 // All pages behind the password show live data, so never cache them as static pages.
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  await ensureConfig();
   const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
-  const name = process.env.USER_NAME ?? "Stijn";
-  const place = process.env.WEATHER_PLACE ?? "Hengelo";
+  const name = cfg("USER_NAME") ?? "Stijn";
+  const place = cfg("WEATHER_PLACE") ?? "Hengelo";
 
   // Small counters next to menu items.
   const today = todayKey();

@@ -7,7 +7,7 @@ import { getHabits } from "@/lib/stats/habits";
 import { sleepByDay } from "@/lib/health/stats";
 import { syncKeyResults } from "@/lib/goals/sources";
 import { krProgress, readTrading } from "@/lib/ai/data";
-import { AI_MODEL, ai, aiConfigured, aiErrorMessage, fallbackParams } from "@/lib/ai/client";
+import { aiModel, ai, aiConfigured, aiErrorMessage, fallbackParams } from "@/lib/ai/client";
 
 export const DEFAULT_QUESTIONS = [
   "What went well this week, and why?",
@@ -16,6 +16,7 @@ export const DEFAULT_QUESTIONS = [
 ];
 
 import type { ReviewAnswer } from "@/lib/review-types";
+import { cfg } from "@/lib/config";
 export type { ReviewAnswer };
 
 /** On Sunday you review the current week; on other days the week that just ended. */
@@ -135,9 +136,9 @@ const ReviewOutput = z.object({
 async function writeSummary(stats: WeekStats): Promise<{ summary: string | null; questions: string[]; error?: string }> {
   if (!aiConfigured()) return { summary: null, questions: DEFAULT_QUESTIONS };
   try {
-    const name = process.env.USER_NAME ?? "Stijn";
+    const name = cfg("USER_NAME") ?? "Stijn";
     const reply = await ai().beta.messages.parse({
-      model: AI_MODEL,
+      model: aiModel(),
       max_tokens: 16000,
       thinking: { type: "adaptive" },
       output_config: { effort: "medium", format: betaZodOutputFormat(ReviewOutput) },

@@ -134,7 +134,7 @@ async function ReviewBody({ week, auto }: { week: string; auto: boolean }) {
             <RichText text={review.summary} />
           ) : (
             <p className="text-sm text-muted">
-              {error ?? (aiConfigured() ? "No summary yet. Press Refresh numbers to try again." : "Add ANTHROPIC_API_KEY to .env.local to get a written summary from Claude.")}
+              {error ?? (aiConfigured() ? "No summary yet. Press Refresh numbers to try again." : "Add your Claude API key on the Settings page to get a written summary from Claude.")}
             </p>
           )}
           <p className="mt-4 text-xs text-muted">

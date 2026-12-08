@@ -17,6 +17,7 @@ import { getHealth, hoursMinutes, sleepByDay } from "@/lib/health/stats";
 import { getInsights } from "@/lib/insights";
 import { InsightsCard } from "@/components/habits/insights-card";
 import { JournalHistory } from "@/components/habits/journal-history";
+import { cfg } from "@/lib/config";
 
 type Search = { month?: string; habit?: string; day?: string; jq?: string };
 
@@ -179,7 +180,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
         </>
       )}
       <Card className={`xl:col-span-12 ${h.hasData ? "uw:col-span-3" : "uw:col-span-4"}`} title="Apple Health link" subtitle={h.hasData ? "Connected" : "Not connected yet"}>
-        <HealthConnect urls={lanUrls.length ? lanUrls : [`http://localhost:${port}/api/health/ingest`]} tokenSet={(process.env.HEALTH_TOKEN ?? "").length >= 16} lastDay={h.lastDay} />
+        <HealthConnect urls={lanUrls.length ? lanUrls : [`http://localhost:${port}/api/health/ingest`]} tokenSet={(cfg("HEALTH_TOKEN") ?? "").length >= 16} lastDay={h.lastDay} />
       </Card>
 
         <div className="space-y-6 xl:col-span-7 uw:col-span-4">

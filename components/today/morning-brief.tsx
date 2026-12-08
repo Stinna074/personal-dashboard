@@ -2,12 +2,13 @@ import { getMorningBrief } from "@/lib/ai/brief";
 import { aiConfigured } from "@/lib/ai/client";
 import { RichText } from "@/components/rich-text";
 import { RegenerateBrief } from "@/components/today/regenerate-brief";
+import Link from "next/link";
 
 export async function MorningBrief({ today }: { today: string }) {
   if (!aiConfigured()) {
     return (
       <p className="text-sm text-muted">
-        Add <code className="rounded bg-accent-soft px-1">ANTHROPIC_API_KEY</code> to <code>.env.local</code> and Claude writes a short brief of your day here every morning.
+        Add your Claude API key on the <Link href="/settings#connections" className="underline underline-offset-2 hover:text-accent">Settings page</Link> and Claude writes a short brief of your day here every morning.
       </p>
     );
   }

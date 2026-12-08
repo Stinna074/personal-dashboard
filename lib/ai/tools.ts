@@ -5,6 +5,7 @@ import { z } from "zod";
 import { addDays, todayKey } from "@/lib/dates";
 import { readBusiness, readCalendar, readGoals, readHabits, readHealth, readMoney, readTasks, readTrading } from "@/lib/ai/data";
 import type { Proposal } from "@/lib/ai/proposals";
+import { cfg } from "@/lib/config";
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 const Range = z.object({ from: Day.describe("First day, YYYY-MM-DD"), to: Day.describe("Last day, YYYY-MM-DD (inclusive)") });
@@ -171,7 +172,7 @@ export function systemPrompt(): string {
   const today = todayKey();
   const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "Europe/Amsterdam" }).format(now);
   const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Amsterdam" }).format(now);
-  const name = process.env.USER_NAME ?? "Stijn";
+  const name = cfg("USER_NAME") ?? "Stijn";
   return `You are the personal assistant inside ${name}'s private dashboard. ${name} lives in Hengelo (Netherlands), day-trades NQ and MNQ futures with ICT concepts on a Lucid prop account, is building TikTok content and side projects, and tracks habits, sleep, a journal, a budget in euros, and yearly goals with OKRs.
 
 Now: ${weekday} ${today} (YYYY-MM-DD), ${time} Amsterdam time.

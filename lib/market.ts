@@ -1,4 +1,5 @@
 import "server-only";
+import { cfg } from "@/lib/config";
 
 // Market data from free sources. Each part fails quietly: the page then shows a short note instead.
 // - NQ price: Yahoo Finance (unofficial, about 10-15 min delayed, no key)
@@ -69,7 +70,7 @@ export async function getEconomicCalendar(): Promise<EconEvent[] | null> {
 export type Headline = { headline: string; source: string; url: string; time: string; summary: string };
 
 export async function getHeadlines(): Promise<Headline[] | null | "no-key"> {
-  const key = process.env.FINNHUB_API_KEY;
+  const key = cfg("FINNHUB_API_KEY");
   if (!key) return "no-key";
   try {
     const res = await fetch(`https://finnhub.io/api/v1/news?category=general&token=${encodeURIComponent(key)}`, {

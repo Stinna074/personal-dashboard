@@ -1,7 +1,8 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { AI_MODEL, ai, aiErrorMessage, fallbackParams, textOf } from "@/lib/ai/client";
+import { aiModel, ai, aiErrorMessage, fallbackParams, textOf } from "@/lib/ai/client";
 import { readDaySnapshot } from "@/lib/ai/data";
+import { cfg } from "@/lib/config";
 
 const running = new Map<string, Promise<{ brief?: string; error?: string }>>();
 
@@ -22,9 +23,9 @@ export async function getMorningBrief(day: string, { force = false } = {}): Prom
 async function writeBrief(day: string): Promise<{ brief?: string; error?: string }> {
   try {
     const snapshot = await readDaySnapshot(day);
-    const name = process.env.USER_NAME ?? "Stijn";
+    const name = cfg("USER_NAME") ?? "Stijn";
     const reply = await ai().beta.messages.create({
-      model: AI_MODEL,
+      model: aiModel(),
       max_tokens: 16000,
       thinking: { type: "adaptive" },
       output_config: { effort: "low" },

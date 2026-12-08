@@ -1,7 +1,9 @@
 import { LoginForm } from "./login-form";
+import { cfg, ensureConfig } from "@/lib/config";
 
-export default function LoginPage() {
-  const name = process.env.USER_NAME ?? "Stijn";
+export default async function LoginPage() {
+  await ensureConfig();
+  const name = cfg("USER_NAME") ?? "Stijn";
   return (
     <main className="grid min-h-dvh place-items-center p-6">
       <div className="glass card-shadow w-full max-w-sm rounded-3xl p-8">

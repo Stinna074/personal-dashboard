@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, PiggyBank } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, FileUp, PiggyBank, Repeat } from "lucide-react";
+import { ensureFixedCosts } from "@/lib/money/fixed";
+import { BankImport } from "@/components/money/bank-import";
+import { FixedCosts } from "@/components/money/fixed-costs";
 import { db } from "@/lib/db";
 import { addMonths, eur, formatMonth, todayKey } from "@/lib/dates";
 import { Card, PageHeader, WidePage, statRow } from "@/components/ui";
@@ -13,12 +16,16 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const month = params.month && /^\d{4}-\d{2}$/.test(params.month) && params.month <= thisMonth ? params.month : thisMonth;
   const months = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5));
 
-  const [categories, monthTx, sixMonthTx, goals] = await Promise.all([
+  await ensureFixedCosts(today);
+  const [categories, monthTx, sixMonthTx, goals, fixedCosts, rules] = await Promise.all([
     db.budgetCategory.findMany({ orderBy: [{ kind: "asc" }, { name: "asc" }] }),
     db.transaction.findMany({ where: { day: { startsWith: month } }, orderBy: [{ day: "desc" }, { createdAt: "desc" }] }),
     db.transaction.findMany({ where: { day: { gte: `${months[0]}-01`, lte: `${month}-31` } }, include: { category: true } }),
     db.savingsGoal.findMany({ orderBy: { name: "asc" } }),
+    db.fixedCost.findMany({ orderBy: [{ active: "desc" }, { nextDay: "asc" }], include: { category: { select: { name: true } } } }),
+    db.categoryRule.findMany({ orderBy: { match: "asc" }, include: { category: { select: { name: true } } } }),
   ]);
+  const bookedThisMonth = monthTx.filter((t) => t.fixedCostId).reduce((s, t) => s + t.amount, 0);
   const kindOf = (id: string) => categories.find((c) => c.id === id)?.kind;
   const income = monthTx.filter((t) => kindOf(t.categoryId) === "income").reduce((s, t) => s + t.amount, 0);
   const expenses = monthTx.filter((t) => kindOf(t.categoryId) === "expense").reduce((s, t) => s + t.amount, 0);
@@ -105,9 +112,21 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           <div className="max-h-96 overflow-y-auto pr-1">
             <TransactionList
               categories={categories.map((c) => ({ id: c.id, name: c.name, kind: c.kind, monthlyBudget: c.monthlyBudget }))}
-              transactions={monthTx.map((t) => ({ id: t.id, day: t.day, amount: t.amount, categoryId: t.categoryId, note: t.note }))}
+              transactions={monthTx.map((t) => ({ id: t.id, day: t.day, amount: t.amount, categoryId: t.categoryId, note: t.note, counterparty: t.counterparty, fixed: !!t.fixedCostId }))}
             />
           </div>
+        </Card>
+
+        <Card title={<><FileUp size={16} /> Import from ABN AMRO</>} className="xl:col-span-5 uw:col-span-4">
+          <BankImport categories={categories.map((c) => ({ id: c.id, name: c.name, kind: c.kind }))} rules={rules.map((r) => ({ id: r.id, match: r.match, category: r.category?.name ?? null }))} />
+        </Card>
+        <Card title={<><Repeat size={16} /> Fixed costs and subscriptions</>} className="xl:col-span-7 uw:col-span-4">
+          <FixedCosts
+            today={today}
+            bookedThisMonth={bookedThisMonth}
+            categories={categories.map((c) => ({ id: c.id, name: c.name, kind: c.kind }))}
+            costs={fixedCosts.map((c) => ({ id: c.id, name: c.name, amount: c.amount, categoryId: c.categoryId, category: c.category.name, interval: c.interval, nextDay: c.nextDay, match: c.match, active: c.active }))}
+          />
         </Card>
 
         <Card title="Savings goals" className="xl:col-span-6 uw:col-span-4">

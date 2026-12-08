@@ -204,16 +204,47 @@ model BudgetCategory {
   kind          String // income | expense
   monthlyBudget Float?
   transactions  Transaction[]
+  rules         CategoryRule[]
+  fixedCosts    FixedCost[]
 }
 
 model Transaction {
-  id         String         @id @default(cuid())
-  day        String
-  amount     Float // euro, always positive; the category says income or expense
-  categoryId String
-  category   BudgetCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  note       String?
-  createdAt  DateTime       @default(now())
+  id           String         @id @default(cuid())
+  day          String
+  amount       Float // euro, always positive; the category says income or expense
+  categoryId   String
+  category     BudgetCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  note         String?
+  counterparty String? // shop or person, from the bank import
+  importKey    String?        @unique // fingerprint of the bank line, so importing twice adds nothing
+  fixedCostId  String?
+  fixedCost    FixedCost?     @relation(fields: [fixedCostId], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+}
+
+// Remembered choice from the bank import: this shop or person goes in this category.
+model CategoryRule {
+  id         String          @id @default(cuid())
+  match      String          @unique // cleaned-up counterparty name, lower case
+  categoryId String? // null = always skip (for example transfers to your own savings account)
+  category   BudgetCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  updatedAt  DateTime        @updatedAt
+}
+
+// Rent, insurance, subscriptions: booked by themselves on their day.
+model FixedCost {
+  id           String         @id @default(cuid())
+  name         String
+  amount       Float // euro, positive
+  categoryId   String
+  category     BudgetCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  interval     String         @default("monthly") // monthly | yearly
+  anchorDay    Int // day of the month it is paid (31 = last day)
+  nextDay      String // next booking, YYYY-MM-DD
+  match        String? // text in the bank line that belongs to this cost, e.g. "vattenfall"
+  active       Boolean        @default(true)
+  transactions Transaction[]
+  createdAt    DateTime       @default(now())
 }
 
 model SavingsGoal {

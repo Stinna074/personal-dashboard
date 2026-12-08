@@ -55,6 +55,12 @@ async function copyUploads(dir: string) {
   }
 }
 
+/** The key that unlocks secrets saved on the Settings page; a database backup is useless for those without it. */
+async function copyKeyFile(dir: string) {
+  const key = path.join(path.dirname(databaseFile()), "settings.key");
+  if (existsSync(key)) await copyFile(key, path.join(dir, "settings.key"));
+}
+
 async function removeOld(dir: string) {
   const files = (await readdir(dir)).filter((f) => f.startsWith(PREFIX) && f.endsWith(".db")).sort();
   for (const f of files.slice(0, Math.max(0, files.length - KEEP_DAYS))) {
@@ -77,6 +83,7 @@ export async function backupIfDue(): Promise<string | null> {
     await copyFile(tmp, file);
     await rm(tmp, { force: true });
     await copyUploads(dir);
+    await copyKeyFile(dir);
     await removeOld(dir);
     lastError = null;
     console.log(`[backup] Saved ${file}`);
