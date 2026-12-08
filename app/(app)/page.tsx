@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { addDays, dayOfYear, formatDay, formatDayLong, greeting, todayKey } from "@/lib/dates";
-import { getWeather, WEATHER_PLACE } from "@/lib/weather";
+import { getWeather, weatherPlace } from "@/lib/weather";
 import { quoteForDay } from "@/lib/quotes";
 import { doneStreak, taskHistory } from "@/lib/stats/tasks";
 import { getHabits } from "@/lib/stats/habits";
@@ -23,18 +23,20 @@ import { formatMoney } from "@/lib/format";
 import { reviewAnswered } from "@/lib/review-types";
 import { hasDemoData } from "@/lib/demo";
 import { ensureRecurringTasks } from "@/lib/recurring";
+import { ensureFixedCosts } from "@/lib/money/fixed";
 import { activeReminders } from "@/lib/reminders";
 import { currentLimitWarnings } from "@/lib/stats/trading";
 import { ReminderStrip } from "@/components/today/reminder-strip";
 import { LimitWarningBar } from "@/components/trading/limit-warning";
 import { QuickAddButton } from "@/components/shell/quick-add-button";
+import { cfg } from "@/lib/config";
 
 export default async function TodayPage() {
   const today = todayKey();
   const reviewWeek = defaultReviewWeek(today);
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
   const month = today.slice(0, 7);
-  await ensureRecurringTasks(today);
+  await Promise.all([ensureRecurringTasks(today), ensureFixedCosts(today)]);
   const [note, tasks, oldTasks, weather, history, streak, habits, savedReview, health, tiktok, linkedin, holdingCount, monthTx, monthTrades] = await Promise.all([
     db.dailyNote.findUnique({ where: { day: today } }),
     db.task.findMany({ where: { day: today }, orderBy: { sortOrder: "asc" }, include: { keyResult: { select: { title: true } }, recurring: { select: { rule: true } } } }),
@@ -60,7 +62,7 @@ export default async function TodayPage() {
   const dailyHabits = habits.filter((h) => h.frequency === "daily");
   const habitsDone = dailyHabits.filter((h) => h.doneToday).length;
   const quote = quoteForDay(dayOfYear(today));
-  const name = process.env.USER_NAME ?? "Stijn";
+  const name = cfg("USER_NAME") ?? "Stijn";
 
   const todayStat = history.at(-1)!;
   const prioDone = tasks.filter((t) => t.isPriority && t.done).length;
@@ -246,7 +248,7 @@ export default async function TodayPage() {
           <Tile
             href="/"
             icon={<Cloud size={15} />}
-            label={WEATHER_PLACE}
+            label={weatherPlace()}
             value={weather ? `${weather.temp}°` : "–"}
             sub={weather ? `${weather.label}, ${weather.min}° to ${weather.max}°, ${weather.rainChance}% rain` : "No forecast"}
           />

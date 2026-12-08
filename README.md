@@ -116,6 +116,8 @@ If you are changing code yourself, stop the background app first and use `npm ru
 
 ## Environment variables (`.env.local`)
 
+Most of these can now be filled in on the **Settings** page instead (gear icon at the bottom of the menu, card **Connections**). A value saved there wins over the line in `.env.local` and works right away, without a restart. Keys and passwords are saved encrypted in the database. The key that unlocks them is the file `prisma/settings.key`; keep it next to `dev.db` (the daily backup copies it too). Only `DATABASE_URL`, `APP_PASSWORD`, `SESSION_SECRET` and `BACKUP_DIR` must stay in `.env.local`.
+
 After changing `.env.local`, restart the app (run the stop script, then the start script).
 
 | Name | Needed | What it is |
@@ -272,6 +274,40 @@ TikTok and LinkedIn do not give personal accounts a free data link, so you impor
 - **Savings goals**: type an amount next to a goal and press **Add**.
 - The NQ price and market news are on the **Trading** page.
 
+### Importing from ABN AMRO
+
+1. In ABN AMRO Internet Banking open your payment account and choose **Download transactions** (in the app: the account, then the download icon).
+2. Pick a period and the format **TXT**, and download.
+3. On **Money**, card **Import from ABN AMRO**, press **Choose ABN AMRO file** and pick that file.
+4. Check every line. Each one already has a category when the dashboard recognises the shop: **Remembered** (your own earlier choice), **Guess** (from the shop name) or **Fixed cost**. Change what's wrong, and pick **Skip** for transfers between your own accounts.
+5. Press **Import**. Your choice per shop or person is remembered for next time. See or forget them under **Remembered categories**.
+
+Importing the same period again adds nothing. The file is only read on your PC.
+
+### Fixed costs and subscriptions
+
+Add rent, insurance, phone and subscriptions once on **Money**, card **Fixed costs and subscriptions**: name, amount, monthly or yearly, category and the date of the next payment. The dashboard books them on their day (also when the PC was off that day) and shows the total per month and per year. Fill in **Name in your bank file** (for example `vattenfall`) and the bank import recognises the payment, so it is never counted twice.
+
+## On your iPhone
+
+### Home screen app
+
+1. On your iPhone open the dashboard in **Safari** (at home: `http://192.168.178.29:3000`, away from home: your Tailscale address below).
+2. Log in, tap **Share** and then **Add to Home Screen**.
+3. The dashboard now opens full screen from its own icon. It always shows live data from your PC; nothing is stored on the phone.
+
+### Away from home with Tailscale (safe, free)
+
+Tailscale makes a private connection between your phone and your PC. Nothing is opened to the internet, and only devices logged in to your own Tailscale account can reach the dashboard.
+
+1. Make a free account at <https://tailscale.com> (log in with Apple, Google or Microsoft).
+2. On the PC: download **Tailscale for Windows** from <https://tailscale.com/download>, install it and log in with that account.
+3. On the iPhone: install **Tailscale** from the App Store, log in with the same account and allow the VPN profile.
+4. On the PC, open PowerShell and run `tailscale serve --bg 3000`. The first time it shows a link to switch on HTTPS for your account: open it, switch it on, and run the command again. It then shows your address, like `https://laptop-5mhm44us.tail1234.ts.net`. This keeps working after a restart.
+5. On the iPhone, with Tailscale switched on, open that address in Safari and add it to the home screen (see above).
+
+The PC must be on with the dashboard running. To stop sharing: `tailscale serve reset`.
+
 ## How to use Goals & OKRs
 
 - A **goal** for the year has **objectives** per quarter, and each objective has **key results** with a start, target and current number.
@@ -298,6 +334,8 @@ The first time you open Today each day, Claude writes a short brief: your calend
 - Older weeks are in the **Archive** at the bottom. Use the arrows to open any week.
 
 ## Your data
+
+- Secrets saved on the Settings page are encrypted with `prisma/settings.key`. When you move the dashboard to another PC, copy that file along with `dev.db`.
 
 Everything is stored in one file: `prisma/dev.db`. Trade screenshots are in the `uploads` folder. To look inside the database, run `npm run db:studio`.
 

@@ -163,7 +163,7 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
   return (
     <>
       {/* Phone top bar */}
-      <header className="glass sticky top-0 z-30 flex items-center gap-3 rounded-none border-x-0 border-t-0 px-4 py-3 md:hidden">
+      <header className="glass sticky top-0 z-30 flex items-center gap-3 rounded-none border-x-0 border-t-0 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden">
         <Brand name={name} place={place} />
         <div className="ml-auto flex items-center gap-1">
           <button onClick={openSearch} className={iconButton} aria-label="Search">
@@ -246,7 +246,7 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
       {open && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="absolute inset-0 bg-scrim" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-2 right-2 flex w-72 flex-col gap-5 rounded-3xl border border-line bg-bg p-4 card-shadow">
+          <aside className="absolute bottom-2 right-2 top-[max(0.5rem,env(safe-area-inset-top))] flex w-72 flex-col gap-5 rounded-3xl border border-line bg-bg p-4 card-shadow">
             <div className="flex items-center justify-between">
               <Clock />
               <button aria-label="Close menu" onClick={() => setOpen(false)} className={iconButton}>

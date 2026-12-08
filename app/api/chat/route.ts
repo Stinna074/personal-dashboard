@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { db } from "@/lib/db";
-import { AI_MODEL, ai, aiConfigured, aiErrorMessage, fallbackParams } from "@/lib/ai/client";
+import { ensureConfig } from "@/lib/config";
+import { aiModel, ai, aiConfigured, aiErrorMessage, fallbackParams } from "@/lib/ai/client";
 import { TOOLS, runTool, systemPrompt, toolLabel } from "@/lib/ai/tools";
 import { parseMeta, type ChatMessageView, type Proposal } from "@/lib/ai/proposals";
 import { formatDay } from "@/lib/dates";
@@ -54,7 +55,8 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as { message?: unknown };
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 4000) : "";
   if (!message) return Response.json({ error: "Empty message." }, { status: 400 });
-  if (!aiConfigured()) return Response.json({ error: "Add ANTHROPIC_API_KEY to .env.local to use the assistant." }, { status: 400 });
+  await ensureConfig();
+  if (!aiConfigured()) return Response.json({ error: "Add your Claude API key on the Settings page to use the assistant." }, { status: 400 });
 
   const userRow = await db.chatMessage.create({ data: { role: "user", content: message } });
   const rows = (await db.chatMessage.findMany({ orderBy: { createdAt: "desc" }, take: HISTORY })).reverse();
@@ -82,7 +84,7 @@ export async function POST(request: Request) {
         for (let round = 0; round < MAX_ROUNDS; round++) {
           const s = ai().beta.messages.stream(
             {
-              model: AI_MODEL,
+              model: aiModel(),
               max_tokens: 16000,
               system,
               tools: TOOLS,

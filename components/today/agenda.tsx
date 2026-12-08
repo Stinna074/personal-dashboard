@@ -1,6 +1,7 @@
 import { getAgenda, type CalendarEvent } from "@/lib/calendar";
 import { addDays, formatDayLong, nowMs } from "@/lib/dates";
 import { MapPin } from "lucide-react";
+import Link from "next/link";
 
 export async function Agenda({ today }: { today: string }) {
   const result = await getAgenda(today, 2);
@@ -8,8 +9,7 @@ export async function Agenda({ today }: { today: string }) {
   if (result.status === "not-configured") {
     return (
       <p className="text-sm text-muted">
-        Connect Apple Calendar by adding <code className="rounded bg-accent-soft px-1">ICLOUD_USERNAME</code> and{" "}
-        <code className="rounded bg-accent-soft px-1">ICLOUD_APP_PASSWORD</code> to <code>.env.local</code>. The README explains how.
+        Connect Apple Calendar on the <Link href="/settings#connections" className="underline underline-offset-2 hover:text-accent">Settings page</Link> with your Apple ID and an app-specific password. The README explains how.
       </p>
     );
   }

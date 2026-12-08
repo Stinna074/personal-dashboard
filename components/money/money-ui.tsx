@@ -17,7 +17,7 @@ import { Modal, inputClass, labelClass } from "@/components/modal";
 import { eur } from "@/lib/dates";
 
 type Category = { id: string; name: string; kind: string; monthlyBudget: number | null };
-type Tx = { id: string; day: string; amount: number; categoryId: string; note: string | null };
+type Tx = { id: string; day: string; amount: number; categoryId: string; note: string | null; counterparty?: string | null; fixed?: boolean };
 type Goal = { id: string; name: string; target: number; saved: number; deadline: string | null };
 
 const dmy = (d: string) => d.split("-").reverse().join("-");
@@ -96,7 +96,8 @@ export function TransactionList({ transactions, categories }: { transactions: Tx
             <span className="w-20 shrink-0 text-muted">{dmy(t.day).slice(0, 5)}</span>
             <span className="min-w-0 flex-1">
               <span className="font-medium">{c?.name}</span>
-              {t.note && <span className="text-muted">, {t.note}</span>}
+              {(t.counterparty || t.note) && <span className="text-muted">, {t.counterparty || t.note}</span>}
+              {t.fixed && <span className="ml-1.5 rounded bg-card-hover px-1.5 py-0.5 text-[11px] text-muted">fixed</span>}
             </span>
             <span className={`font-semibold tabular-nums ${income ? "text-good" : ""}`}>
               {income ? "+" : "−"}

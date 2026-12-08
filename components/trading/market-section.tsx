@@ -5,6 +5,7 @@ import { getEconomicCalendar, getHeadlines, getNqQuote } from "@/lib/market";
 import { Card } from "@/components/ui";
 import { LineChart } from "@/components/charts/line-chart";
 import { TradingViewChart } from "@/components/trading/tradingview-chart";
+import Link from "next/link";
 
 /** NQ price, Nasdaq chart, USD news calendar and headlines: what you check before the session. */
 export async function MarketSection() {
@@ -72,7 +73,7 @@ export async function MarketSection() {
       <Card title="Market headlines" className="xl:col-span-12" action={<span className="text-xs text-muted">Finnhub</span>}>
         {news === "no-key" ? (
           <p className="text-sm text-muted">
-            Add a free <code>FINNHUB_API_KEY</code> to <code>.env.local</code> to see headlines here (sign up at finnhub.io, then restart the app).
+            Add a free Finnhub key on the <Link href="/settings#connections" className="underline underline-offset-2 hover:text-accent">Settings page</Link> to see headlines here (sign up at finnhub.io).
           </p>
         ) : news === null ? (
           <p className="text-sm text-muted">Headlines could not be loaded right now.</p>

@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, Upload } from "lucide-react";
 import { importHealthFile } from "@/actions/health-import";
+import Link from "next/link";
 
 /** How to link Apple Health, plus a manual JSON upload. */
 export function HealthConnect({ urls, tokenSet, lastDay }: { urls: string[]; tokenSet: boolean; lastDay: string | null }) {
@@ -23,10 +24,10 @@ export function HealthConnect({ urls, tokenSet, lastDay }: { urls: string[]; tok
       <ol className="list-decimal space-y-1.5 pl-5 text-muted">
         <li>
           {tokenSet ? (
-            <span className="text-good">HEALTH_TOKEN is set.</span>
+            <span className="text-good">Your health token is set.</span>
           ) : (
             <>
-              Add <code className="rounded bg-card-hover px-1">HEALTH_TOKEN=&quot;a long random text&quot;</code> to <code>.env.local</code> and restart the app.
+              Make a health token on the <Link href="/settings#connections" className="underline underline-offset-2 hover:text-accent">Settings page</Link> (Connections, Apple Health).
             </>
           )}
         </li>

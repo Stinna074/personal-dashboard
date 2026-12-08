@@ -6,6 +6,7 @@ import { Check, CornerDownLeft, Loader2, NotebookPen, Sparkles, Trash2, X, ListT
 import { confirmProposal, dismissProposal } from "@/actions/chat";
 import type { ChatMessageView, Proposal } from "@/lib/ai/proposals";
 import { RichText } from "@/components/rich-text";
+import Link from "next/link";
 
 const SUGGESTIONS = [
   "How did my trading go this week?",
@@ -174,7 +175,7 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
                 <div className="rounded-xl bg-accent-soft p-4 text-sm leading-relaxed">
                   <p className="font-medium">The assistant needs a Claude API key.</p>
                   <p className="mt-2 text-muted">
-                    Add <code>ANTHROPIC_API_KEY</code> to your <code>.env.local</code> file and restart the dashboard. The README explains where to get one.
+                    Paste your key on the <Link href="/settings#connections" className="underline underline-offset-2 hover:text-accent">Settings page</Link> (Connections). The README explains where to get one.
                   </p>
                 </div>
               ) : messages.length === 0 && !live ? (

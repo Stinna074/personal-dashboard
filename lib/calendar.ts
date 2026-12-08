@@ -2,6 +2,7 @@ import "server-only";
 import ICAL from "ical.js";
 import { createDAVClient } from "tsdav";
 import { addDays, dayKey, formatTime } from "@/lib/dates";
+import { cfg } from "@/lib/config";
 
 // Apple Calendar (iCloud) — read only.
 //
@@ -38,7 +39,7 @@ const cache = new Map<string, { at: number; ttl: number; result: AgendaResult }>
 
 export function calendarConfigured(): boolean {
   return Boolean(
-    (process.env.ICLOUD_USERNAME && process.env.ICLOUD_APP_PASSWORD) || process.env.CALENDAR_ICS_URLS,
+    (cfg("ICLOUD_USERNAME") && cfg("ICLOUD_APP_PASSWORD")) || cfg("CALENDAR_ICS_URLS"),
   );
 }
 
@@ -82,8 +83,8 @@ type Source = { name: string; color: string; objects: string[] };
 
 async function loadSources(rangeStart: Date, rangeEnd: Date): Promise<Source[]> {
   const sources: Source[] = [];
-  const username = process.env.ICLOUD_USERNAME;
-  const password = process.env.ICLOUD_APP_PASSWORD;
+  const username = cfg("ICLOUD_USERNAME");
+  const password = cfg("ICLOUD_APP_PASSWORD");
 
   if (username && password) {
     const client = await createDAVClient({
@@ -235,8 +236,8 @@ function toEvents(
   ];
 }
 
-function listEnv(name: string): string[] {
-  return (process.env[name] ?? "")
+function listEnv(name: "ICLOUD_CALENDARS" | "CALENDAR_ICS_URLS"): string[] {
+  return (cfg(name) ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
@@ -266,4 +267,18 @@ function friendlyError(err: unknown): string {
     return "Could not reach the calendar server. Check your internet connection.";
   }
   return `Calendar error: ${msg.slice(0, 160)}`;
+}
+
+/** For the Settings page: tries the calendar connection now, without the cache. */
+export async function testCalendar(): Promise<{ ok: boolean; text: string }> {
+  if (!calendarConfigured()) return { ok: false, text: "Not set up" };
+  try {
+    const now = new Date();
+    const sources = await loadSources(now, new Date(now.getTime() + 86_400_000));
+    cache.clear();
+    return { ok: true, text: `Connected, ${sources.length} calendar${sources.length === 1 ? "" : "s"}` };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return { ok: false, text: /401|unauthor/i.test(msg) ? "Apple refused the login. Check the Apple ID and app-specific password." : msg.slice(0, 120) };
+  }
 }
