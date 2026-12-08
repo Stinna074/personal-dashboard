@@ -17,7 +17,9 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
   (await cookies()).set(SESSION_COOKIE, await createSessionToken(), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    // Only mark the cookie https-only when the app is actually served over https (set COOKIE_SECURE=1 then).
+    // The dashboard runs on plain http at home, and a secure cookie would block logging in from your phone.
+    secure: process.env.COOKIE_SECURE === "1",
     path: "/",
     maxAge: SESSION_DAYS * 86_400,
   });
