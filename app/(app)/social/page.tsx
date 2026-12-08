@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Eye, ExternalLink, Heart, MessageCircle, Repeat2, UserPlus, Users } from "lucide-react";
+import { Clapperboard, Eye, ExternalLink, Heart, MessageCircle, Repeat2, UserPlus, Users } from "lucide-react";
+import { db } from "@/lib/db";
 import { todayKey, formatDay } from "@/lib/dates";
+import { ContentBoard } from "@/components/business/content-board";
 import { compact, getSocialStats, type SocialStats } from "@/lib/social/stats";
-import { Card, PageHeader, WidePage } from "@/components/ui";
+import { Card, EmptyState, PageHeader, WidePage } from "@/components/ui";
 import { StatCard } from "@/components/stat-card";
 import { LineChart } from "@/components/charts/line-chart";
 import { SocialImport, SocialLogForm } from "@/components/social/social-ui";
@@ -15,7 +17,14 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   const range = (params.range && params.range in RANGES ? params.range : "28") as keyof typeof RANGES;
   const days = Number(range);
   const today = todayKey();
-  const [tiktok, linkedin] = await Promise.all([getSocialStats("tiktok", today, days), getSocialStats("linkedin", today, days)]);
+  const [tiktok, linkedin, accounts, items] = await Promise.all([
+    getSocialStats("tiktok", today, days),
+    getSocialStats("linkedin", today, days),
+    db.contentAccount.findMany({ orderBy: { name: "asc" } }),
+    db.contentItem.findMany({ orderBy: [{ plannedDay: "asc" }, { createdAt: "asc" }] }),
+  ]);
+  const postedThisMonth = items.filter((i) => i.postedDay?.startsWith(today.slice(0, 7))).length;
+  const pipeline = items.filter((i) => i.stage !== "posted");
 
   const trend = (s: SocialStats) => (s.viewsPrev ? (s.views >= s.viewsPrev ? "up" : "down") : undefined);
   const trendLabel = (s: SocialStats) => (s.viewsPrev ? `${Math.round(((s.views - s.viewsPrev) / s.viewsPrev) * 100)}% vs previous` : undefined);
@@ -28,7 +37,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         <>
           <PageHeader
             title="Social"
-            subtitle={`TikTok and LinkedIn analytics · last ${RANGES[range]}`}
+            subtitle={`TikTok content board, TikTok and LinkedIn analytics · last ${RANGES[range]}`}
             actions={
               <div className="glass flex items-center gap-1 rounded-full p-1">
                 {Object.entries(RANGES).map(([k, v]) => (
@@ -39,6 +48,18 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
               </div>
             }
           />
+          {!tiktok.hasData && !linkedin.hasData ? (
+            <EmptyState
+              icon={<Users size={24} />}
+              title="Bring in your TikTok and LinkedIn numbers"
+              text="Import the export file from TikTok Studio or LinkedIn analytics, or type today's followers and views by hand. The forms are further down this page."
+              action={
+                <a href="#import" className="bg-brand inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium">
+                  Go to import
+                </a>
+              }
+            />
+          ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4 uw:gap-8">
             <StatCard
               icon={<Users size={16} />}
@@ -74,13 +95,31 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
               chart={{ kind: "bar", color: "var(--c2)", unit: " impressions", points: linkedin.viewsPerDay.slice(-14) }}
             />
           </div>
+          )}
         </>
       }
     >
-      <PlatformCard s={tiktok} color="var(--c1)" range={RANGES[range]} className="xl:col-span-6 uw:col-span-4" />
-      <PlatformCard s={linkedin} color="var(--c2)" range={RANGES[range]} className="xl:col-span-6 uw:col-span-4" />
+      <Card
+        className="xl:col-span-12 uw:col-span-8"
+        title={<><Clapperboard size={16} /> TikTok content board</>}
+        subtitle={`${postedThisMonth} posted this month · ${pipeline.length} in the pipeline (${pipeline.filter((i) => i.stage === "idea").length} ideas, ${pipeline.filter((i) => i.stage === "script").length} scripts, ${pipeline.filter((i) => i.stage === "filmed").length} filmed)`}
+        action={<span className="text-xs text-muted max-md:hidden">Plan, film, post, then see how it did below</span>}
+      >
+        <ContentBoard
+          today={today}
+          accounts={accounts.map((a) => ({ id: a.id, name: a.name, handle: a.handle }))}
+          items={items.map((i) => ({ id: i.id, title: i.title, accountId: i.accountId, stage: i.stage as "idea", script: i.script, plannedDay: i.plannedDay, postedDay: i.postedDay }))}
+        />
+      </Card>
 
-      <div className="space-y-6 xl:col-span-12 xl:grid xl:grid-cols-2 xl:gap-6 xl:space-y-0 uw:col-span-4 uw:block uw:space-y-8">
+      {(tiktok.hasData || linkedin.hasData) && (
+        <>
+          <PlatformCard s={tiktok} color="var(--c1)" range={RANGES[range]} className="xl:col-span-6 uw:col-span-4" />
+          <PlatformCard s={linkedin} color="var(--c2)" range={RANGES[range]} className="xl:col-span-6 uw:col-span-4" />
+        </>
+      )}
+
+      <div id="import" className="scroll-mt-6 space-y-6 xl:col-span-12 xl:grid xl:grid-cols-2 xl:gap-6 xl:space-y-0 uw:col-span-4 uw:block uw:space-y-8">
         <Card title="Import analytics" subtitle="From the export files of each app">
           <SocialImport />
         </Card>
@@ -89,8 +128,12 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         </Card>
       </div>
 
-      <TopPosts s={tiktok} className="xl:col-span-6 uw:col-span-6" />
-      <TopPosts s={linkedin} className="xl:col-span-6 uw:col-span-6" />
+      {(tiktok.hasData || linkedin.hasData) && (
+        <>
+          <TopPosts s={tiktok} className="xl:col-span-6 uw:col-span-6" />
+          <TopPosts s={linkedin} className="xl:col-span-6 uw:col-span-6" />
+        </>
+      )}
     </WidePage>
   );
 }

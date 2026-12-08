@@ -18,6 +18,7 @@ export function HealthLog({
   nextHref,
   sleepHours,
   sleepQuality,
+  appleSleepHours,
   journal,
   workouts,
 }: {
@@ -27,6 +28,7 @@ export function HealthLog({
   nextHref: string | null;
   sleepHours: number | null;
   sleepQuality: number | null;
+  appleSleepHours: number | null;
   journal: string;
   workouts: Workout[];
 }) {
@@ -47,7 +49,7 @@ export function HealthLog({
       </div>
       {/* key={day} resets the forms when you switch days */}
       <div key={day} className="grid gap-6 lg:grid-cols-3 uw:grid-cols-1">
-        <SleepForm day={day} hours={sleepHours} quality={sleepQuality} />
+        <SleepForm day={day} hours={sleepHours} quality={sleepQuality} appleHours={appleSleepHours} />
         <WorkoutForm day={day} workouts={workouts} />
         <JournalForm day={day} text={journal} />
       </div>
@@ -67,7 +69,7 @@ function Section({ icon, title, children }: { icon: React.ReactNode; title: stri
   );
 }
 
-function SleepForm({ day, hours: h, quality: q }: { day: string; hours: number | null; quality: number | null }) {
+function SleepForm({ day, hours: h, quality: q, appleHours }: { day: string; hours: number | null; quality: number | null; appleHours: number | null }) {
   const [hours, setHours] = useState(h === null ? "" : String(h).replace(".", ","));
   const [quality, setQuality] = useState<number | null>(q);
   const [saved, setSaved] = useState(false);
@@ -75,13 +77,24 @@ function SleepForm({ day, hours: h, quality: q }: { day: string; hours: number |
 
   function save(nextQuality = quality) {
     start(async () => {
-      await saveSleep(day, hours === "" ? null : Number(hours.replace(",", ".")), nextQuality);
+      // With Apple Health the hours come from the phone; only the quality is saved here.
+      const typed = hours === "" ? null : Number(hours.replace(",", "."));
+      await saveSleep(day, appleHours !== null ? h : typed, nextQuality);
       setSaved(true);
     });
   }
 
   return (
     <Section icon={<Moon size={18} />} title="Sleep">
+      {appleHours !== null ? (
+        <div className="text-sm text-muted">
+          Hours slept
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="figure text-2xl text-fg">{`${Math.floor(appleHours)}h ${String(Math.round((appleHours % 1) * 60)).padStart(2, "0")}m`}</span>
+            <span className="text-xs">from Apple Health</span>
+          </div>
+        </div>
+      ) : (
       <label className="block text-sm text-muted">
         Hours slept
         <input
@@ -96,6 +109,7 @@ function SleepForm({ day, hours: h, quality: q }: { day: string; hours: number |
           className={`${input} mt-1 w-full`}
         />
       </label>
+      )}
       <div className="mt-3 text-sm text-muted">Quality</div>
       <div className="mt-1 flex gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (

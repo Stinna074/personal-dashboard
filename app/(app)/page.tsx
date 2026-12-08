@@ -15,12 +15,13 @@ import { FocusInput } from "@/components/today/focus-input";
 import { TaskBoard } from "@/components/today/task-board";
 import { CarryOver } from "@/components/today/carry-over";
 import { Ring } from "@/components/charts/ring";
-import { ArrowRight, CalendarCheck, CalendarDays, ChartCandlestick, ChartPie, Flame, Footprints, ListChecks, Moon, Quote, Sparkles, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarCheck, CalendarDays, ChartCandlestick, ChartPie, Flame, Footprints, Moon, Quote, Sparkles, Users, Wallet } from "lucide-react";
 import { getHealth, hoursMinutes } from "@/lib/health/stats";
 import { compact, getSocialStats } from "@/lib/social/stats";
 import { getPortfolio } from "@/lib/portfolio/portfolio";
 import { formatMoney } from "@/lib/format";
 import { reviewAnswered } from "@/lib/review-types";
+import { hasDemoData } from "@/lib/demo";
 import { QuickAddButton } from "@/components/shell/quick-add-button";
 
 export default async function TodayPage() {
@@ -45,6 +46,7 @@ export default async function TodayPage() {
     db.trade.findMany({ where: { day: { startsWith: month } }, select: { pnl: true } }),
   ]);
   const portfolio = holdingCount ? await getPortfolio() : null;
+  const demoLeft = await hasDemoData();
   const income = monthTx.filter((t) => t.category.kind === "income").reduce((sum, t) => sum + t.amount, 0);
   const spent = monthTx.filter((t) => t.category.kind !== "income").reduce((sum, t) => sum + t.amount, 0);
   const tradingPnl = monthTrades.reduce((sum, t) => sum + t.pnl, 0);
@@ -55,7 +57,6 @@ export default async function TodayPage() {
   const name = process.env.USER_NAME ?? "Stijn";
 
   const todayStat = history.at(-1)!;
-  const weekDone = history.reduce((s, d) => s + d.done, 0);
   const prioDone = tasks.filter((t) => t.isPriority && t.done).length;
   const prioTotal = tasks.filter((t) => t.isPriority).length;
 
@@ -82,16 +83,28 @@ export default async function TodayPage() {
         }
       />
 
-      {/* Ultrawide: focus card, date card and the four numbers share one row. */}
+      {demoLeft && (
+        <div className="glass card-shadow flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3 text-sm">
+          <span>
+            <span className="font-semibold">Example data is still mixed in</span>
+            <span className="text-muted"> · it changes your real numbers, like win rate and savings rate.</span>
+          </span>
+          <Link href="/demo-data" className={`${pillSecondary} px-3 py-1 text-xs`}>
+            Review and remove
+          </Link>
+        </div>
+      )}
+
+      {/* One grid. Phone order: focus, tiles, tasks, calendar, habits, brief. From xl the order is the visual layout. */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 uw:gap-8">
         {/* Focus card */}
-        <section className="bg-brand card-shadow relative overflow-hidden rounded-3xl p-6 md:p-8 xl:col-span-8 uw:col-span-5">
+        <section className="bg-brand card-shadow relative order-1 overflow-hidden rounded-3xl p-6 md:p-8 xl:order-none xl:col-span-8 uw:col-span-5">
           <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-gradient-to-br from-[#a8441e]/45 to-transparent blur-2xl dark:from-[#c9a27e]/50" />
           <div className="pointer-events-none absolute -bottom-32 left-1/3 size-80 rounded-full bg-gradient-to-tr from-[#c9a27e]/25 to-transparent blur-3xl" />
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center">
             <div className="min-w-0 flex-1">
               <span className="inline-flex items-center gap-2 rounded-full bg-on-ink/12 px-3 py-1 text-xs font-medium">
-                <span className="size-1.5 rounded-full bg-[#e8875a]" /> Week {isoWeekNumber(today)} · {habitsDone}/{dailyHabits.length} habits done
+                <span className="size-1.5 rounded-full bg-[#e8875a]" /> Week {isoWeekNumber(today)} · {streak}-day streak
               </span>
               <p className="mt-5 text-lg opacity-80">
                 Today&apos;s <span className="accent-serif px-0.5 text-2xl">one</span> thing
@@ -103,11 +116,6 @@ export default async function TodayPage() {
                 {todayStat.done} of {todayStat.total} tasks done today.{" "}
                 {prioTotal - prioDone > 0 ? `${prioTotal - prioDone} of your top 3 still open.` : prioTotal ? "Top 3 finished." : "No top 3 picked yet."}
               </p>
-              <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
-                <HeroStat label="Top 3 done" value={`${prioDone}/3`} />
-                <HeroStat label="Day streak" value={`${streak}`} />
-                <HeroStat label="Habits" value={`${habitsDone}/${dailyHabits.length}`} />
-              </dl>
               <div className="mt-6 flex flex-wrap gap-2">
                 <a href="#tasks" className="inline-flex items-center gap-1.5 rounded-full bg-on-ink px-4 py-2 text-sm font-medium text-ink">
                   View tasks <ArrowRight size={15} />
@@ -129,7 +137,7 @@ export default async function TodayPage() {
         </section>
 
         {/* Date card with week strip and agenda */}
-        <section className="glass card-shadow rounded-3xl p-5 xl:col-span-4 uw:col-span-3 uw:p-6">
+        <section className="glass card-shadow order-4 rounded-3xl p-5 xl:order-none xl:col-span-4 uw:col-span-3 uw:p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="figure text-5xl leading-none text-accent">{String(d).padStart(2, "0")}</span>
@@ -162,9 +170,8 @@ export default async function TodayPage() {
         </section>
 
         {/* At a glance: one number from every part of the dashboard */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:col-span-12 xl:grid-cols-5 uw:col-span-4 uw:grid-cols-2 uw:gap-4 uwx:grid-cols-3">
-          <Tile href="#tasks" icon={<ListChecks size={15} />} label="Tasks" value={`${todayStat.done}/${todayStat.total}`} sub={`${weekDone} done this week`} />
-          <Tile href="/habits" icon={<Flame size={15} />} label="Habits" value={`${habitsDone}/${dailyHabits.length}`} sub={`${streak}-day task streak`} />
+        {/* Tasks and habits have their own cards below, so they are not repeated here. */}
+        <div className="order-2 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:order-none xl:col-span-12 xl:grid-cols-4 2xl:grid-cols-8 uw:col-span-4 uw:grid-cols-2 uw:gap-4 uwx:grid-cols-4">
           <Tile
             href="/habits"
             icon={<Footprints size={15} />}
@@ -225,11 +232,9 @@ export default async function TodayPage() {
             sub={weather ? `${weather.min}° / ${weather.max}° · ${weather.rainChance}% rain` : "No forecast"}
           />
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 uw:gap-8">
         {/* Tasks */}
-        <div id="tasks" className="scroll-mt-6 space-y-6 xl:col-span-8 uw:col-span-6">
+        <div id="tasks" className="order-3 scroll-mt-6 space-y-6 xl:order-none xl:col-span-8 uw:col-span-6">
           {oldTasks.length > 0 && (
             <CarryOver tasks={oldTasks.map((t) => ({ id: t.id, title: t.title, day: formatDay(t.day) }))} />
           )}
@@ -246,7 +251,7 @@ export default async function TodayPage() {
         </div>
 
         {/* Habits */}
-        <div className="xl:col-span-4 uw:col-span-3">
+        <div className="order-5 xl:order-none xl:col-span-4 uw:col-span-3">
           <Card
             title={<><Flame size={16} /> Habits today</>}
             subtitle={`${habitsDone} of ${dailyHabits.length} daily habits done`}
@@ -269,7 +274,7 @@ export default async function TodayPage() {
         </div>
 
         {/* Brief and quote */}
-        <div className="space-y-6 xl:col-span-12 xl:grid xl:grid-cols-2 xl:gap-6 xl:space-y-0 uw:col-span-3 uw:block uw:space-y-8">
+        <div className="order-6 space-y-6 xl:order-none xl:col-span-12 xl:grid xl:grid-cols-2 xl:gap-6 xl:space-y-0 uw:col-span-3 uw:block uw:space-y-8">
           <Card title={<><Sparkles size={16} /> Morning brief</>} subtitle="Written by Claude once a day">
             <Suspense fallback={<p className="text-sm text-muted">Writing your morning brief…</p>}>
               <MorningBrief today={today} />
@@ -284,15 +289,6 @@ export default async function TodayPage() {
           </figure>
         </div>
       </div>
-    </div>
-  );
-}
-
-function HeroStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="border-l border-on-ink/20 pl-3 first:border-0 first:pl-0">
-      <dd className="figure text-2xl leading-none">{value}</dd>
-      <dt className="mt-1 text-xs opacity-60">{label}</dt>
     </div>
   );
 }

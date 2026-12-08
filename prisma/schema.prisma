@@ -235,6 +235,9 @@ model KeyResult {
   target      Float
   current     Float     @default(0)
   unit        String?
+  // Optional: where the current value comes from, so it updates by itself.
+  // e.g. "trading_pnl:<accountId>", "savings:<goalId>", "followers:tiktok", "videos_posted", "habit:<habitId>", "rule_days:<accountId>"
+  source      String?
   tasks       Task[]
   habits      Habit[]
   projects    Project[]

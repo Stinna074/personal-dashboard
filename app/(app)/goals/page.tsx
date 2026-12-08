@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { db } from "@/lib/db";
 import { todayKey } from "@/lib/dates";
+import { keyResultSourceOptions, syncKeyResults } from "@/lib/goals/sources";
 import { PageHeader, WidePage, statRow } from "@/components/ui";
 import { Ring } from "@/components/charts/ring";
 import { GoalsBoard, type GoalView } from "@/components/goals/goals-ui";
@@ -21,7 +22,8 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
   const year = Number(params.year) >= 2000 && Number(params.year) <= 2100 ? Number(params.year) : thisYear;
   const quarter = params.q === "all" ? null : Number(params.q) >= 1 && Number(params.q) <= 4 ? Number(params.q) : year === thisYear ? currentQ : null;
 
-  const [goals, habits, projects, openTasks] = await Promise.all([
+  await syncKeyResults();
+  const [goals, habits, projects, openTasks, sources] = await Promise.all([
     db.goal.findMany({
       where: { year },
       orderBy: { title: "asc" },
@@ -44,6 +46,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
     db.habit.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     db.project.findMany({ where: { status: { not: "done" } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.task.findMany({ where: { done: false, day: { gte: today } }, orderBy: [{ day: "asc" }, { sortOrder: "asc" }], select: { id: true, title: true, day: true } }),
+    keyResultSourceOptions(),
   ]);
 
   const view: GoalView[] = goals.map((g) => {
@@ -61,6 +64,8 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
           target: kr.target,
           current: kr.current,
           unit: kr.unit,
+          source: kr.source,
+          sourceLabel: sources.find((o) => o.value === kr.source)?.label ?? null,
           progress,
           onTrack: elapsed === 0 || progress >= elapsed * 100 * 0.8,
           tasksDone: kr.tasks.filter((t) => t.done).length,
@@ -139,7 +144,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
       }
     >
       <div className="xl:col-span-12">
-        <GoalsBoard goals={view} year={year} quarter={quarter} options={{ habits, projects, tasks: openTasks }} />
+        <GoalsBoard goals={view} year={year} quarter={quarter} options={{ habits, projects, tasks: openTasks, sources }} />
       </div>
     </WidePage>
   );

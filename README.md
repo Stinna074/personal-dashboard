@@ -10,7 +10,7 @@ One web app to plan your day, track habits, run your side businesses and trading
 | 1 | Today: stats with charts, weather, Stoic quote, focus, top 3, tasks | ✅ |
 | 2 | Habits & health: check-offs, streaks, heatmap, sleep, workouts, journal | ✅ |
 | 3 | Trading journal with prop account risk (Lucid 25K Flex) | ✅ |
-| 4 | Business & content: TikTok board, projects, ideas inbox | ✅ |
+| 4 | Business & content: projects and ideas inbox (the TikTok board is on Social) | ✅ |
 | 5 | Money: budget, savings goals, market snapshot | ✅ |
 | 6 | Goals & OKRs | ✅ |
 | 7 | Apple Calendar agenda on Today | ✅ |
@@ -175,8 +175,11 @@ You pay per use. With the default model a question to the assistant costs roughl
 ## How to use the Today screen
 
 - **One focus for today**: click the line, type, press Enter.
-- **Tasks**: type in "Add a task…" and press Enter. Click the box to complete. Double-click a task to rename it. Drag the ⋮⋮ handle to reorder.
-- **Top 3**: click the ☆ star on a task. You can star 3 tasks per day.
+- **Tasks**: one card. Type in "Add a task…" and press Enter. Click the box to complete. Double-click a task to rename it. Drag the ⋮⋮ handle to reorder.
+- **Top 3**: click the ☆ star on a task. It moves to the **Top 3** list at the top of the same card. You can star 3 tasks per day.
+- **At a glance tiles**: one number from each other part of the dashboard (sleep, steps, money, portfolio, social, trading, weather). Click a tile to open that page.
+- **On your phone** Today shows your focus first, then the tiles, then tasks. Calendar, habits and the brief follow below.
+- **Example data**: while the demo data from the first setup is still there, a bar at the top of Today links to **Remove demo data** (see "Your data").
 - **Carry over**: unfinished tasks from earlier days show in a yellow box. Move them all to today, move one, or drop the ones you no longer need. Carried tasks get a "carried 1×" label so you can see what keeps slipping.
 - **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere, or click **+ Quick add** at the bottom of the left menu.
 - **Dark/light mode** and **Lock** are the buttons at the top right (in the ☰ menu on your phone).
@@ -187,7 +190,7 @@ You pay per use. With the default model a question to the assistant costs roughl
 - **Check off** a habit with the round button, on the Habits page or in the "Habits today" card on Today. The 🔥 badge is your streak (days for daily habits, weeks for weekly ones).
 - **Weekly habits** (like "Strength training 3× per week") show a bar towards this week's target. A week counts for the streak once you reach the target.
 - **Heatmap**: darker = more daily habits done that day. Pick one habit with the buttons above it, then click a past day to fix a check-off you forgot.
-- **Health log**: sleep hours (e.g. 7,5) and quality 1-5, workouts and a journal entry. Use the arrows to fill in an earlier day.
+- **Health log**: sleep hours (e.g. 7,5) and quality 1-5, workouts and a journal entry. Use the arrows to fill in an earlier day. On nights that Apple Health already has, the hours come from your phone and you only pick the quality.
 - **Manage habits**: add, rename, change how often, archive (hides it but keeps the history) or delete.
 
 ## Connecting Apple Health (HLTH tracker)
@@ -202,11 +205,13 @@ Your HLTH tracker saves its data in Apple Health on your iPhone. Apple has no we
    - **Format**: JSON. **Data**: Health Metrics (select all). **Interval**: daily or hourly.
 4. Tap **Export now** once to test. The cards on Health & habits fill in.
 
-The PC must be on and running `npm run dev`, and the iPhone must be on the same Wi-Fi. The first time, Windows may ask whether Node.js can use the network: choose **Private networks** and **Allow**.
+The PC must be on with the dashboard running (it starts with Windows, see "Every day"), and the iPhone must be on the same Wi-Fi. The first time, Windows may ask whether Node.js can use the network: choose **Private networks** and **Allow**.
 
 No Premium? Export once by hand in the app (JSON) and upload the file with the **Upload** button in the Apple Health link card.
 
 ## How to use Social (TikTok and LinkedIn)
+
+- **TikTok content board**: videos move from Idea → Script → Filmed → Posted. Drag a card or use the arrows. Click the ✎ on a card to write the script or set a planned day. Add your TikTok accounts with **+ Add a TikTok account**.
 
 TikTok and LinkedIn do not give personal accounts a free data link, so you import their export files. Do this once a week or so; importing the same days again updates them instead of counting them twice.
 
@@ -228,11 +233,12 @@ TikTok and LinkedIn do not give personal accounts a free data link, so you impor
 - **Account risk card**: balance, distance to the **max loss limit** (Lucid 25K Flex: $1,000 end-of-day trailing, locks at $25,100) and the balance curve with the limit as a dashed line. Check your own account rules in the Lucid dashboard and change them under **Accounts** if they differ (for example a daily loss limit).
 - **Filters** at the top: account and period. Stats, win rate, average R and the mistake list follow the filter.
 - **Setups** and **Mistakes** lists can be edited at the bottom of the page.
-- The demo trades are only examples. Delete them from the journal when you start logging your own.
+- **Market** (above the journal): NQ price (Yahoo, about 15 minutes delayed), a live TradingView chart, this week's important USD news (Forex Factory, Amsterdam time) and headlines (needs `FINNHUB_API_KEY`).
+- The demo trades are only examples. Remove them all at once with **Remove demo data** (see "Your data").
 
 ## How to use Business & content
 
-- **TikTok board**: videos move from Idea → Script → Filmed → Posted. Drag a card or use the arrows. Click the ✎ on a card to write the script or set a planned day. Add your TikTok accounts with **+ Add a TikTok account**.
+- The **TikTok board** moved to the **Social** page, next to your TikTok numbers.
 - **Projects**: side hustles with status, next action and deadline.
 - **Ideas inbox**: dump ideas fast (also `Ctrl+K` → Idea). Turn an idea into a task, video or project with one click.
 
@@ -241,17 +247,18 @@ TikTok and LinkedIn do not give personal accounts a free data link, so you impor
 - **Add income or expenses** with the form (amounts like `12,50`). Use the arrows to switch months.
 - **Spending by category** shows each category against its monthly budget. Edit categories and budgets under **Categories**.
 - **Savings goals**: type an amount next to a goal and press **Add**.
-- **Market snapshot**: NQ price (Yahoo, about 15 minutes delayed), a live TradingView chart, this week's important USD news (Forex Factory, Amsterdam time) and headlines (needs `FINNHUB_API_KEY`).
+- The NQ price and market news are on the **Trading** page.
 
 ## How to use Goals & OKRs
 
 - A **goal** for the year has **objectives** per quarter, and each objective has **key results** with a start, target and current number.
 - Click the current number of a key result to update it. The bar turns amber when a key result is behind for how far the quarter is.
+- **Let it fill itself**: edit a key result (✎) and pick **Fills itself from**: net P&L of a trading account, days without a broken rule, a savings goal, TikTok or LinkedIn followers, videos posted this quarter, or a habit's check-ins this quarter. It then shows **AUTO** and updates every time you open Goals.
 - **Link** tasks, habits and projects to a key result to see the work behind it. Linked tasks show a 🎯 badge on Today.
 
 ## How to use the AI assistant
 
-- Click the round ✦ button at the bottom right, or press `Ctrl+J`, on any page.
+- Click **Ask Claude** at the top of the left menu (the ✦ icon at the top on your phone), or press `Ctrl+J`, on any page.
 - Ask anything about your data: "How did my trading go this week?", "Which habit am I slipping on?", "What's on my calendar tomorrow?", "Plan my tomorrow with 3 tasks".
 - It reads your tasks, calendar, habits, sleep, journal, trades, money, content and goals. It cannot change anything by itself: when it suggests a task or journal entry you get a card with **Confirm** and **Dismiss**. Only Confirm saves it.
 - The 🗑 button clears the conversation.
@@ -272,6 +279,8 @@ The first time you open Today each day, Claude writes a short brief: your calend
 Everything is stored in one file: `prisma/dev.db`. Trade screenshots are in the `uploads` folder. To look inside the database, run `npm run db:studio`.
 
 **Backups happen by themselves.** Every day the app runs, it saves a copy of the database as `dashboard-yyyy-mm-dd.db` in `OneDrive\Dashboard backups` (or `BACKUP_DIR`), plus new screenshots in its `uploads` folder. The last 30 days are kept. You can also click the **database icon** at the bottom of the sidebar to download a backup right now.
+
+**Remove demo data**: open <http://localhost:3000/demo-data> (or the bar on Today). It lists exactly which example rows it found, with a tick box per part, and makes a backup before removing anything. Your trading account, habits, setups, mistakes and money categories always stay. After that, updates never add demo data again.
 
 To restore a backup: stop the app, copy the backup file over `prisma\dev.db` (rename it to `dev.db`), and start the app again.
 

@@ -77,3 +77,15 @@ export function ComingSoon({ title, phase, items }: { title: string; phase: numb
     </>
   );
 }
+
+/** One friendly card for a page that has no data yet: what it is for, and the first step. */
+export function EmptyState({ icon, title, text, action, className = "" }: { icon: React.ReactNode; title: string; text: React.ReactNode; action?: React.ReactNode; className?: string }) {
+  return (
+    <section className={`glass card-shadow flex flex-col items-center rounded-3xl px-6 py-12 text-center ${className}`}>
+      <span className="grid size-14 place-items-center rounded-full bg-accent-soft text-accent">{icon}</span>
+      <h2 className="mt-4 text-xl">{title}</h2>
+      <p className="mt-2 max-w-md text-sm text-muted">{text}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </section>
+  );
+}

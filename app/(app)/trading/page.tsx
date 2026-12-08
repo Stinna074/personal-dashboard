@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { MarketSection } from "@/components/trading/market-section";
 import { AlertTriangle, DollarSign, Gauge, Lock, ShieldCheck, Target } from "lucide-react";
 import { db } from "@/lib/db";
 import { addDays, shortDayLabel, todayKey } from "@/lib/dates";
@@ -263,6 +265,16 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
           )}
         </Card>
       </div>
+
+      <Suspense
+        fallback={
+          <Card title="Market" className="xl:col-span-12">
+            <p className="text-sm text-muted">Loading NQ price and news…</p>
+          </Card>
+        }
+      >
+        <MarketSection />
+      </Suspense>
 
       <Card className="xl:col-span-12" title="Journal" action={<span className="text-xs text-muted">{trades.length} trades</span>}>
         <TradeJournal
