@@ -22,6 +22,11 @@ import { getPortfolio } from "@/lib/portfolio/portfolio";
 import { formatMoney } from "@/lib/format";
 import { reviewAnswered } from "@/lib/review-types";
 import { hasDemoData } from "@/lib/demo";
+import { ensureRecurringTasks } from "@/lib/recurring";
+import { activeReminders } from "@/lib/reminders";
+import { currentLimitWarnings } from "@/lib/stats/trading";
+import { ReminderStrip } from "@/components/today/reminder-strip";
+import { LimitWarningBar } from "@/components/trading/limit-warning";
 import { QuickAddButton } from "@/components/shell/quick-add-button";
 
 export default async function TodayPage() {
@@ -29,10 +34,11 @@ export default async function TodayPage() {
   const reviewWeek = defaultReviewWeek(today);
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
   const month = today.slice(0, 7);
+  await ensureRecurringTasks(today);
   const [note, tasks, oldTasks, weather, history, streak, habits, savedReview, health, tiktok, linkedin, holdingCount, monthTx, monthTrades] = await Promise.all([
     db.dailyNote.findUnique({ where: { day: today } }),
-    db.task.findMany({ where: { day: today }, orderBy: { sortOrder: "asc" }, include: { keyResult: { select: { title: true } } } }),
-    db.task.findMany({ where: { day: { lt: today }, done: false }, orderBy: [{ day: "asc" }, { sortOrder: "asc" }] }),
+    db.task.findMany({ where: { day: today }, orderBy: { sortOrder: "asc" }, include: { keyResult: { select: { title: true } }, recurring: { select: { rule: true } } } }),
+    db.task.findMany({ where: { day: { lt: today }, done: false, recurringId: null }, orderBy: [{ day: "asc" }, { sortOrder: "asc" }] }),
     getWeather(),
     taskHistory(today, 7),
     doneStreak(today),
@@ -46,7 +52,7 @@ export default async function TodayPage() {
     db.trade.findMany({ where: { day: { startsWith: month } }, select: { pnl: true } }),
   ]);
   const portfolio = holdingCount ? await getPortfolio() : null;
-  const demoLeft = await hasDemoData();
+  const [demoLeft, reminders, limitWarnings] = await Promise.all([hasDemoData(), activeReminders(), currentLimitWarnings(today)]);
   const income = monthTx.filter((t) => t.category.kind === "income").reduce((sum, t) => sum + t.amount, 0);
   const spent = monthTx.filter((t) => t.category.kind !== "income").reduce((sum, t) => sum + t.amount, 0);
   const tradingPnl = monthTrades.reduce((sum, t) => sum + t.pnl, 0);
@@ -94,6 +100,9 @@ export default async function TodayPage() {
           </Link>
         </div>
       )}
+
+      <LimitWarningBar warnings={limitWarnings} link />
+      <ReminderStrip reminders={reminders} />
 
       {/* One grid. Phone order: focus, tiles, tasks, calendar, habits, brief. From xl the order is the visual layout. */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 uw:gap-8">
@@ -246,6 +255,7 @@ export default async function TodayPage() {
               isPriority: t.isPriority,
               timesCarried: t.timesCarried,
               keyResult: t.keyResult?.title ?? null,
+              repeats: !!t.recurring,
             }))}
           />
         </div>

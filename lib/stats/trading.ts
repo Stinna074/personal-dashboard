@@ -105,3 +105,27 @@ export function pnlCurve(allTrades: TradeLike[]) {
 export function money(v: number, opts: { sign?: boolean; currency?: "USD" | "EUR" } = {}) {
   return formatMoney(v, opts.currency ?? "USD", { sign: opts.sign, maxDecimals: Math.abs(v) >= 1000 ? 0 : 2 });
 }
+
+export type LimitWarning = { account: string; kind: "drawdown" | "daily"; left: number; limit: number; breached: boolean };
+
+/** Warns when 25% or less is left of the max drawdown or the daily loss limit. */
+export function limitWarnings(account: AccountLike & { active?: boolean }, stats: AccountStats): LimitWarning[] {
+  const out: LimitWarning[] = [];
+  if (account.active === false) return out;
+  if (!stats.locked && stats.distanceToMll <= account.maxDrawdown * 0.25) {
+    out.push({ account: account.name, kind: "drawdown", left: stats.distanceToMll, limit: account.maxDrawdown, breached: stats.distanceToMll <= 0 });
+  }
+  if (account.dailyLossLimit && stats.dailyLossLeft !== null && stats.dailyLossLeft <= account.dailyLossLimit * 0.25) {
+    out.push({ account: account.name, kind: "daily", left: stats.dailyLossLeft, limit: account.dailyLossLimit, breached: stats.dailyLossLeft <= 0 });
+  }
+  return out;
+}
+
+/** All warnings for the active accounts (for Today). */
+export async function currentLimitWarnings(today: string): Promise<LimitWarning[]> {
+  const { db } = await import("@/lib/db");
+  const accounts = await db.tradingAccount.findMany({ where: { active: true } });
+  if (!accounts.length) return [];
+  const trades = await db.trade.findMany({ where: { accountId: { in: accounts.map((a) => a.id) } }, select: { accountId: true, day: true, time: true, pnl: true, rMultiple: true, createdAt: true } });
+  return accounts.flatMap((a) => limitWarnings(a, accountStats(a, trades.filter((t) => t.accountId === a.id), today)));
+}

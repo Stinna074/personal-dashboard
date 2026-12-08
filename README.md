@@ -184,6 +184,25 @@ You pay per use. With the default model a question to the assistant costs roughl
 - **Quick add**: press `Ctrl+K` (Windows) or `⌘+K` (Mac) anywhere, or click **+ Quick add** at the bottom of the left menu.
 - **Dark/light mode** and **Lock** are the buttons at the top right (in the ☰ menu on your phone).
 - **Charts**: hover over the small charts to see the number for each day.
+- **Reminders** appear as a bar near the top in the evening (habits still open, no trade logged on a weekday, the Sunday review). Click one to go there, or × to hide it for today. Change the times on **Settings** (gear icon at the bottom of the menu).
+- **Limit warning**: a red bar shows when a trading account has 25% or less left of its max drawdown or daily loss limit.
+- **Search**: press `Ctrl+/` or click **Search…** in the menu to find tasks, ideas, trades, journal entries, videos and projects.
+
+## How to use Week
+
+- Seven days next to each other. Type in **Add a task…** under a day to plan it for that day. It shows on Today when the day comes.
+- Drag a task onto another day to move it (on a computer).
+- **Repeating tasks** (card at the bottom): every day, weekdays, certain days of the week, or a day of the month ("Last day of the month" works too). The task is made on its day and gets a ↻ mark. A missed repeating task is not carried over; it just comes back next time. Future repeats show in grey italics.
+- Calendar events from iCloud show at the top of each day once the calendar is connected.
+
+## Phone notifications (ntfy)
+
+1. Install the free **ntfy** app on your iPhone.
+2. Open **Settings** in the dashboard, press **Make a topic**, switch on **Phone notifications** and press **Save**.
+3. In the ntfy app tap **+**, paste the topic name and subscribe.
+4. Press **Send test**. Your phone should buzz within a few seconds.
+
+Only the reminder's short line (for example "2 habits not ticked off yet today.") goes to ntfy.sh. Keep the topic name to yourself: anyone who knows it can read those lines. Each reminder is sent at most once a day, and only while the PC and dashboard are running.
 
 ## How to use Habits & health
 
@@ -192,6 +211,8 @@ You pay per use. With the default model a question to the assistant costs roughl
 - **Heatmap**: darker = more daily habits done that day. Pick one habit with the buttons above it, then click a past day to fix a check-off you forgot.
 - **Health log**: sleep hours (e.g. 7,5) and quality 1-5, workouts and a journal entry. Use the arrows to fill in an earlier day. On nights that Apple Health already has, the hours come from your phone and you only pick the quality.
 - **Manage habits**: add, rename, change how often, archive (hides it but keeps the history) or delete.
+- **Insights across areas**: links between sleep, habits, workouts and trading over the last 90 days, for example your win rate after a good night versus a short one. Each one only appears once there are at least 5 days on both sides. They also show on the Weekly review page.
+- **Journal history**: every journal entry, newest first. Type in the search box to find a word. Click an entry to read it all or edit that day.
 
 ## Connecting Apple Health (HLTH tracker)
 
@@ -233,6 +254,8 @@ TikTok and LinkedIn do not give personal accounts a free data link, so you impor
 - **Account risk card**: balance, distance to the **max loss limit** (Lucid 25K Flex: $1,000 end-of-day trailing, locks at $25,100) and the balance curve with the limit as a dashed line. Check your own account rules in the Lucid dashboard and change them under **Accounts** if they differ (for example a daily loss limit).
 - **Filters** at the top: account and period. Stats, win rate, average R and the mistake list follow the filter.
 - **Setups** and **Mistakes** lists can be edited at the bottom of the page.
+- **Pre-trade checklist**: pick a setup and tick every point before you enter. Click **Write one** or **Edit points** to set the points for that setup (one per line). The ticks are not saved.
+- **Limit warning**: a red bar at the top when an account has 25% or less left of its max drawdown or daily loss limit, also on Today.
 - **Market** (above the journal): NQ price (Yahoo, about 15 minutes delayed), a live TradingView chart, this week's important USD news (Forex Factory, Amsterdam time) and headlines (needs `FINNHUB_API_KEY`).
 - The demo trades are only examples. Remove them all at once with **Remove demo data** (see "Your data").
 

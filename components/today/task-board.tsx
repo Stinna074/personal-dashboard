@@ -24,6 +24,7 @@ export type TaskItem = {
   isPriority: boolean;
   timesCarried: number;
   keyResult?: string | null;
+  repeats?: boolean;
 };
 
 export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
@@ -184,6 +185,11 @@ function TaskTags({ task }: { task: TaskItem }) {
       {task.keyResult && (
         <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-xs text-accent" title="Counts towards this key result">
           🎯 {task.keyResult}
+        </span>
+      )}
+      {task.repeats && (
+        <span className="ml-2 rounded bg-card-hover px-1.5 py-0.5 text-xs text-muted" title="Repeating task">
+          ↻ repeats
         </span>
       )}
       {task.timesCarried > 0 && (

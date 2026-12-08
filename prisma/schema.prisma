@@ -24,22 +24,37 @@ model DailyNote {
 }
 
 model Task {
-  id              String     @id @default(cuid())
-  title           String
-  day             String // YYYY-MM-DD the task is planned for
-  isPriority      Boolean    @default(false) // part of today's top 3
-  sortOrder       Int        @default(0)
-  done            Boolean    @default(false)
-  doneAt          DateTime?
-  carriedFromDay  String? // original day if it was carried over
-  timesCarried    Int        @default(0)
-  keyResultId     String?
-  keyResult       KeyResult? @relation(fields: [keyResultId], references: [id], onDelete: SetNull)
-  projectId       String?
-  project         Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  createdAt       DateTime   @default(now())
+  id             String         @id @default(cuid())
+  title          String
+  day            String // YYYY-MM-DD the task is planned for
+  isPriority     Boolean        @default(false) // part of today's top 3
+  sortOrder      Int            @default(0)
+  done           Boolean        @default(false)
+  doneAt         DateTime?
+  carriedFromDay String? // original day if it was carried over
+  timesCarried   Int            @default(0)
+  keyResultId    String?
+  keyResult      KeyResult?     @relation(fields: [keyResultId], references: [id], onDelete: SetNull)
+  projectId      String?
+  project        Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  recurringId    String? // set when the task was made from a repeating task
+  recurring      RecurringTask? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
 
   @@index([day])
+}
+
+// A task that comes back by itself, e.g. "Send invoices" on the 1st of every month.
+model RecurringTask {
+  id        String   @id @default(cuid())
+  title     String
+  // daily | weekdays | weekly:1,3,5 (0 = Sunday) | monthly:1 (day of the month; 31 = last day)
+  rule      String
+  startDay  String // first day it may appear, YYYY-MM-DD
+  lastDay   String? // last day a task was made from it
+  active    Boolean  @default(true)
+  tasks     Task[]
+  createdAt DateTime @default(now())
 }
 
 // ---------- Habits and health ----------
@@ -78,25 +93,26 @@ model Workout {
 // ---------- Trading ----------
 
 model TradingAccount {
-  id              String   @id @default(cuid())
-  name            String
-  firm            String   @default("Lucid")
-  plan            String? // e.g. "25K Flex"
-  size            Float // nominal account size, e.g. 25000
-  startBalance    Float
-  dailyLossLimit  Float? // null = no daily loss limit
-  maxDrawdown     Float // e.g. 1000
-  drawdownType    String   @default("eod_trailing") // static | trailing | eod_trailing
-  drawdownLockAt  Float? // balance where the trailing drawdown stops moving
-  active          Boolean  @default(true)
-  trades          Trade[]
-  createdAt       DateTime @default(now())
+  id             String   @id @default(cuid())
+  name           String
+  firm           String   @default("Lucid")
+  plan           String? // e.g. "25K Flex"
+  size           Float // nominal account size, e.g. 25000
+  startBalance   Float
+  dailyLossLimit Float? // null = no daily loss limit
+  maxDrawdown    Float // e.g. 1000
+  drawdownType   String   @default("eod_trailing") // static | trailing | eod_trailing
+  drawdownLockAt Float? // balance where the trailing drawdown stops moving
+  active         Boolean  @default(true)
+  trades         Trade[]
+  createdAt      DateTime @default(now())
 }
 
 model Setup {
-  id     String  @id @default(cuid())
-  name   String  @unique
-  trades Trade[]
+  id        String  @id @default(cuid())
+  name      String  @unique
+  checklist String? // pre-trade checklist, one point per line
+  trades    Trade[]
 }
 
 model Mistake {
@@ -106,26 +122,26 @@ model Mistake {
 }
 
 model Trade {
-  id          String         @id @default(cuid())
-  day         String
-  time        String? // HH:mm
-  accountId   String
-  account     TradingAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  instrument  String // NQ | MNQ
-  direction   String // long | short
-  setupId     String?
-  setup       Setup?         @relation(fields: [setupId], references: [id], onDelete: SetNull)
-  entry       Float?
-  exit        Float?
-  contracts   Int            @default(1)
-  pnl         Float // net P&L in USD
-  rMultiple   Float?
-  screenshot  String? // file name in /uploads
-  emotions    String?
-  ruleBroken  Boolean        @default(false)
-  notes       String?
-  mistakes    TradeMistake[]
-  createdAt   DateTime       @default(now())
+  id         String         @id @default(cuid())
+  day        String
+  time       String? // HH:mm
+  accountId  String
+  account    TradingAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  instrument String // NQ | MNQ
+  direction  String // long | short
+  setupId    String?
+  setup      Setup?         @relation(fields: [setupId], references: [id], onDelete: SetNull)
+  entry      Float?
+  exit       Float?
+  contracts  Int            @default(1)
+  pnl        Float // net P&L in USD
+  rMultiple  Float?
+  screenshot String? // file name in /uploads
+  emotions   String?
+  ruleBroken Boolean        @default(false)
+  notes      String?
+  mistakes   TradeMistake[]
+  createdAt  DateTime       @default(now())
 
   @@index([accountId, day])
 }
@@ -149,16 +165,16 @@ model ContentAccount {
 }
 
 model ContentItem {
-  id          String          @id @default(cuid())
-  accountId   String?
-  account     ContentAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
-  title       String
-  stage       String          @default("idea") // idea | script | filmed | posted
-  script      String?
-  plannedDay  String?
-  postedDay   String?
-  sortOrder   Int             @default(0)
-  createdAt   DateTime        @default(now())
+  id         String          @id @default(cuid())
+  accountId  String?
+  account    ContentAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  title      String
+  stage      String          @default("idea") // idea | script | filmed | posted
+  script     String?
+  plannedDay String?
+  postedDay  String?
+  sortOrder  Int             @default(0)
+  createdAt  DateTime        @default(now())
 }
 
 model Project {
@@ -183,11 +199,11 @@ model InboxItem {
 // ---------- Money ----------
 
 model BudgetCategory {
-  id           String        @id @default(cuid())
-  name         String
-  kind         String // income | expense
+  id            String        @id @default(cuid())
+  name          String
+  kind          String // income | expense
   monthlyBudget Float?
-  transactions Transaction[]
+  transactions  Transaction[]
 }
 
 model Transaction {
@@ -291,18 +307,18 @@ model SocialDaily {
 }
 
 model SocialPost {
-  id         String   @id @default(cuid())
-  platform   String
-  key        String // post link, or title + date when there is no link
-  title      String
-  url        String?
-  postedDay  String?
-  views      Int      @default(0)
-  likes      Int      @default(0)
-  comments   Int      @default(0)
-  shares     Int      @default(0)
-  saves      Int      @default(0)
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(cuid())
+  platform  String
+  key       String // post link, or title + date when there is no link
+  title     String
+  url       String?
+  postedDay String?
+  views     Int      @default(0)
+  likes     Int      @default(0)
+  comments  Int      @default(0)
+  shares    Int      @default(0)
+  saves     Int      @default(0)
+  updatedAt DateTime @updatedAt
 
   @@unique([platform, key])
 }

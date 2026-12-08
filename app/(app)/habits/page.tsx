@@ -14,8 +14,11 @@ import { BarSparkline } from "@/components/charts/sparkline";
 import { LineChart } from "@/components/charts/line-chart";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { getHealth, hoursMinutes, sleepByDay } from "@/lib/health/stats";
+import { getInsights } from "@/lib/insights";
+import { InsightsCard } from "@/components/habits/insights-card";
+import { JournalHistory } from "@/components/habits/journal-history";
 
-type Search = { month?: string; habit?: string; day?: string };
+type Search = { month?: string; habit?: string; day?: string; jq?: string };
 
 export default async function HabitsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
@@ -24,12 +27,17 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
   const month = params.month && /^\d{4}-\d{2}$/.test(params.month) && params.month <= thisMonth ? params.month : thisMonth;
   const logDay = params.day && /^\d{4}-\d{2}-\d{2}$/.test(params.day) && params.day <= today ? params.day : today;
 
-  const [health, allHabits, note, workouts, sleepRows] = await Promise.all([
+  const jq = (params.jq ?? "").trim().slice(0, 100);
+  const journalWhere = { journal: jq ? { contains: jq } : { not: null } };
+  const [health, allHabits, note, workouts, sleepRows, insights, journalEntries, journalTotal] = await Promise.all([
     getHealth(today, 30),
     getHabits(today, { includeArchived: true }),
     db.dailyNote.findUnique({ where: { day: logDay } }),
     db.workout.findMany({ where: { day: logDay }, orderBy: { createdAt: "asc" } }),
     sleepByDay(addDays(today, -13) < logDay ? addDays(today, -13) : logDay, today),
+    getInsights(today),
+    db.dailyNote.findMany({ where: journalWhere, orderBy: { day: "desc" }, take: 30, select: { day: true, journal: true } }),
+    db.dailyNote.count({ where: journalWhere }),
   ]);
   const habits = allHabits.filter((h) => h.active);
   const daily = habits.filter((h) => h.frequency === "daily");
@@ -38,11 +46,12 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
 
   // Links keep the other choices on the page.
   const href = (change: Partial<Search>) => {
-    const next = { month, habit: selected?.id, day: logDay, ...change };
+    const next = { month, habit: selected?.id, day: logDay, jq: jq || undefined, ...change };
     const q = new URLSearchParams();
     if (next.month && next.month !== thisMonth) q.set("month", next.month);
     if (next.habit) q.set("habit", next.habit);
     if (next.day && next.day !== today) q.set("day", next.day);
+    if (next.jq) q.set("jq", next.jq);
     const s = q.toString();
     return `/habits${s ? `?${s}` : ""}`;
   };
@@ -199,7 +208,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
           </Card>
         </div>
 
-      <Card title="Health log" className="xl:col-span-12 uw:col-span-4">
+      <Card title="Health log" className="scroll-mt-6 xl:col-span-12 uw:col-span-4" id="health-log">
         <HealthLog
           day={logDay}
           dayLabel={logDay === today ? `Today · ${formatDayLong(logDay).split(" ")[1]}` : formatDayLong(logDay)}
@@ -210,6 +219,20 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
           sleepQuality={note?.sleepQuality ?? null}
           journal={note?.journal ?? ""}
           workouts={workouts.map((w) => ({ id: w.id, type: w.type, minutes: w.minutes, notes: w.notes }))}
+        />
+      </Card>
+
+      <InsightsCard {...insights} className="xl:col-span-12" />
+
+      <Card title="Journal history" subtitle="Everything you wrote in the health log" className="xl:col-span-12">
+        <JournalHistory
+          entries={journalEntries.map((e) => ({ day: e.day, journal: e.journal ?? "" }))}
+          query={jq}
+          total={journalTotal}
+          keep={Object.fromEntries(
+            Object.entries({ month: month !== thisMonth ? month : "", habit: selected?.id ?? "", day: logDay !== today ? logDay : "" }).filter(([, v]) => v),
+          )}
+          editHref={(day) => (day ? `${href({ day })}#health-log` : href({ jq: undefined }))}
         />
       </Card>
 

@@ -21,11 +21,15 @@ import {
   Wallet,
   X,
   DatabaseBackup,
+  CalendarDays,
+  Search,
+  Settings,
 } from "lucide-react";
 import { NAV_GROUPS, type Badges } from "./nav-items";
 import { logout } from "@/app/login/actions";
 
 const ICONS = {
+  week: CalendarDays,
   sun: SunMedium,
   activity: Activity,
   chart: ChartCandlestick,
@@ -89,6 +93,7 @@ function ThemeButton({ initial }: { initial: "dark" | "light" }) {
 
 const openQuickAdd = () => window.dispatchEvent(new Event("open-quick-add"));
 const openAssistant = () => window.dispatchEvent(new Event("open-assistant"));
+const openSearch = () => window.dispatchEvent(new Event("open-search"));
 
 function Brand({ name, place, compact }: { name: string; place: string; compact?: boolean }) {
   return (
@@ -161,6 +166,9 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
       <header className="glass sticky top-0 z-30 flex items-center gap-3 rounded-none border-x-0 border-t-0 px-4 py-3 md:hidden">
         <Brand name={name} place={place} />
         <div className="ml-auto flex items-center gap-1">
+          <button onClick={openSearch} className={iconButton} aria-label="Search">
+            <Search size={18} />
+          </button>
           <button onClick={openAssistant} className={iconButton} aria-label="Ask Claude">
             <Sparkles size={18} />
           </button>
@@ -190,6 +198,16 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
             <kbd className="hidden rounded-md border border-line px-1.5 text-[10px] font-medium lg:inline">Ctrl J</kbd>
           </button>
 
+          <button
+            onClick={openSearch}
+            className="-mt-3 flex items-center gap-2.5 rounded-full px-3 py-2 text-sm text-muted transition-colors hover:bg-card-hover hover:text-fg max-lg:justify-center"
+            title="Search (Ctrl+/)"
+          >
+            <Search size={16} className="shrink-0" />
+            <span className="hidden flex-1 truncate text-left lg:inline">Search…</span>
+            <kbd className="hidden rounded-md border border-line px-1.5 text-[10px] font-medium lg:inline">Ctrl /</kbd>
+          </button>
+
           <div className="-mx-1 flex-1 overflow-y-auto px-1">
             <NavList badges={badges} compact />
           </div>
@@ -209,6 +227,9 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
               <Clock />
             </div>
             <ThemeButton initial={theme} />
+            <Link href="/settings" className={iconButton} aria-label="Settings" title="Settings">
+              <Settings size={16} />
+            </Link>
             <a href="/api/backup" download className={iconButton} aria-label="Download backup" title="Download backup">
               <DatabaseBackup size={16} />
             </a>
@@ -235,6 +256,9 @@ export function Rail({ name, place, theme, badges }: { name: string; place: stri
             <NavList badges={badges} onNavigate={() => setOpen(false)} />
             <div className="mt-auto flex items-center gap-2 border-t border-line pt-3">
               <ThemeButton initial={theme} />
+              <Link href="/settings" onClick={() => setOpen(false)} className={iconButton} aria-label="Settings">
+                <Settings size={16} />
+              </Link>
               <a href="/api/backup" download className={iconButton} aria-label="Download backup">
                 <DatabaseBackup size={16} />
               </a>
