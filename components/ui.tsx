@@ -6,7 +6,9 @@ export function Card({
   action,
   children,
   className = "",
+  id,
 }: {
+  id?: string;
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   action?: React.ReactNode;
@@ -14,7 +16,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`glass card-shadow rounded-3xl p-5 uw:p-6 ${className}`}>
+    <section id={id} className={`glass card-shadow rounded-3xl p-5 uw:p-6 ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">

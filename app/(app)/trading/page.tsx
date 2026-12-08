@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { MarketSection } from "@/components/trading/market-section";
-import { AlertTriangle, DollarSign, Gauge, Lock, ShieldCheck, Target } from "lucide-react";
+import { AlertTriangle, DollarSign, Gauge, ListChecks, Lock, ShieldCheck, Target } from "lucide-react";
 import { db } from "@/lib/db";
 import { addDays, shortDayLabel, todayKey } from "@/lib/dates";
-import { accountStats, money, pnlCurve } from "@/lib/stats/trading";
+import { accountStats, limitWarnings, money, pnlCurve } from "@/lib/stats/trading";
+import { LimitWarningBar } from "@/components/trading/limit-warning";
+import { PreTradeChecklist } from "@/components/trading/pre-trade-checklist";
 import { Card, PageHeader, WidePage, statRow } from "@/components/ui";
 import { StatCard } from "@/components/stat-card";
 import { LineChart } from "@/components/charts/line-chart";
@@ -90,6 +92,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
     account: a,
     stats: accountStats(a, allTrades.filter((t) => t.accountId === a.id), today),
   }));
+  const warnings = accounts.flatMap((a) => limitWarnings(a, accountStats(a, allTrades.filter((t) => t.accountId === a.id), today)));
   const chip = (on: boolean) =>
     `rounded-full px-3 py-1 text-xs transition-colors ${on ? "bg-brand font-medium" : "border border-line text-muted hover:bg-card-hover hover:text-fg"}`;
 
@@ -98,6 +101,8 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
       aside={
         <>
       <PageHeader title="Trading" subtitle="NQ and MNQ trade journal with prop account risk." actions={<AddTradeButton {...options} />} />
+
+      <LimitWarningBar warnings={warnings} />
 
       {/* Filters: one row above the charts */}
       <div className="flex flex-wrap items-center gap-1.5">
@@ -208,6 +213,18 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
           })}
         </div>
       )}
+
+      <Card
+        className="xl:col-span-12 uw:col-span-6"
+        title={
+          <>
+            <ListChecks size={16} /> Pre-trade checklist
+          </>
+        }
+        subtitle="Pick the setup you're about to take and tick every point before you enter."
+      >
+        <PreTradeChecklist setups={setups.map((s) => ({ id: s.id, name: s.name, checklist: s.checklist ? s.checklist.split("\n") : [] }))} />
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2 xl:col-span-12 uw:col-span-6">
         <Card title="Recurring mistakes" action={<span className="text-xs text-muted">{RANGES[range]}</span>}>

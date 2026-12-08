@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getInsights } from "@/lib/insights";
+import { InsightsCard } from "@/components/habits/insights-card";
 import { reviewAnswered } from "@/lib/review-types";
 import { Suspense } from "react";
 import { CalendarCheck, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
@@ -21,6 +23,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   const fallback = defaultReviewWeek(today);
   const week = params.week && /^\d{4}-\d{2}-\d{2}$/.test(params.week) ? weekStart(params.week) : fallback;
   const thisWeek = weekStart(today);
+  const insights = await getInsights(today);
   const archive = await db.weeklyReview.findMany({ orderBy: { weekStart: "desc" }, select: { weekStart: true, stats: true } });
 
   return (
@@ -61,6 +64,8 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
       >
         <ReviewBody week={week} auto={week === fallback} />
       </Suspense>
+
+      <InsightsCard {...insights} />
 
       <Card title={<><CalendarCheck size={14} /> Archive</>}>
         {archive.length === 0 ? (

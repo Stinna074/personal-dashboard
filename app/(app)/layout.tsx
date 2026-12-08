@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { reviewAnswered } from "@/lib/review-types";
 import { Rail } from "@/components/shell/rail";
 import { QuickAdd } from "@/components/shell/quick-add";
+import { SearchDialog } from "@/components/shell/search-dialog";
 import { Assistant } from "@/components/assistant/assistant";
 import { aiConfigured } from "@/lib/ai/client";
 import { db } from "@/lib/db";
@@ -36,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
       </div>
       <QuickAdd />
+      <SearchDialog />
       <Assistant configured={aiConfigured()} />
     </div>
   );

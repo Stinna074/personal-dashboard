@@ -158,3 +158,16 @@ export async function getTradeOptions() {
   ]);
   return { accounts, setups, mistakes, today: todayKey() };
 }
+
+/** Saves the pre-trade checklist of a setup (one point per line). */
+export async function saveSetupChecklist(id: string, text: string) {
+  const lines = text
+    .split("\n")
+    .map((l) => l.replace(/^\s*[-*•]\s*/, "").trim())
+    .filter(Boolean)
+    .slice(0, 20)
+    .map((l) => l.slice(0, 200));
+  await db.setup.update({ where: { id }, data: { checklist: lines.length ? lines.join("\n") : null } });
+  refresh();
+  return { ok: true };
+}

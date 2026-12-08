@@ -26,6 +26,7 @@ export async function addTask(title: string, options: { priority?: boolean; day?
     data: { title: clean.slice(0, 300), day, isPriority, sortOrder: await nextSortOrder(day) },
   });
   revalidatePath("/");
+  revalidatePath("/week");
   return { ok: true, priorityFull: options.priority && !isPriority };
 }
 
@@ -37,6 +38,7 @@ export async function toggleTask(id: string) {
     data: { done: !task.done, doneAt: task.done ? null : new Date() },
   });
   revalidatePath("/");
+  revalidatePath("/week");
 }
 
 export async function renameTask(id: string, title: string) {
@@ -49,6 +51,7 @@ export async function renameTask(id: string, title: string) {
 export async function deleteTask(id: string) {
   await db.task.delete({ where: { id } }).catch(() => null);
   revalidatePath("/");
+  revalidatePath("/week");
 }
 
 /** Star or unstar a task as one of today's top 3. */
@@ -74,7 +77,8 @@ export async function reorderTasks(ids: string[]) {
 export async function carryOverTasks(ids?: string[]) {
   const today = todayKey();
   const old = await db.task.findMany({
-    where: { day: { lt: today }, done: false, ...(ids ? { id: { in: ids } } : {}) },
+    // A missed repeating task is not carried over: it simply comes back on its next day.
+    where: { day: { lt: today }, done: false, recurringId: null, ...(ids ? { id: { in: ids } } : {}) },
     orderBy: [{ day: "asc" }, { sortOrder: "asc" }],
   });
   let order = await nextSortOrder(today);
@@ -100,4 +104,38 @@ export async function carryOverTasks(ids?: string[]) {
 export async function dismissOldTasks(ids: string[]) {
   await db.task.deleteMany({ where: { id: { in: ids }, done: false } });
   revalidatePath("/");
+}
+
+// ---------- Repeating tasks ----------
+
+export async function saveRecurringTask(input: { id?: string; title: string; rule: string; startDay?: string }) {
+  const { validRule } = await import("@/lib/recurring");
+  const title = input.title.trim().slice(0, 300);
+  if (!title) return { error: "Give the task a name." };
+  if (!validRule(input.rule)) return { error: "Pick when it repeats." };
+  const today = todayKey();
+  const startDay = input.startDay && /^\d{4}-\d{2}-\d{2}$/.test(input.startDay) ? input.startDay : today;
+  if (input.id) {
+    await db.recurringTask.update({ where: { id: input.id }, data: { title, rule: input.rule, startDay } });
+  } else {
+    await db.recurringTask.create({ data: { title, rule: input.rule, startDay } });
+  }
+  revalidatePath("/");
+  revalidatePath("/week");
+  return { ok: true };
+}
+
+export async function deleteRecurringTask(id: string) {
+  // Tasks already made from it stay; only future repeats stop.
+  await db.recurringTask.delete({ where: { id } }).catch(() => null);
+  revalidatePath("/");
+  revalidatePath("/week");
+}
+
+/** Moves a task to another day (from the week view). */
+export async function moveTask(id: string, day: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+  await db.task.update({ where: { id }, data: { day, isPriority: false } });
+  revalidatePath("/");
+  revalidatePath("/week");
 }
