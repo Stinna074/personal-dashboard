@@ -48,18 +48,16 @@ export function HabitChecklist({ habits: initial, compact = false }: { habits: C
   if (habits.length === 0) return <p className="text-sm text-muted">No habits yet. Add one below.</p>;
 
   return (
-    <ul className="space-y-2">
+    <ul>
       {habits.map((h) => (
         <li
           key={h.id}
-          className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors ${
-            h.doneToday ? "border-transparent bg-accent-soft" : "border-line bg-card-hover/40"
-          }`}
+          className={`row-rule flex items-center gap-3 py-2.5 transition-opacity ${h.doneToday ? "opacity-70" : ""}`}
         >
           <button
             onClick={() => toggle(h)}
             aria-label={h.doneToday ? `Uncheck ${h.name}` : `Check off ${h.name}`}
-            className={`grid size-8 shrink-0 place-items-center rounded-full border-2 transition-all ${
+            className={`grid size-8 shrink-0 place-items-center rounded-full border-2 transition-colors ${
               h.doneToday ? "bg-brand border-transparent" : "border-muted/50 hover:border-accent"
             }`}
           >
@@ -90,7 +88,7 @@ export function HabitChecklist({ habits: initial, compact = false }: { habits: C
           </div>
           {h.streak > 0 && (
             <span
-              className="flex shrink-0 items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-xs font-semibold text-orange-400"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent"
               title={h.frequency === "daily" ? `${h.streak} days in a row` : `${h.streak} weeks in a row`}
             >
               <Flame size={13} />

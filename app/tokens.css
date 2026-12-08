@@ -1,0 +1,126 @@
+/* Every colour, face, size and radius of the dashboard lives here.
+   Two base colours: espresso #3B2418 and paper #F2E8DA.
+   Light mode = espresso ink on paper, dark mode = paper ink on espresso.
+   --c1..--c3 are the chart colours: rust, deep teal and ochre. They differ in
+   hue and in lightness, so they stay apart for colour-blind eyes. */
+
+:root {
+  --espresso: #3b2418;
+  --paper: #f2e8da;
+
+  --bg: #e9dccb;
+  /* Glass: see-through paper over the blurred background. */
+  --panel: rgba(250, 245, 238, 0.5);
+  --card: rgba(253, 250, 245, 0.62);
+  --card-hover: rgba(59, 36, 24, 0.06);
+  --line: rgba(59, 36, 24, 0.12);
+  --fg: #3b2418;
+  --muted: #6f5848;
+  --accent: #a8441e;
+  --accent-soft: rgba(168, 68, 30, 0.12);
+  --ink: #3b2418; /* solid buttons, the active menu item, the focus card */
+  --on-ink: #f2e8da;
+  --danger: #b23a2a;
+  --good: #4f7a3a;
+  --warn: #8f6210;
+  --c1: #a8441e;
+  --c2: #3e6d6a;
+  --c3: #c9962f;
+  /* More slices for the portfolio donut. */
+  --c4: #7a4a30;
+  --c5: #8fa98a;
+  --c6: #c9a27e;
+  --c7: #5b3a29;
+  --c8: #d98b6a;
+  --blob-1: #c9a27e;
+  --blob-2: #3b2418;
+  --blob-3: #f2e8da;
+  --blob-opacity-2: 0.28;
+  --scrim: rgba(30, 18, 11, 0.55);
+  --shadow: 0 20px 50px -24px rgba(59, 36, 24, 0.35);
+  --display-weight: 500;
+}
+
+.dark {
+  --bg: #2a1910;
+  --panel: rgba(59, 36, 24, 0.55);
+  --card: rgba(242, 232, 218, 0.07);
+  --card-hover: rgba(242, 232, 218, 0.08);
+  --line: rgba(242, 232, 218, 0.12);
+  --fg: #f2e8da;
+  --muted: #bca894;
+  --accent: #e8875a;
+  --accent-soft: rgba(232, 135, 90, 0.16);
+  --ink: #f2e8da;
+  --on-ink: #3b2418;
+  --danger: #f08a6e;
+  --good: #a9c785;
+  --warn: #e7b65a;
+  --c1: #e8875a;
+  --c2: #84bdb5;
+  --c3: #e7b65a;
+  --blob-1: #7a4a30;
+  --blob-2: #3b2418;
+  --blob-3: #a8784f;
+  --blob-opacity-2: 0.9;
+  --scrim: rgba(18, 10, 6, 0.6);
+  --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+}
+
+/* The app type scale, a ratio of 1.2, and the names Hallmark's base rules read. */
+@theme static {
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem;
+  --text-display: 1.728rem;
+  --text-section: 1.2rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --color-error: var(--danger);
+  --color-success: var(--good);
+  --color-paper: var(--bg);
+  --color-paper-2: var(--card);
+  --color-paper-3: var(--card-hover);
+  --color-ink-2: var(--muted);
+  --color-rule: var(--line);
+  --color-accent-ink: var(--on-ink);
+  --color-focus: var(--accent);
+  --color-scrim: var(--scrim);
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-body: "Instrument Sans Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+  --radius-card: 1.75rem;
+  --radius-pill: 999px;
+  --shadow-card: var(--shadow);
+  --tracking-display: -0.015em;
+}
+
+:root {
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+  --rule-hair: 1px;
+}

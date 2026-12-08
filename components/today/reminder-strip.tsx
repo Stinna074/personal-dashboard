@@ -16,7 +16,7 @@ export function ReminderStrip({ reminders }: { reminders: ActiveReminder[] }) {
           <Bell size={16} className="shrink-0 text-accent" />
           <Link href={r.href} className="min-w-0 flex-1 hover:text-accent">
             <span className="font-semibold">{r.title}</span>
-            <span className="text-muted"> · {r.text}</span>
+            <span className="text-muted">. {r.text}</span>
           </Link>
           <button
             disabled={pending}

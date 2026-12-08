@@ -37,7 +37,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         <>
           <PageHeader
             title="Social"
-            subtitle={`TikTok content board, TikTok and LinkedIn analytics · last ${RANGES[range]}`}
+            subtitle={`TikTok content board, TikTok and LinkedIn analytics, last ${RANGES[range]}.`}
             actions={
               <div className="glass flex items-center gap-1 rounded-full p-1">
                 {Object.entries(RANGES).map(([k, v]) => (
@@ -102,7 +102,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
       <Card
         className="xl:col-span-12 uw:col-span-8"
         title={<><Clapperboard size={16} /> TikTok content board</>}
-        subtitle={`${postedThisMonth} posted this month · ${pipeline.length} in the pipeline (${pipeline.filter((i) => i.stage === "idea").length} ideas, ${pipeline.filter((i) => i.stage === "script").length} scripts, ${pipeline.filter((i) => i.stage === "filmed").length} filmed)`}
+        subtitle={`${postedThisMonth} posted this month, ${pipeline.length} in the pipeline (${pipeline.filter((i) => i.stage === "idea").length} ideas, ${pipeline.filter((i) => i.stage === "script").length} scripts, ${pipeline.filter((i) => i.stage === "filmed").length} filmed)`}
         action={<span className="text-xs text-muted max-md:hidden">Plan, film, post, then see how it did below</span>}
       >
         <ContentBoard

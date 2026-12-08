@@ -20,7 +20,7 @@ export function Card({
       {(title || action) && (
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && <h2 className="flex items-center gap-2 text-base [&_svg]:text-muted">{title}</h2>}
+            {title && <h2 className="flex items-center gap-2 text-lg [&_svg]:text-muted">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
           </div>
           {action}
@@ -36,8 +36,8 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-3xl md:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
+        <h1 className="max-w-none text-3xl md:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

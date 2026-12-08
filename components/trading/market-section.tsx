@@ -26,7 +26,7 @@ export async function MarketSection() {
                   {quote.change.toLocaleString("nl-NL", { maximumFractionDigits: 2 })} ({quote.changePct.toFixed(2).replace(".", ",")}%)
                 </div>
               </div>
-              <p className="mt-1 text-xs text-muted">Last update {quote.time} · change vs previous close</p>
+              <p className="mt-1 text-xs text-muted">Last update {quote.time}. Change against the previous close.</p>
               {quote.points.length > 1 && (
                 <div className="mt-3">
                   <LineChart points={quote.points} color={quote.change >= 0 ? "var(--good)" : "var(--danger)"} unit="number" ariaLabel="NQ today, 15-minute closes" />
@@ -37,10 +37,10 @@ export async function MarketSection() {
             <p className="text-sm text-muted">The NQ price could not be loaded right now. It comes from Yahoo Finance, which sometimes blocks requests. Try again later.</p>
           )}
         </Card>
-        <Card title="Nasdaq 100 chart" className="xl:col-span-4 uw:col-span-3" action={<span className="text-xs text-muted">TradingView · NAS100 CFD</span>}>
+        <Card title="Nasdaq 100 chart" className="xl:col-span-4 uw:col-span-3" action={<span className="text-xs text-muted">TradingView, NAS100 CFD</span>}>
           <TradingViewChart dark={dark} />
         </Card>
-        <Card title="High-impact USD news this week" className="xl:col-span-4 uw:col-span-3" action={<span className="text-xs text-muted">Forex Factory · Amsterdam time</span>}>
+        <Card title="High-impact USD news this week" className="xl:col-span-4 uw:col-span-3" action={<span className="text-xs text-muted">Forex Factory, Amsterdam time</span>}>
           {upcoming === null ? (
             <p className="text-sm text-muted">The economic calendar could not be loaded right now.</p>
           ) : upcoming.length === 0 ? (
@@ -58,7 +58,7 @@ export async function MarketSection() {
                     {(e.forecast || e.previous) && (
                       <span className="block text-xs text-muted">
                         {e.forecast && `Forecast ${e.forecast}`}
-                        {e.forecast && e.previous && " · "}
+                        {e.forecast && e.previous && ", "}
                         {e.previous && `Previous ${e.previous}`}
                       </span>
                     )}
@@ -80,12 +80,12 @@ export async function MarketSection() {
           <ul className="grid gap-3 md:grid-cols-2 uw:grid-cols-3 uwx:grid-cols-4">
             {news.map((n) => (
               <li key={n.url}>
-                <a href={n.url} target="_blank" rel="noreferrer" className="group block rounded-xl border border-line p-3 hover:bg-card-hover">
+                <a href={n.url} target="_blank" rel="noreferrer" className="group -mx-2 block rounded-lg px-2 py-3 transition-colors hover:bg-card-hover">
                   <div className="flex items-start justify-between gap-2 font-medium group-hover:text-accent">
                     {n.headline} <ExternalLink size={14} className="mt-1 shrink-0 text-muted" />
                   </div>
                   <div className="mt-1 text-xs text-muted">
-                    {n.source} · {n.time}
+                    {n.source}, {n.time}
                   </div>
                 </a>
               </li>

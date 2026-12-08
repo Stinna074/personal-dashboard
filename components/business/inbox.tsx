@@ -35,7 +35,7 @@ export function Inbox({ items }: { items: Item[] }) {
         </button>
       </form>
       <ul className="mt-3 divide-y divide-line">
-        {open.length === 0 && <li className="py-3 text-sm text-muted">Inbox zero. 🎉</li>}
+        {open.length === 0 && <li className="py-3 text-sm text-muted">Inbox zero.</li>}
         {open.map((i) => (
           <li key={i.id} className="group flex items-start gap-2 py-2.5 text-sm">
             <div className="min-w-0 flex-1">

@@ -3,7 +3,7 @@
 import { DateInput } from "@/components/date-input";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Trash2, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, FileText, Pencil, Plus, Trash2, X } from "lucide-react";
 import { deleteContentAccount, deleteContentItem, moveContentItem, saveContentAccount, saveContentItem, type Stage } from "@/actions/business";
 import { Modal, inputClass, labelClass } from "@/components/modal";
 
@@ -123,7 +123,7 @@ export function ContentBoard({ items: initial, accounts, today }: { items: Conte
                           </span>
                         )
                       )}
-                      {i.script && <span title="Has a script">📝</span>}
+                      {i.script && <FileText size={13} aria-label="Has a script" className="text-muted" />}
                     </div>
                     <div className="mt-2 flex items-center justify-between text-muted">
                       <span className="flex gap-0.5">

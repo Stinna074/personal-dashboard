@@ -96,7 +96,7 @@ export function TransactionList({ transactions, categories }: { transactions: Tx
             <span className="w-20 shrink-0 text-muted">{dmy(t.day).slice(0, 5)}</span>
             <span className="min-w-0 flex-1">
               <span className="font-medium">{c?.name}</span>
-              {t.note && <span className="text-muted"> · {t.note}</span>}
+              {t.note && <span className="text-muted">, {t.note}</span>}
             </span>
             <span className={`font-semibold tabular-nums ${income ? "text-good" : ""}`}>
               {income ? "+" : "−"}
@@ -130,7 +130,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       <div className="space-y-5">
         {(["expense", "income"] as const).map((k) => (
           <div key={k}>
-            <div className="mb-2 label-caps text-muted">{k === "expense" ? "Expenses" : "Income"}</div>
+            <div className="mb-2 label-text text-muted">{k === "expense" ? "Expenses" : "Income"}</div>
             <ul className="grid gap-y-1">
               {categories
                 .filter((c) => c.kind === k)
@@ -247,12 +247,12 @@ function GoalRow({ goal: g, today, onEdit }: { goal: Goal; today: string; onEdit
         </span>
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-line">
-        <div className="bg-brand h-full rounded-full transition-all" style={{ width: `${Math.max(pct * 100, 2)}%` }} />
+        <div className="bg-brand h-full rounded-full" style={{ width: `${Math.max(pct * 100, 2)}%` }} />
       </div>
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>
-          {Math.round(pct * 100)}%{g.deadline && ` · by ${dmy(g.deadline)}`}
-          {perMonth && ` · ${perMonth} per month to make it`}
+          {Math.round(pct * 100)}%{g.deadline && `, by ${dmy(g.deadline)}`}
+          {perMonth && `, ${perMonth} per month to make it`}
         </span>
         <form
           onSubmit={(e) => {
@@ -261,7 +261,7 @@ function GoalRow({ goal: g, today, onEdit }: { goal: Goal; today: string; onEdit
           }}
           className="flex gap-1"
         >
-          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+ €" className="w-20 rounded-md border border-line bg-card px-2 py-1 outline-none" aria-label={`Add money to ${g.name}`} />
+          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+ €" className="w-20 rounded-md border border-line bg-card px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent/40" aria-label={`Add money to ${g.name}`} />
           <button disabled={pending || !amount} className="rounded-md border border-line px-2 hover:bg-card-hover disabled:opacity-40">
             Add
           </button>

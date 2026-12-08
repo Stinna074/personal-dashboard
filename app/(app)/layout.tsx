@@ -30,9 +30,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-dvh md:flex">
       <Rail name={name} place={place} theme={theme} badges={{ tasks: openTasks, inbox, review: reviewDue }} />
-      {/* Content sits in one large glass panel. No max width: on an ultrawide screen the pages use the full width. */}
+      {/* The glass cards sit straight on the blurred background, with no panel around them, so a card is never a box inside a box. No max width: on an ultrawide screen the pages use the full width. */}
       <div className="min-w-0 flex-1 md:py-3 md:pr-3 uw:py-4 uw:pr-4">
-        <main className="glass card-shadow min-h-[calc(100dvh-1.5rem)] px-4 pt-6 pb-24 max-md:border-0 max-md:bg-transparent max-md:backdrop-blur-none md:rounded-[2rem] md:bg-panel md:px-8 md:pt-8 uw:px-10 uw:pt-10">
+        <main className="min-h-[calc(100dvh-1.5rem)] px-4 pt-6 pb-24 md:px-6 md:pt-5 uw:px-8 uw:pt-6">
           {children}
         </main>
       </div>

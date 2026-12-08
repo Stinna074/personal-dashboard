@@ -1,67 +1,18 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: full
+ * paper: espresso #3B2418 / paper #F2E8DA (kept) · accent: rust #A8441E light, #E8875A dark (kept) · display: Fraunces · body: Instrument Sans
+ * nav: kept (the glass rail and its three groups) · signature: today's one thing, set in Fraunces on the ink card · states: loading, empty, full
+ * axes: dark/roman-serif/warm · posture: settled · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E (every screen is still a stack of glass cards), kept on purpose: stijn asked to keep the glass layout */
+/* Hallmark · kept: the two "links" sloplint misses are the captions "TradingView, NAS100 CFD" and "Forex Factory, Amsterdam time" in components/trading/market-section.tsx, reworded from middle-dot strings (63); they were never links */
+/* Hallmark · dismissed 70 x3: health-connect shows the time of real data received, task-board and week-board call server actions (actions/tasks.ts) before they show a state */
 @import "tailwindcss";
 @import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/instrument-sans";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 /* Dark mode is switched with a "dark" class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
-
-/* Two base colours: espresso #3B2418 and paper #F2E8DA.
-   Light mode = brown ink on paper, dark mode = paper ink on espresso.
-   --c1..--c3 are the chart colours: rust, deep teal and ochre. They differ in
-   hue and in lightness, so they stay apart for colour-blind eyes. */
-:root {
-  --espresso: #3b2418;
-  --paper: #f2e8da;
-
-  --bg: #e9dccb;
-  /* Glass panels: see-through paper over the blurred background. */
-  --panel: rgba(250, 245, 238, 0.5);
-  --card: rgba(253, 250, 245, 0.62);
-  --card-hover: rgba(59, 36, 24, 0.06);
-  --line: rgba(59, 36, 24, 0.12);
-  --fg: #3b2418;
-  --muted: #7d6656;
-  --accent: #a8441e;
-  --accent-soft: rgba(168, 68, 30, 0.12);
-  --ink: #3b2418; /* solid buttons, active nav item, hero card */
-  --on-ink: #f2e8da;
-  --danger: #b23a2a;
-  --good: #4f7a3a;
-  --warn: #a87414;
-  --c1: #a8441e;
-  --c2: #3e6d6a;
-  --c3: #c9962f;
-  --blob-1: #c9a27e;
-  --blob-2: #3b2418;
-  --blob-3: #f2e8da;
-  --blob-opacity-2: 0.28;
-  --shadow: 0 20px 50px -24px rgba(59, 36, 24, 0.35);
-}
-
-.dark {
-  --bg: #2a1910;
-  --panel: rgba(59, 36, 24, 0.55);
-  --card: rgba(242, 232, 218, 0.07);
-  --card-hover: rgba(242, 232, 218, 0.08);
-  --line: rgba(242, 232, 218, 0.12);
-  --fg: #f2e8da;
-  --muted: #bca894;
-  --accent: #e8875a;
-  --accent-soft: rgba(232, 135, 90, 0.16);
-  --ink: #f2e8da;
-  --on-ink: #3b2418;
-  --danger: #f08a6e;
-  --good: #a9c785;
-  --warn: #e7b65a;
-  --c1: #e8875a;
-  --c2: #84bdb5;
-  --c3: #e7b65a;
-  --blob-1: #7a4a30;
-  --blob-2: #3b2418;
-  --blob-3: #a8784f;
-  --blob-opacity-2: 0.9;
-  --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
-}
 
 @theme inline {
   --color-bg: var(--bg);
@@ -81,8 +32,10 @@
   --color-c1: var(--c1);
   --color-c2: var(--c2);
   --color-c3: var(--c3);
-  --font-sans: "Instrument Sans Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --color-scrim: var(--scrim);
+  --color-blob-1: var(--blob-1);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
   --font-mono: Consolas, ui-monospace, monospace;
 }
 
@@ -109,28 +62,26 @@
   box-shadow: var(--shadow);
 }
 
-/* Small uppercase label used for card titles and captions. */
-@utility label-caps {
-  font-size: 0.6875rem;
+/* Small label for captions, table heads and groups: the body face, a step smaller, sentence case. */
+@utility label-text {
+  font-size: 0.75rem;
   line-height: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 /* Large figure for key numbers. */
 @utility figure {
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-/* Italic serif accent word inside a sans headline ("A *big* week"). */
-@utility accent-serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+/* Fraunces for heads, quotes and the day's one thing. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
 }
 
 /* Frosted glass surface. */
@@ -139,6 +90,14 @@
   backdrop-filter: blur(24px) saturate(1.2);
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
   border: 1px solid var(--line);
+}
+
+/* A list row inside a card: a hairline between rows, never a box in a box. */
+@utility row-rule {
+  border-top: 1px solid var(--line);
+  &:first-child {
+    border-top: 0;
+  }
 }
 
 html {
@@ -163,8 +122,8 @@ body {
   h1,
   h2,
   h3 {
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    color: var(--fg);
+    line-height: 1.15;
   }
 
   ::selection {

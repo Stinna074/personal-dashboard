@@ -66,7 +66,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           highlight
           title="Left over"
           value={eur(net)}
-          note={income ? `Savings rate ${Math.round((net / income) * 100)}% · bars: left over per month` : "No income logged this month"}
+          note={income ? `Savings rate ${Math.round((net / income) * 100)}%. Bars: left over per month` : "No income logged this month"}
           trend={income ? (net >= 0 ? "up" : "down") : undefined}
           trendLabel={net >= 0 ? "surplus" : "deficit"}
           chart={{ kind: "bar", color: "var(--c1)", unit: " €", points: perMonth.map((m) => ({ label: m.label, value: Math.max(m.net, 0) })) }}

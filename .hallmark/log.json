@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "dark/roman-serif/warm",
+  "hero": "settled",
+  "nav": "kept (glass rail, three groups)",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "Today",
+  "fingerprint": "espresso-paper-fraunces-glass",
+  "sections": [
+   "focus card",
+   "at a glance strip",
+   "tasks",
+   "habits",
+   "brief and quote"
+  ],
+  "signature": "the one thing for today, in Fraunces on the ink card",
+  "waived": [
+   "70 x3 dismissed: real server actions"
+  ],
+  "prompt": "personal dashboard for one person: plan the day, habits, money, trading, business",
+  "date": "2026-12-08"
+ }
+]

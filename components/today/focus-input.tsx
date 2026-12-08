@@ -42,7 +42,7 @@ export function FocusInput({ initial }: { initial: string }) {
         placeholder="Type one thing to finish today"
         maxLength={200}
         aria-label="Today's one thing"
-        className="block w-full resize-none overflow-hidden bg-transparent text-2xl font-semibold leading-tight tracking-tight outline-none placeholder:text-current placeholder:opacity-50 md:text-3xl uw:text-4xl"
+        className="display block w-full resize-none overflow-hidden rounded-md bg-transparent text-3xl leading-[1.1] outline-none placeholder:text-current placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-ink/60 md:text-4xl uw:text-5xl"
       />
       <span className="shrink-0 pb-1 text-xs opacity-60">{pending ? "Saving…" : value !== saved ? "Enter to save" : ""}</span>
     </div>

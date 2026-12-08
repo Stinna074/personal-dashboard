@@ -279,7 +279,7 @@ export function TradeForm({
               </button>
             ))}
             <span className="flex gap-1">
-              <input value={newMistake} onChange={(e) => setNewMistake(e.target.value)} placeholder="New mistake" className="w-32 rounded-full border border-line bg-card px-3 py-1 text-xs outline-none" />
+              <input value={newMistake} onChange={(e) => setNewMistake(e.target.value)} placeholder="New mistake" className="w-32 rounded-full border border-line bg-card px-3 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent/40" />
               <button type="button" onClick={() => addItem("mistake")} disabled={!newMistake.trim()} className="rounded-full border border-line px-2 text-xs text-muted disabled:opacity-40">
                 Add
               </button>
@@ -304,7 +304,7 @@ export function TradeForm({
               </div>
             ) : (
               <label className="mt-1 flex h-[104px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line text-sm text-muted hover:bg-card-hover">
-                {uploading ? <Loader2 className="animate-spin" size={20} /> : <ImagePlus size={20} />}
+                {uploading ? <Loader2 className="motion-safe:animate-spin" size={20} /> : <ImagePlus size={20} />}
                 {uploading ? "Uploading…" : "Choose an image (or paste with Ctrl+V)"}
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
               </label>

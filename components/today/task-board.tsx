@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Check, GripVertical, Plus, Star, Trash2 } from "lucide-react";
+import { Check, GripVertical, Plus, Star, Target, Trash2 } from "lucide-react";
 import { addTask, deleteTask, renameTask, reorderTasks, togglePriority, toggleTask } from "@/actions/tasks";
 import { Card } from "@/components/ui";
 
@@ -105,7 +105,7 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
       {message && <p className="mt-2 text-sm text-warn">{message}</p>}
 
       <div className="mt-4">
-        <div className="label-caps mb-1 text-muted">Top 3</div>
+        <div className="label-text mb-1 text-muted">Top 3</div>
         {priorities.length === 0 ? (
           <p className="py-2 text-sm text-muted">Star up to 3 tasks below to pin them here as today&apos;s priorities.</p>
         ) : (
@@ -135,7 +135,7 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
       </div>
 
       <div className="mt-4">
-        <div className="label-caps mb-1 text-muted">Other tasks</div>
+        <div className="label-text mb-1 text-muted">Other tasks</div>
         <DndContext id="today-tasks" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={others.map((t) => t.id)} strategy={verticalListSortingStrategy}>
             <ul className="divide-y divide-line">
@@ -183,8 +183,8 @@ function TaskTags({ task }: { task: TaskItem }) {
   return (
     <>
       {task.keyResult && (
-        <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-xs text-accent" title="Counts towards this key result">
-          🎯 {task.keyResult}
+        <span className="ml-2 inline-flex items-center gap-1 rounded bg-accent-soft px-1.5 py-0.5 align-middle text-xs text-accent" title="Counts towards this key result">
+          <Target size={12} /> {task.keyResult}
         </span>
       )}
       {task.repeats && (
@@ -258,7 +258,7 @@ function SortableTask({
             if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur();
             if (e.key === "Escape") setEditing(false);
           }}
-          className="flex-1 rounded border border-line bg-card px-2 py-0.5 outline-none focus:border-accent"
+          className="flex-1 rounded border border-line bg-card px-2 py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus:border-accent"
         />
       ) : (
         <span className="min-w-0 flex-1 cursor-text break-words" onDoubleClick={() => setEditing(true)} title="Double-click to edit">
@@ -305,7 +305,7 @@ function AddTaskForm({ onAdded }: { onAdded: (message: string | null) => void })
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Add a task…"
-        className="flex-1 rounded-lg border border-line bg-card px-3 py-2 outline-none focus:border-accent"
+        className="flex-1 rounded-lg border border-line bg-card px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus:border-accent"
       />
       <button disabled={pending} aria-label="Add task" className="grid place-items-center bg-brand rounded-xl px-3 disabled:opacity-60">
         <Plus size={18} />

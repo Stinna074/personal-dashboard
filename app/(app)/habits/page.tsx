@@ -113,7 +113,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
     <WidePage
       aside={
         <>
-      <PageHeader title="Health & habits" subtitle={`${formatDayLong(today)} · Apple Health from your HLTH tracker, daily habits, sleep and journal`} />
+      <PageHeader title="Health & habits" subtitle={`${formatDayLong(today)}. Apple Health from your HLTH tracker, daily habits, sleep and journal.`} />
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4 uw:gap-8">
         <StatCard
@@ -135,14 +135,14 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
           icon={<HeartPulse size={16} />}
           title="Resting heart rate"
           value={h.latest.resting_hr ? `${fmt(h.latest.resting_hr.value)} bpm` : "–"}
-          note={h.latest.hrv ? `HRV ${fmt(h.latest.hrv.value)} ms · 7-day avg ${fmt(h.avg7.hrv)} ms` : "HRV appears here too"}
+          note={h.latest.hrv ? `HRV ${fmt(h.latest.hrv.value)} ms, 7-day average ${fmt(h.avg7.hrv)} ms` : "HRV appears here too"}
           chart={h.hasData ? { kind: "area", color: "var(--c3)", unit: " bpm", points: line("resting_hr").slice(-14) } : undefined}
         />
         <StatCard
           icon={<Flame size={16} />}
           title="Daily habits today"
           value={`${doneToday}/${daily.length}`}
-          note={`14-day average ${avg14}% done${best ? ` · best streak ${best.streak}d` : ""}`}
+          note={`14-day average ${avg14}% done${best ? `, best streak ${best.streak} days` : ""}`}
           trend={daily.length && (doneToday / daily.length) * 100 >= avg14 ? "up" : "down"}
           chart={{ kind: "area", color: "var(--c1)", unit: "%", max: 100, points: consistency }}
         />
@@ -211,7 +211,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
       <Card title="Health log" className="scroll-mt-6 xl:col-span-12 uw:col-span-4" id="health-log">
         <HealthLog
           day={logDay}
-          dayLabel={logDay === today ? `Today · ${formatDayLong(logDay).split(" ")[1]}` : formatDayLong(logDay)}
+          dayLabel={logDay === today ? `Today, ${formatDayLong(logDay).split(" ")[1]}` : formatDayLong(logDay)}
           prevHref={href({ day: addDays(logDay, -1) })}
           nextHref={logDay < today ? href({ day: addDays(logDay, 1) }) : null}
           sleepHours={note?.sleepHours ?? null}

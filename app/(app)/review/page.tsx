@@ -57,7 +57,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         fallback={
           <Card>
             <p className="flex items-center gap-2 text-sm text-muted">
-              <Sparkles size={16} className="animate-pulse text-accent" /> Putting your week together…
+              <Sparkles size={16} className="motion-safe:animate-pulse text-accent" /> Putting your week together…
             </p>
           </Card>
         }
@@ -78,7 +78,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                 <li key={r.weekStart}>
                   <Link href={`/review?week=${r.weekStart}`} className={`flex flex-wrap items-center gap-x-6 gap-y-1 py-2.5 text-sm hover:text-accent ${r.weekStart === week ? "text-accent" : ""}`}>
                     <span className="font-medium whitespace-nowrap sm:w-60">
-                      Week {isoWeekNumber(r.weekStart)} · <span className="tabular-nums">{range(r.weekStart)}</span>
+                      Week {isoWeekNumber(r.weekStart)}, <span className="tabular-nums">{range(r.weekStart)}</span>
                     </span>
                     <span className="text-muted">Tasks {s.tasks.completionPct}%</span>
                     <span className="text-muted">Habits {s.habits.consistencyPct}%</span>
@@ -139,8 +139,8 @@ async function ReviewBody({ week, auto }: { week: string; auto: boolean }) {
           )}
           <p className="mt-4 text-xs text-muted">
             Numbers from {formatDay(review.updatedAt.toISOString().slice(0, 10))}
-            {stats.week.complete ? "" : " · the week was still running"}
-            {reviewAnswered(review.answers) ? "" : " · answer the reflection questions to finish this review"}
+            {stats.week.complete ? "" : ". The week was still running"}
+            {reviewAnswered(review.answers) ? "" : ". Answer the reflection questions to finish this review"}
           </p>
         </Card>
         <Card className="xl:col-span-5" title="Reflection">
@@ -162,14 +162,14 @@ function Bar({ pct, color }: { pct: number; color: string }) {
 
 function StatsView({ stats: s }: { stats: WeekStats }) {
   const tiles = [
-    { label: "Tasks done", value: `${s.tasks.done}/${s.tasks.planned}`, pct: s.tasks.completionPct, color: "var(--c1)", note: `${s.tasks.completionPct}% · top 3: ${s.tasks.top3Done}/${s.tasks.top3Planned}` },
+    { label: "Tasks done", value: `${s.tasks.done}/${s.tasks.planned}`, pct: s.tasks.completionPct, color: "var(--c1)", note: `${s.tasks.completionPct}%, top 3: ${s.tasks.top3Done}/${s.tasks.top3Planned}` },
     { label: "Habit consistency", value: `${s.habits.consistencyPct}%`, pct: s.habits.consistencyPct, color: "var(--c2)", note: `${s.habits.rows.length} habits` },
     {
       label: "Trading P&L",
       value: money(s.trading.netPnl, { sign: true }),
       pct: s.trading.winRatePct ?? 0,
       color: "var(--c3)",
-      note: `${s.trading.trades} trades · win rate ${s.trading.winRatePct ?? 0}%`,
+      note: `${s.trading.trades} trades, win rate ${s.trading.winRatePct ?? 0}%`,
     },
     { label: "Key results", value: `${s.okrs.avgProgress}%`, pct: s.okrs.avgProgress, color: "var(--c1)", note: `${s.okrs.quarter} average progress` },
   ];
@@ -218,7 +218,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
           </dl>
           {s.trading.mistakes.length > 0 && (
             <div className="mt-4">
-              <div className="mb-1.5 label-caps text-muted">Mistakes</div>
+              <div className="mb-1.5 label-text text-muted">Mistakes</div>
               <ul className="space-y-1 text-sm">
                 {s.trading.mistakes.slice(0, 5).map((m) => (
                   <li key={m.name} className="flex justify-between">
@@ -231,7 +231,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
           )}
           {s.trading.accounts.map((a) => (
             <p key={a.name} className="mt-3 text-xs text-muted">
-              {a.name}: balance {money(a.balance)} · {money(a.distanceToMaxLossLimit)} above the max loss limit
+              {a.name}: balance {money(a.balance)}, {money(a.distanceToMaxLossLimit)} above the max loss limit
             </p>
           ))}
         </Card>
@@ -250,7 +250,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
 
         <Card title="Content">
           <p className="text-sm">
-            <span className="figure text-3xl">{s.content.posted}</span> <span className="text-muted">videos posted · {s.content.planned} were planned</span>
+            <span className="figure text-3xl">{s.content.posted}</span> <span className="text-muted">videos posted, {s.content.planned} were planned</span>
           </p>
           {s.content.postedTitles.length > 0 && (
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -292,7 +292,7 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
         </Card>
       </div>
 
-      <Card title={`Key results · ${s.okrs.quarter}`}>
+      <Card title={`Key results, ${s.okrs.quarter}`}>
         {s.okrs.keyResults.length === 0 ? (
           <p className="text-sm text-muted">No key results for this quarter.</p>
         ) : (

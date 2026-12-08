@@ -12,7 +12,7 @@ export function RegenerateBrief({ label }: { label: string }) {
       disabled={pending}
       className="flex items-center gap-1.5 text-xs text-muted hover:text-fg disabled:opacity-60"
     >
-      <RefreshCw size={12} className={pending ? "animate-spin" : ""} />
+      <RefreshCw size={12} className={pending ? "motion-safe:animate-spin" : ""} />
       {pending ? "Writing…" : label}
     </button>
   );
