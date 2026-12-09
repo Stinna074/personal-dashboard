@@ -54,7 +54,12 @@ export const EXPORT_NAMES = Object.keys(EXPORT_TABLES) as ExportTable[];
 export async function exportAll() {
   const out: Record<string, unknown[]> = {};
   for (const name of EXPORT_NAMES) out[name] = await EXPORT_TABLES[name]();
-  return { exportedAt: new Date().toISOString(), app: "personal-dashboard", data: out };
+  return {
+    exportedAt: new Date().toISOString(),
+    app: "personal-dashboard",
+    aiGenerated: "Written by AI (Claude): dailyNotes[].morningBrief, weeklyReviews[].summary, and chatMessages[] with role \"assistant\".",
+    data: out,
+  };
 }
 
 function cell(v: unknown): string {

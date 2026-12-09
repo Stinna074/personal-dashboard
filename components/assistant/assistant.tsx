@@ -198,7 +198,7 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
                   </div>
                 ) : (
                   <div key={m.id} className="space-y-2">
-                    {m.content && <RichText text={m.content} />}
+                    {m.content && <RichText text={m.content} ai />}
                     {m.proposals.map((p) => (
                       <ProposalCard key={p.id} proposal={p} onConfirm={() => act(m.id, p, "confirm")} onDismiss={() => act(m.id, p, "dismiss")} />
                     ))}
@@ -208,7 +208,7 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
 
               {live && (
                 <div className="space-y-2">
-                  {live.text && <RichText text={live.text} />}
+                  {live.text && <RichText text={live.text} ai />}
                   {live.proposals.map((p) => (
                     <ProposalCard key={p.id} proposal={p} />
                   ))}

@@ -13,7 +13,7 @@ const SERVICES: { name: string; href: string; when: string; what: string }[] = [
   { name: "Apple iCloud", href: "https://www.apple.com/legal/privacy/", when: "Only if you connect Apple Calendar", what: "Your Apple ID and app-specific password, to read your calendar. Nothing is written to it." },
   { name: "Yahoo Finance", href: "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html", when: "Portfolio and Trading prices (can be turned off in Settings)", what: "The ticker symbols you follow. Not your amounts." },
   { name: "Forex Factory", href: "https://www.forexfactory.com/notices", when: "Economic calendar on Trading (can be turned off in Settings)", what: "Nothing about you: the week's calendar is downloaded." },
-  { name: "Finnhub", href: "https://finnhub.io/terms-of-service", when: "Only if you add a Finnhub key", what: "Your key, to download market headlines." },
+  { name: "Finnhub", href: "https://finnhub.io", when: "Only if you add a Finnhub key", what: "Your key, to download market headlines." },
   { name: "TradingView", href: "https://www.tradingview.com/policies/", when: "The chart on Trading", what: "The chart loads from TradingView in your browser, like any website." },
   { name: "ntfy", href: "https://docs.ntfy.sh/privacy/", when: "Only if you turn on phone notifications", what: "The title and one line of each reminder, sent to the topic you chose." },
 ];
@@ -94,6 +94,9 @@ export default function AboutPage() {
             <li>Fonts: Fraunces and Instrument Sans, SIL Open Font License 1.1.</li>
             <li>Icons: Lucide, ISC licence.</li>
             <li>Built with Next.js, React, Prisma, SQLite and Tailwind CSS.</li>
+            <li className="text-muted">
+              Claude is a trademark of Anthropic. Other product names, such as TradingView, Yahoo Finance and Apple, belong to their owners. This app is not made, sponsored or endorsed by any of them.
+            </li>
           </ul>
           <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
             <ShieldCheck size={13} /> Found a problem or a security issue? See the README for how to report it.

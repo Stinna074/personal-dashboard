@@ -252,3 +252,7 @@ Found a security problem? See [SECURITY.md](SECURITY.md).
 ## Credits
 
 Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0). Fonts: Fraunces and Instrument Sans (SIL Open Font License 1.1). Icons: [Lucide](https://lucide.dev) (ISC). Charts on Trading by [TradingView](https://www.tradingview.com).
+
+Claude is a trademark of Anthropic. Other product names (TradingView, Yahoo Finance, Forex Factory, Finnhub, Apple, ABN AMRO, TikTok, LinkedIn) belong to their owners. This project is not made, sponsored or endorsed by any of them.
+
+Text written by Claude is labelled "Written by AI" in the app, carries a `data-ai-generated="true"` marker in the page, and is listed under `aiGenerated` in the data export.

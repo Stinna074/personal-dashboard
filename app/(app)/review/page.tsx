@@ -132,7 +132,7 @@ async function ReviewBody({ week, auto }: { week: string; auto: boolean }) {
           action={<GenerateReviewButton week={week} label="Refresh numbers" />}
         >
           {review.summary ? (
-            <RichText text={review.summary} />
+            <RichText text={review.summary} ai />
           ) : (
             <p className="text-sm text-muted">
               {error ?? (aiConfigured() ? "No summary yet. Press Refresh numbers to try again." : "Add your Claude API key on the Settings page to get a written summary from Claude.")}

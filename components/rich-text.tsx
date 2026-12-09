@@ -1,10 +1,14 @@
 import { Fragment } from "react";
 
-/** Very small markdown: paragraphs, "- " bullets, "1. " lists and **bold**. */
-export function RichText({ text }: { text: string }) {
+/**
+ * Very small markdown: paragraphs, "- " bullets, "1. " lists and **bold**.
+ * `ai` marks text written by Claude in a machine-readable way (EU AI Act, Art. 50),
+ * next to the visible "Written by AI" label around it.
+ */
+export function RichText({ text, ai = false }: { text: string; ai?: boolean }) {
   const blocks = text.trim().split(/\n{2,}/);
   return (
-    <div className="space-y-2 text-sm leading-relaxed">
+    <div className="space-y-2 text-sm leading-relaxed" data-ai-generated={ai ? "true" : undefined} data-ai-source={ai ? "claude" : undefined}>
       {blocks.map((block, i) => {
         const lines = block.split("\n");
         if (lines.every((l) => /^\s*([-*•]|\d+\.)\s+/.test(l))) {
