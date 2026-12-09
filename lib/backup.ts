@@ -3,6 +3,7 @@ import { copyFile, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { TIME_ZONE } from "@/lib/dates";
 
 // Daily backups of everything you typed into the dashboard.
 // - The database (prisma/dev.db) is copied with SQLite's own backup, which is safe while the app is running.
@@ -29,9 +30,9 @@ export function backupDir(): string {
   return path.resolve(process.cwd(), "backups");
 }
 
-/** Local date as yyyy-mm-dd in Europe/Amsterdam. */
+/** Local date as yyyy-mm-dd in the dashboard time zone. */
 function today(): string {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(new Date());
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE }).format(new Date());
 }
 
 /** Writes a consistent copy of the database to `dest`. */

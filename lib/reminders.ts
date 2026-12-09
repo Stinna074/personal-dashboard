@@ -4,6 +4,9 @@ import { TIME_ZONE, todayKey } from "@/lib/dates";
 import { defaultReviewWeek } from "@/lib/review";
 import { reviewAnswered } from "@/lib/review-types";
 import { DEFAULT_REMINDERS, REMINDER_LABELS, type ActiveReminder, type ReminderId, type ReminderSettings } from "@/lib/reminder-types";
+import { modulesOff } from "@/lib/modules";
+import { nextBirthday } from "@/lib/people";
+import { adminStatus, daysUntil, remindList } from "@/lib/life-admin";
 
 const KEY = "reminders";
 
@@ -18,6 +21,8 @@ export async function getReminderSettings(): Promise<ReminderSettings> {
       habits: { ...DEFAULT_REMINDERS.habits, ...saved.habits },
       trading: { ...DEFAULT_REMINDERS.trading, ...saved.trading },
       review: { ...DEFAULT_REMINDERS.review, ...saved.review },
+      dates: { ...DEFAULT_REMINDERS.dates, ...saved.dates },
+      shutdown: { ...DEFAULT_REMINDERS.shutdown, ...saved.shutdown },
     };
   } catch {
     return DEFAULT_REMINDERS;
@@ -50,16 +55,17 @@ export async function activeReminders(now = new Date()): Promise<ActiveReminder[
   const dismissed = new Set(
     (await db.setting.findMany({ where: { key: { startsWith: "reminderDismissed:" } } })).filter((r) => r.value === today).map((r) => r.key),
   );
+  const off = await modulesOff();
   const due = (id: ReminderId) => settings[id].on && time >= settings[id].time && !dismissed.has(dismissKey(id));
 
-  if (due("habits")) {
+  if (due("habits") && !off.has("health")) {
     const habits = await db.habit.findMany({ where: { active: true, frequency: "daily" }, select: { id: true } });
     const done = await db.habitLog.count({ where: { day: today, habitId: { in: habits.map((h) => h.id) } } });
     const open = habits.length - done;
     if (open > 0) out.push({ id: "habits", title: REMINDER_LABELS.habits.title, text: `${open} habit${open === 1 ? "" : "s"} not ticked off yet today.`, href: "/habits" });
   }
 
-  if (due("trading") && weekday >= 1 && weekday <= 5) {
+  if (due("trading") && !off.has("trading") && weekday >= 1 && weekday <= 5) {
     const trades = await db.trade.count({ where: { day: today } });
     if (trades === 0) out.push({ id: "trading", title: REMINDER_LABELS.trading.title, text: "No trades logged today. Log them, or dismiss if you didn't trade.", href: "/trading" });
   }
@@ -67,6 +73,31 @@ export async function activeReminders(now = new Date()): Promise<ActiveReminder[
   if (due("review") && weekday === 0) {
     const review = await db.weeklyReview.findUnique({ where: { weekStart: defaultReviewWeek(today) }, select: { answers: true } });
     if (!reviewAnswered(review?.answers)) out.push({ id: "review", title: REMINDER_LABELS.review.title, text: "Your weekly review is ready to fill in.", href: "/review" });
+  }
+
+  if (due("dates")) {
+    const parts: string[] = [];
+    if (!off.has("people")) {
+      for (const p of await db.person.findMany({ where: { birthMonth: { not: null } } })) {
+        const b = nextBirthday(p, today);
+        if (b && b.inDays <= 1) parts.push(`${p.name}'s birthday is ${b.inDays === 0 ? "today" : "tomorrow"}${b.turns ? ` (turns ${b.turns})` : ""}`);
+      }
+    }
+    if (!off.has("admin")) {
+      for (const a of await db.adminItem.findMany({ where: { doneAt: null } })) {
+        const left = daysUntil(a.dueDay, today);
+        if (left === 0) parts.push(`${a.title}: due today`);
+        else if (left === -1) parts.push(`${a.title}: overdue since yesterday`);
+        else if (left > 0 && remindList(a.remindDays).includes(left)) parts.push(`${a.title}: in ${left} ${left === 1 ? "day" : "days"}`);
+        else if (adminStatus(a, today) === "overdue" && weekday === 1) parts.push(`${a.title}: still overdue`);
+      }
+    }
+    if (parts.length) out.push({ id: "dates", title: REMINDER_LABELS.dates.title, text: parts.slice(0, 4).join(". ") + (parts.length > 4 ? `, and ${parts.length - 4} more.` : "."), href: off.has("admin") ? "/people" : "/life-admin" });
+  }
+
+  if (due("shutdown")) {
+    const note = await db.dailyNote.findUnique({ where: { day: today }, select: { shutdownAt: true } });
+    if (!note?.shutdownAt) out.push({ id: "shutdown", title: REMINDER_LABELS.shutdown.title, text: "Two minutes: move what's left, pick tomorrow's top 3.", href: "/" });
   }
   return out;
 }

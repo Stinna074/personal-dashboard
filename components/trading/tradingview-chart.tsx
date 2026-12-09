@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { TIME_ZONE } from "@/lib/dates";
 
 export function TradingViewChart({ dark }: { dark: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -23,9 +24,19 @@ export function TradingViewChart({ dark }: { dark: boolean }) {
       colorTheme: dark ? "dark" : "light",
       isTransparent: true,
       autosize: false,
-      timezone: "Europe/Amsterdam",
+      timezone: TIME_ZONE,
     });
     el.appendChild(script);
   }, [dark]);
-  return <div ref={ref} className="tradingview-widget-container min-h-[220px]" />;
+  return (
+    <div>
+      <div ref={ref} className="tradingview-widget-container min-h-[220px]" />
+      {/* TradingView's free widgets ask to keep this credit link. */}
+      <p className="tradingview-widget-copyright mt-1 text-right text-[11px] text-muted">
+        <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank" className="inline-block py-1 hover:text-fg">
+          Chart by TradingView
+        </a>
+      </p>
+    </div>
+  );
 }

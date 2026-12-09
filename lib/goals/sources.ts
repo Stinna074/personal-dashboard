@@ -10,6 +10,9 @@ import { db } from "@/lib/db";
 //   followers:tiktok          latest TikTok follower count (also linkedin)
 //   videos_posted             videos marked posted in the quarter
 //   habit:<habitId>           check-ins of a habit in the quarter
+//   books_done                books, courses and podcasts finished in the quarter
+//   focus_hours               hours of focus blocks in the quarter
+//   net_worth                 latest net worth (EUR)
 
 export type SourceOption = { value: string; label: string; group: string };
 
@@ -27,6 +30,9 @@ export async function keyResultSourceOptions(): Promise<SourceOption[]> {
     { value: "followers:linkedin", label: "LinkedIn followers", group: "Social" },
     { value: "videos_posted", label: "Videos posted (this quarter)", group: "Social" },
     ...habits.map((h) => ({ value: `habit:${h.id}`, label: `Check-ins of "${h.name}" (this quarter)`, group: "Habits" })),
+    { value: "books_done", label: "Books and courses finished (this quarter)", group: "Growth" },
+    { value: "focus_hours", label: "Hours of focus blocks (this quarter)", group: "Growth" },
+    { value: "net_worth", label: "Net worth (€)", group: "Money" },
   ];
 }
 
@@ -63,6 +69,16 @@ async function valueFor(source: string, year: number, quarter: number): Promise<
       return db.contentItem.count({ where: { postedDay: { gte: start, lte: end } } });
     case "habit":
       return db.habitLog.count({ where: { habitId: id, day: { gte: start, lte: end } } });
+    case "books_done":
+      return db.readingItem.count({ where: { status: "done", finishedOn: { gte: start, lte: end } } });
+    case "focus_hours": {
+      const r = await db.focusSession.aggregate({ where: { day: { gte: start, lte: end } }, _sum: { minutes: true } });
+      return Math.round(((r._sum.minutes ?? 0) / 60) * 10) / 10;
+    }
+    case "net_worth": {
+      const last = await db.netWorthSnapshot.findFirst({ orderBy: { month: "desc" } });
+      return last ? Math.round(last.assets - last.debts) : null;
+    }
     default:
       return null;
   }

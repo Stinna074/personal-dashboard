@@ -160,9 +160,9 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
               </span>
               <div className="flex-1 leading-tight">
                 <div className="font-semibold">Assistant</div>
-                <div className="text-xs text-muted">Reads your dashboard and asks before saving</div>
+                <div className="text-xs text-muted">You are chatting with an AI (Claude). It can make mistakes.</div>
               </div>
-              <button onClick={clearChat} disabled={busy || messages.length === 0} title="Clear conversation" className="rounded-lg p-2 text-muted hover:bg-card-hover hover:text-fg disabled:opacity-40">
+              <button onClick={clearChat} disabled={busy || messages.length === 0} title="Clear conversation" aria-label="Clear conversation" className="rounded-lg p-2 text-muted hover:bg-card-hover hover:text-fg disabled:opacity-40">
                 <Trash2 size={16} />
               </button>
               <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-lg p-2 text-muted hover:bg-card-hover hover:text-fg">
@@ -180,7 +180,7 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
                 </div>
               ) : messages.length === 0 && !live ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-muted">Ask anything about your tasks, calendar, habits, sleep, journal, trades, money or goals.</p>
+                  <p className="text-sm text-muted">Ask anything about your tasks, calendar, habits, sleep, journal, people, money or goals. Claude reads your dashboard to answer, and asks before it saves anything.</p>
                   <div className="flex flex-col gap-2">
                     {SUGGESTIONS.map((s) => (
                       <button key={s} onClick={() => send(s)} className="rounded-xl border border-line px-3 py-2 text-left text-sm hover:bg-card-hover">
@@ -242,7 +242,8 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
                     }
                   }}
                   rows={Math.min(5, Math.max(1, input.split("\n").length))}
-                  placeholder={configured ? "Ask about your day, trades, habits…" : "Add an API key first"}
+                  placeholder={configured ? "Ask about your day, habits, people, money…" : "Add an API key first"}
+                  aria-label="Message for Claude"
                   disabled={!configured}
                   className="max-h-32 flex-1 resize-none bg-transparent text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/40 placeholder:text-muted"
                 />
@@ -250,7 +251,7 @@ export function Assistant({ configured: initialConfigured }: { configured: boole
                   {busy ? <Loader2 size={16} className="motion-safe:animate-spin" /> : <CornerDownLeft size={16} />}
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-muted">Enter to send, Shift+Enter for a new line, Ctrl+J to open or close.</p>
+              <p className="mt-1.5 text-xs text-muted">Enter to send, Shift+Enter for a new line, Ctrl+J to open or close. Not financial or medical advice.</p>
             </form>
           </aside>
         </div>

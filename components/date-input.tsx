@@ -13,7 +13,7 @@ export function DateInput({
   min,
   max,
   className = "",
-  placeholder = "dd-mm-jjjj",
+  placeholder = "dd-mm-yyyy",
   "aria-label": ariaLabel,
 }: {
   value: string;

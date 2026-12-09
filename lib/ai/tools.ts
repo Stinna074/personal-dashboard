@@ -4,8 +4,10 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { addDays, todayKey } from "@/lib/dates";
 import { readBusiness, readCalendar, readGoals, readHabits, readHealth, readMoney, readTasks, readTrading } from "@/lib/ai/data";
+import { readLife } from "@/lib/ai/life-data";
 import type { Proposal } from "@/lib/ai/proposals";
-import { cfg } from "@/lib/config";
+import { userProfile } from "@/lib/ai/profile";
+import { TIME_ZONE } from "@/lib/dates";
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 const Range = z.object({ from: Day.describe("First day, YYYY-MM-DD"), to: Day.describe("Last day, YYYY-MM-DD (inclusive)") });
@@ -75,6 +77,13 @@ const READ_TOOLS: Record<string, ToolDef> = {
     schema: z.object({ month: z.string().regex(/^\d{4}-\d{2}$/).optional() }),
     label: "Looking at your budget",
     run: async (i: { month?: string }) => readMoney(i.month),
+  },
+  get_life: {
+    description:
+      "People (birthdays, keep-in-touch, last contact), life admin dates (passport, insurance, car inspection, contracts) with days until due, notes and shopping or packing lists with open items, reading and learning list, focus minutes and mood/energy check-ins of the last 14 days, and net worth.",
+    schema: z.object({}),
+    label: "Looking at people, dates, notes and reading",
+    run: async () => readLife(),
   },
   get_business: {
     description: "TikTok content board (idea, script, filmed, posted), side-hustle projects with next actions, and the open ideas inbox.",
@@ -170,18 +179,18 @@ export async function runTool(name: string, input: unknown): Promise<ToolOutcome
 export function systemPrompt(): string {
   const now = new Date();
   const today = todayKey();
-  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "Europe/Amsterdam" }).format(now);
-  const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Amsterdam" }).format(now);
-  const name = cfg("USER_NAME") ?? "Stijn";
-  return `You are the personal assistant inside ${name}'s private dashboard. ${name} lives in Hengelo (Netherlands), day-trades NQ and MNQ futures with ICT concepts on a Lucid prop account, is building TikTok content and side projects, and tracks habits, sleep, a journal, a budget in euros, and yearly goals with OKRs.
-
-Now: ${weekday} ${today} (YYYY-MM-DD), ${time} Amsterdam time.
+  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: TIME_ZONE }).format(now);
+  const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TIME_ZONE }).format(now);
+  const { name, context } = userProfile();
+  return `You are the personal assistant inside ${name}'s private dashboard. The dashboard holds tasks, habits, sleep and health, a journal, people and birthdays, notes and lists, life admin dates, reading, a budget in euros, net worth, yearly goals with OKRs, and (if used) trading, social media and business projects.
+${context ? `\n${context}\n` : ""}
+Now: ${weekday} ${today} (YYYY-MM-DD), ${time} local time.
 
 How to work:
 - Answer questions about ${name}'s life from the dashboard data. Read it with the get_* tools before you answer; never guess or invent numbers, trades, events or entries. If the data is empty or missing, say so.
 - Call several read tools at once when a question needs more than one.
 - To add a task or a journal entry, use propose_task or propose_journal_entry. They only show a card; ${name} must press Confirm to save it. Never say something is saved. Say it is ready to confirm. Only propose what ${name} asked for or clearly agreed to.
 - Write short, warm, plain English for a beginner. Use **bold** and short bullet lists where they help. No tables, no headings.
-- Show dates as dd-mm-yyyy and times on a 24-hour clock. Trading P&L is in US dollars, the budget is in euros.
-- For trading, coach on process and rules (risk, the max loss limit, recurring mistakes, emotions), based on the journal. Do not predict prices or give buy or sell calls.`;
+- Show dates as dd-mm-yyyy and times on a 24-hour clock. The budget is in euros; trading P&L, if there is any, is in US dollars.
+- For trading, coach on process and rules (risk, the max loss limit, recurring mistakes, emotions), based on the journal. Do not predict prices or give buy or sell calls, and never give financial, medical or legal advice: suggest a professional when it matters.`;
 }

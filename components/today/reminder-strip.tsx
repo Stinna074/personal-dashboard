@@ -23,7 +23,7 @@ export function ReminderStrip({ reminders }: { reminders: ActiveReminder[] }) {
             onClick={() => start(() => dismiss(r.id))}
             aria-label={`Dismiss ${r.title} for today`}
             title="Dismiss for today"
-            className="rounded-full p-1 text-muted hover:bg-card-hover hover:text-fg"
+            className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-fg"
           >
             <X size={15} />
           </button>

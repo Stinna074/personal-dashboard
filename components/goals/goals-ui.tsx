@@ -110,7 +110,7 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
                       <button
                         aria-label="Edit objective"
                         onClick={() => setModal({ type: "objective", goalId: g.id, objective: o })}
-                        className="rounded p-1 text-muted hover:bg-card-hover hover:text-fg"
+                        className="grid size-8 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-fg"
                       >
                         <Pencil size={14} />
                       </button>
@@ -128,7 +128,7 @@ export function GoalsBoard({ goals, year, quarter, options }: { goals: GoalView[
                   </ul>
                   <button
                     onClick={() => setModal({ type: "kr", objectiveId: o.id })}
-                    className="mt-3 flex items-center gap-1 text-xs text-accent hover:underline"
+                    className="mt-2 flex min-h-8 items-center gap-1 text-xs text-accent hover:underline"
                   >
                     <Plus size={13} /> Key result
                   </button>
@@ -196,11 +196,11 @@ function KeyResultRow({ kr, onEdit, onLinks }: { kr: KRView; onEdit: () => void;
             aria-label="Linked work"
             title="Link tasks, habits and projects"
             onClick={onLinks}
-            className="rounded p-1 text-muted hover:bg-card-hover hover:text-fg"
+            className="grid size-8 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-fg"
           >
             <Link2 size={14} />
           </button>
-          <button aria-label="Edit key result" onClick={onEdit} className="rounded p-1 text-muted hover:bg-card-hover hover:text-fg">
+          <button aria-label="Edit key result" onClick={onEdit} className="grid size-8 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-fg">
             <Pencil size={13} />
           </button>
         </span>
@@ -337,7 +337,7 @@ function ObjectiveForm({
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Pass the Lucid evaluation with discipline"
+            placeholder="e.g. Run a half marathon"
             className={`${inputClass} mt-1`}
           />
         </label>

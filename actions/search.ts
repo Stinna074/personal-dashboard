@@ -3,8 +3,17 @@
 import { db } from "@/lib/db";
 import { formatDay, todayKey, weekStart } from "@/lib/dates";
 import { formatMoney as money } from "@/lib/format";
+import { modulesOff } from "@/lib/modules";
+import { birthdayLabel } from "@/lib/people";
 
-export type SearchHit = { id: string; kind: "Task" | "Idea" | "Trade" | "Journal" | "Video" | "Project"; title: string; snippet: string; meta: string; href: string };
+export type SearchHit = {
+  id: string;
+  kind: "Task" | "Idea" | "Trade" | "Journal" | "Video" | "Project" | "Note" | "Person" | "Date" | "Reading";
+  title: string;
+  snippet: string;
+  meta: string;
+  href: string;
+};
 
 const TAKE = 6;
 
@@ -20,28 +29,68 @@ function snippet(text: string | null | undefined, q: string, size = 90): string 
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Searches tasks, ideas, trades, journal, videos and projects. */
+/** Searches tasks, notes, people, life admin, reading, journal, ideas, trades, videos and projects (only areas that are on). */
 export async function search(query: string): Promise<SearchHit[]> {
   const q = query.trim().slice(0, 100);
   if (q.length < 2) return [];
   const has = { contains: q };
   const today = todayKey();
 
-  const [tasks, ideas, trades, notes, videos, projects] = await Promise.all([
+  const off = await modulesOff();
+  const none = Promise.resolve([] as never[]);
+  const [tasks, ideas, trades, notes, videos, projects, memos, people, admin, reading] = await Promise.all([
     db.task.findMany({ where: { title: has }, orderBy: { day: "desc" }, take: TAKE }),
-    db.inboxItem.findMany({ where: { text: has }, orderBy: { createdAt: "desc" }, take: TAKE }),
-    db.trade.findMany({
+    off.has("business") ? none : db.inboxItem.findMany({ where: { text: has }, orderBy: { createdAt: "desc" }, take: TAKE }),
+    off.has("trading") ? none : db.trade.findMany({
       where: { OR: [{ notes: has }, { emotions: has }, { instrument: has }, { setup: { name: has } }] },
       orderBy: { day: "desc" },
       take: TAKE,
       include: { setup: { select: { name: true } } },
     }),
     db.dailyNote.findMany({ where: { OR: [{ journal: has }, { focus: has }] }, orderBy: { day: "desc" }, take: TAKE }),
-    db.contentItem.findMany({ where: { OR: [{ title: has }, { script: has }] }, orderBy: { createdAt: "desc" }, take: TAKE }),
-    db.project.findMany({ where: { OR: [{ name: has }, { nextAction: has }] }, orderBy: { createdAt: "desc" }, take: TAKE }),
+    off.has("social") ? none : db.contentItem.findMany({ where: { OR: [{ title: has }, { script: has }] }, orderBy: { createdAt: "desc" }, take: TAKE }),
+    off.has("business") ? none : db.project.findMany({ where: { OR: [{ name: has }, { nextAction: has }] }, orderBy: { createdAt: "desc" }, take: TAKE }),
+    off.has("notes")
+      ? none
+      : db.note.findMany({ where: { OR: [{ title: has }, { body: has }, { items: { some: { text: has } } }] }, orderBy: { updatedAt: "desc" }, take: TAKE, include: { items: { where: { text: has }, take: 1 } } }),
+    off.has("people") ? none : db.person.findMany({ where: { OR: [{ name: has }, { notes: has }] }, orderBy: { name: "asc" }, take: TAKE }),
+    off.has("admin") ? none : db.adminItem.findMany({ where: { OR: [{ title: has }, { notes: has }] }, orderBy: { dueDay: "asc" }, take: TAKE }),
+    off.has("reading") ? none : db.readingItem.findMany({ where: { OR: [{ title: has }, { author: has }, { notes: has }] }, orderBy: { updatedAt: "desc" }, take: TAKE }),
   ]);
 
   return [
+    ...memos.map((n) => ({
+      id: `memo-${n.id}`,
+      kind: "Note" as const,
+      title: n.title,
+      snippet: n.items[0] ? n.items[0].text : snippet(n.body, q),
+      meta: n.kind === "list" ? "List" : "Note",
+      href: "/notes",
+    })),
+    ...people.map((p) => ({
+      id: `person-${p.id}`,
+      kind: "Person" as const,
+      title: p.name,
+      snippet: snippet(p.notes, q),
+      meta: p.birthMonth ? `Birthday ${birthdayLabel(p)}` : "Person",
+      href: "/people",
+    })),
+    ...admin.map((a) => ({
+      id: `admin-${a.id}`,
+      kind: "Date" as const,
+      title: a.title,
+      snippet: snippet(a.notes, q),
+      meta: a.doneAt ? "Done" : formatDay(a.dueDay),
+      href: "/life-admin",
+    })),
+    ...reading.map((r) => ({
+      id: `reading-${r.id}`,
+      kind: "Reading" as const,
+      title: r.title,
+      snippet: r.author ?? "",
+      meta: r.status === "done" ? "Finished" : r.status === "doing" ? "Reading now" : "On your list",
+      href: "/reading",
+    })),
     ...tasks.map((t) => ({
       id: `task-${t.id}`,
       kind: "Task" as const,

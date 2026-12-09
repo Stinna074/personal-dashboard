@@ -20,11 +20,11 @@ async function seedToday() {
   const yesterday = addDays(today, -1);
 
   const todayTasks = [
-    { title: "Pre-market prep: mark NQ levels and daily bias", isPriority: true },
-    { title: "Film 2 TikToks for this week", isPriority: true },
-    { title: "Send invoice to client", isPriority: true },
-    { title: "Review last week's trades" },
+    { title: "Plan the week ahead", isPriority: true },
+    { title: "Call the dentist for a check-up", isPriority: true },
+    { title: "Pay the energy bill", isPriority: true },
     { title: "30 min workout" },
+    { title: "Tidy the desk" },
     { title: "Plan tomorrow before 21:00" },
   ];
   await db.task.createMany({
@@ -34,15 +34,15 @@ async function seedToday() {
   // Unfinished tasks from yesterday, so you can try "carry over".
   await db.task.createMany({
     data: [
-      { title: "Reply to accountant about BTW", day: yesterday, sortOrder: 0 },
-      { title: "Write script for product video", day: yesterday, sortOrder: 1 },
-      { title: "Check Lucid payout rules", day: yesterday, sortOrder: 2, done: true, doneAt: new Date() },
+      { title: "Book a table for Saturday", day: yesterday, sortOrder: 0 },
+      { title: "Sort old clothes for donation", day: yesterday, sortOrder: 1 },
+      { title: "Renew the library card", day: yesterday, sortOrder: 2, done: true, doneAt: new Date() },
     ],
   });
 
   await db.dailyNote.upsert({
     where: { day: today },
-    create: { day: today, focus: "Only A+ setups during the NY session" },
+    create: { day: today, focus: "Finish the most important task before lunch" },
     update: {},
   });
   console.log("• Tasks: added demo tasks for today and yesterday");
@@ -63,14 +63,14 @@ async function seedHabits() {
   const rnd = random(42);
 
   const daily = [
-    { name: "Pre-market prep before 15:30", chance: 0.85, streak: 9 },
-    { name: "Trading journal after the session", chance: 0.7, streak: 3 },
+    { name: "Drink 2 litres of water", chance: 0.85, streak: 9 },
+    { name: "Plan tomorrow the evening before", chance: 0.7, streak: 3 },
     { name: "Workout 30 min", chance: 0.6, streak: 0 },
     { name: "Read 20 minutes", chance: 0.65, streak: 5 },
     { name: "No phone the first hour", chance: 0.5, streak: 2 },
     { name: "In bed by 23:00", chance: 0.6, streak: 1 },
   ];
-  const doneToday = new Set(["Pre-market prep before 15:30", "Read 20 minutes"]);
+  const doneToday = new Set(["Drink 2 litres of water", "Read 20 minutes"]);
 
   let order = 0;
   for (const h of daily) {
@@ -109,9 +109,9 @@ async function seedHealth() {
   const today = todayKey();
   const rnd = random(7);
   const journals = [
-    "Good session. Waited for the sweep of the London high before entering, felt calm.",
-    "Overtraded after the first loss. Need to stop after one red trade.",
-    "Productive day, finished the product video script.",
+    "Good day. Did the hardest task first and felt calm all afternoon.",
+    "Too much screen time tonight. The phone stays out of the bedroom tomorrow.",
+    "Productive day, finished the big report.",
     "Low energy, slept badly. Kept it simple and only did the essentials.",
   ];
   for (let i = 13; i >= 0; i--) {
@@ -138,12 +138,12 @@ async function seedTrading() {
   if ((await db.tradingAccount.count()) > 0) return console.log("• Trading: already have data, skipped");
   const today = todayKey();
   const rnd = random(2026);
-  // Lucid 25K Flex rules (public info, Dec 2026). Check yours and edit them in the app.
+  // An example prop firm account. Edit it to match your own firm's rules in the app.
   const account = await db.tradingAccount.create({
     data: {
-      name: "Lucid 25K Flex",
-      firm: "Lucid",
-      plan: "25K Flex",
+      name: "Example prop account (25K)",
+      firm: "Example firm",
+      plan: "25K",
       size: 25000,
       startBalance: 25000,
       dailyLossLimit: null,
@@ -199,33 +199,33 @@ async function seedTrading() {
       created++;
     }
   }
-  console.log(`• Trading: added Lucid 25K Flex account, ${setups.length} setups, ${mistakes.length} mistakes and ${created} demo trades`);
+  console.log(`• Trading: added an example prop account, ${setups.length} setups, ${mistakes.length} mistakes and ${created} demo trades`);
 }
 
 async function seedBusiness() {
   if ((await db.contentItem.count()) + (await db.project.count()) + (await db.inboxItem.count()) > 0)
     return console.log("• Business: already have data, skipped");
   const today = todayKey();
-  // No TikTok accounts yet: add yours on the Business page.
+  // No social accounts yet: add yours on the Social page.
   const videos = [
-    { title: "3 mistakes I made in my first prop firm challenge", stage: "script", plannedDay: addDays(today, 2), script: "Hook: I blew my first challenge in 4 days.\n1. No daily loss limit\n2. Trading the news\n3. Revenge trades\nCTA: follow for part 2" },
-    { title: "Day in the life of a Dutch day trader", stage: "idea" },
-    { title: "What is a Silver Bullet setup? (60 sec)", stage: "filmed", plannedDay: addDays(today, 1) },
-    { title: "My morning routine before the NY open", stage: "posted", postedDay: addDays(today, -3) },
-    { title: "Why I journal every trade", stage: "posted", postedDay: addDays(today, -10) },
-    { title: "Funded payout reaction", stage: "idea" },
+    { title: "3 tips to plan your week in 10 minutes", stage: "script", plannedDay: addDays(today, 2), script: "Hook: I used to forget half my tasks.\n1. One list, not five\n2. Pick a top 3 every evening\n3. Look back every Sunday\nCTA: follow for part 2" },
+    { title: "A day in my life", stage: "idea" },
+    { title: "My desk setup (60 sec)", stage: "filmed", plannedDay: addDays(today, 1) },
+    { title: "My morning routine", stage: "posted", postedDay: addDays(today, -3) },
+    { title: "Why I write a journal every day", stage: "posted", postedDay: addDays(today, -10) },
+    { title: "What one year of saving taught me", stage: "idea" },
   ];
   for (const [i, v] of videos.entries()) await db.contentItem.create({ data: { ...v, sortOrder: i } });
 
   await db.project.createMany({
     data: [
       { name: "Webshop relaunch", status: "active", nextAction: "Pick a new Shopify theme", deadline: addDays(today, 12) },
-      { name: "Trading course (mini)", status: "idea", nextAction: "Write the outline of 5 lessons" },
+      { name: "Online course (mini)", status: "idea", nextAction: "Write the outline of 5 lessons" },
       { name: "Freelance client website", status: "active", nextAction: "Send the first design to the client", deadline: addDays(today, -1) },
     ],
   });
   await db.inboxItem.createMany({
-    data: [{ text: "TikTok series: 30 days of funded trading" }, { text: "Ask accountant about BV vs eenmanszaak" }, { text: "Try a standing desk" }],
+    data: [{ text: "Video series: 30 days of better habits" }, { text: "Ask the accountant about the tax return" }, { text: "Try a standing desk" }],
   });
   console.log("• Business: added 6 videos, 3 projects and 3 inbox ideas");
 }
@@ -234,7 +234,7 @@ async function seedMoney() {
   if ((await db.budgetCategory.count()) > 0) return console.log("• Money: already have data, skipped");
   const today = todayKey();
   const rnd = random(99);
-  const income = ["Salary / business income", "Trading payouts", "TikTok / side income", "Other income"];
+  const income = ["Salary", "Side income", "Other income"];
   const expenses: [string, number | null][] = [
     ["Housing (rent / mortgage)", 1100],
     ["Energy & water", 180],
@@ -245,13 +245,14 @@ async function seedMoney() {
     ["Subscriptions", 50],
     ["Eating out", 150],
     ["Sport & health", 60],
-    ["Trading costs (evals, data)", 150],
-    ["Business costs", 100],
+    ["Holidays & trips", 150],
+    ["Gifts", 50],
     ["Clothing", 75],
     ["Other", 100],
   ];
   const inc = await Promise.all(income.map((name) => db.budgetCategory.create({ data: { name, kind: "income" } })));
   const exp = await Promise.all(expenses.map(([name, monthlyBudget]) => db.budgetCategory.create({ data: { name, kind: "expense", monthlyBudget } })));
+  const cat = (name: string) => [...inc, ...exp].find((c) => c.name === name)!.id;
 
   // 4 months of demo transactions
   const rows: { day: string; amount: number; categoryId: string; note: string | null }[] = [];
@@ -261,27 +262,27 @@ async function seedMoney() {
     const d = (day: number) => `${ym}-${String(day).padStart(2, "0")}`;
     const ok = (day: string) => day <= today;
     const push = (day: string, amount: number, categoryId: string, note: string | null = null) => ok(day) && rows.push({ day, amount: Math.round(amount * 100) / 100, categoryId, note });
-    push(d(1), 2600 + Math.round(rnd() * 600), inc[0].id, "Client invoices");
-    if (rnd() < 0.6) push(d(15), 400 + Math.round(rnd() * 800), inc[1].id, "Lucid payout");
-    if (rnd() < 0.5) push(d(20), 50 + Math.round(rnd() * 150), inc[2].id, "Creator rewards");
-    push(d(1), 1100, exp[0].id, "Rent");
-    push(d(2), 175, exp[1].id);
-    push(d(3), 158, exp[3].id, "Zorg + inboedel");
-    push(d(5), 55, exp[5].id);
-    push(d(5), 38 + Math.round(rnd() * 15), exp[6].id, "Netflix, Spotify, TradingView");
-    push(d(6), 59, exp[8].id, "Gym");
-    for (const day of [4, 9, 13, 18, 23, 27]) push(d(day), 45 + rnd() * 50, exp[2].id, "Albert Heijn");
-    for (const day of [8, 22]) push(d(day), 55 + rnd() * 30, exp[4].id, "Fuel");
-    if (rnd() < 0.7) push(d(12), 25 + rnd() * 60, exp[7].id);
-    if (rnd() < 0.5) push(d(10), 99, exp[9].id, "Evaluation account");
-    if (rnd() < 0.4) push(d(17), 40 + rnd() * 100, exp[11].id);
+    push(d(1), 2600 + Math.round(rnd() * 600), cat("Salary"), "Salary");
+    if (rnd() < 0.6) push(d(15), 150 + Math.round(rnd() * 350), cat("Side income"), "Freelance job");
+    if (rnd() < 0.5) push(d(20), 20 + Math.round(rnd() * 80), cat("Other income"), "Sold something online");
+    push(d(1), 1100, cat("Housing (rent / mortgage)"), "Rent");
+    push(d(2), 175, cat("Energy & water"));
+    push(d(3), 158, cat("Insurance"), "Health + home insurance");
+    push(d(5), 55, cat("Phone & internet"));
+    push(d(5), 28 + Math.round(rnd() * 15), cat("Subscriptions"), "Netflix, Spotify");
+    push(d(6), 59, cat("Sport & health"), "Gym");
+    for (const day of [4, 9, 13, 18, 23, 27]) push(d(day), 45 + rnd() * 50, cat("Groceries"), "Supermarket");
+    for (const day of [8, 22]) push(d(day), 55 + rnd() * 30, cat("Transport & fuel"), "Fuel");
+    if (rnd() < 0.7) push(d(12), 25 + rnd() * 60, cat("Eating out"));
+    if (rnd() < 0.3) push(d(10), 120 + rnd() * 180, cat("Holidays & trips"), "Weekend away");
+    if (rnd() < 0.4) push(d(17), 40 + rnd() * 100, cat("Clothing"));
   }
   await db.transaction.createMany({ data: rows });
   await db.savingsGoal.createMany({
     data: [
       { name: "Emergency fund (6 months)", target: 12000, saved: 7400 },
       { name: "New car", target: 8000, saved: 1900, deadline: `${Number(today.slice(0, 4)) + 1}-09-01` },
-      { name: "Trading buffer", target: 3000, saved: 2250 },
+      { name: "Holiday", target: 2500, saved: 1100 },
     ],
   });
   console.log(`• Money: added ${income.length + expenses.length} categories, ${rows.length} transactions and 3 savings goals`);
@@ -295,21 +296,21 @@ async function seedGoals() {
   const habit = (name: string) => db.habit.findFirst({ where: { name } });
   const project = (name: string) => db.project.findFirst({ where: { name } });
 
-  const g1 = await db.goal.create({ data: { year, title: "Become a consistently profitable funded trader" } });
-  const o1 = await db.objective.create({ data: { goalId: g1.id, quarter, title: "Trade the Lucid account with discipline" } });
-  const kr1 = await db.keyResult.create({ data: { objectiveId: o1.id, title: "Trading days without breaking a rule", startValue: 0, target: 20, current: 11, unit: "days" } });
-  await db.keyResult.create({ data: { objectiveId: o1.id, title: "Profit on the 25K Flex", startValue: 0, target: 1250, current: 820, unit: "$" } });
-  for (const name of ["Pre-market prep before 15:30", "Trading journal after the session"]) {
+  const g1 = await db.goal.create({ data: { year, title: "Get fitter and sleep better" } });
+  const o1 = await db.objective.create({ data: { goalId: g1.id, quarter, title: "Move more and go to bed on time" } });
+  const kr1 = await db.keyResult.create({ data: { objectiveId: o1.id, title: "Workouts done", startValue: 0, target: 36, current: 20, unit: "workouts" } });
+  const kr1b = await db.keyResult.create({ data: { objectiveId: o1.id, title: "Nights in bed by 23:00", startValue: 0, target: 60, current: 31, unit: "nights" } });
+  for (const [name, kr] of [["Workout 30 min", kr1.id], ["Strength training", kr1.id], ["In bed by 23:00", kr1b.id]] as const) {
     const h = await habit(name);
-    if (h) await db.habit.update({ where: { id: h.id }, data: { keyResultId: kr1.id } });
+    if (h) await db.habit.update({ where: { id: h.id }, data: { keyResultId: kr } });
   }
-  await db.task.updateMany({ where: { title: "Pre-market prep: mark NQ levels and daily bias" }, data: { keyResultId: kr1.id } });
+  await db.task.updateMany({ where: { title: "30 min workout" }, data: { keyResultId: kr1.id } });
 
-  const g2 = await db.goal.create({ data: { year, title: "Grow TikTok into a real side income" } });
-  const o2 = await db.objective.create({ data: { goalId: g2.id, quarter, title: "Post consistently" } });
-  const kr2 = await db.keyResult.create({ data: { objectiveId: o2.id, title: "Videos posted", startValue: 0, target: 24, current: 2, unit: "videos" } });
-  await db.keyResult.create({ data: { objectiveId: o2.id, title: "Followers", startValue: 1200, target: 3000, current: 1650 } });
-  await db.task.updateMany({ where: { title: "Film 2 TikToks for this week" }, data: { keyResultId: kr2.id } });
+  const g2 = await db.goal.create({ data: { year, title: "Read more and keep learning" } });
+  const o2 = await db.objective.create({ data: { goalId: g2.id, quarter, title: "Read a little every day" } });
+  const kr2 = await db.keyResult.create({ data: { objectiveId: o2.id, title: "Books finished", startValue: 0, target: 6, current: 2, unit: "books" } });
+  const reading = await habit("Read 20 minutes");
+  if (reading) await db.habit.update({ where: { id: reading.id }, data: { keyResultId: kr2.id } });
 
   const g3 = await db.goal.create({ data: { year, title: "Build a solid financial base" } });
   const o3 = await db.objective.create({ data: { goalId: g3.id, quarter, title: "Grow savings and side income" } });

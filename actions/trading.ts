@@ -107,7 +107,7 @@ export async function saveAccount(input: AccountInput) {
   if (!name || !size || !startBalance || !maxDrawdown) return { error: "Name, size, start balance and max drawdown are required." };
   const data = {
     name,
-    firm: input.firm.trim().slice(0, 40) || "Lucid",
+    firm: input.firm.trim().slice(0, 40) || "Prop firm",
     plan: input.plan?.trim().slice(0, 40) || null,
     size,
     startBalance,

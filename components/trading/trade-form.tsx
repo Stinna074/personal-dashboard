@@ -6,6 +6,7 @@ import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { addListItem, saveTrade, type TradeInput } from "@/actions/trading";
 import { Modal, inputClass, labelClass } from "@/components/modal";
+import { TIME_ZONE } from "@/lib/dates";
 
 export type Option = { id: string; name: string };
 export type TradeRow = {
@@ -31,7 +32,7 @@ export type TradeRow = {
 const EMOTIONS = ["Calm", "Confident", "Patient", "FOMO", "Fear", "Greedy", "Revenge", "Bored", "Tired"];
 
 function nowTime() {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
 }
 
 export function TradeForm({
@@ -279,7 +280,7 @@ export function TradeForm({
               </button>
             ))}
             <span className="flex gap-1">
-              <input value={newMistake} onChange={(e) => setNewMistake(e.target.value)} placeholder="New mistake" className="w-32 rounded-full border border-line bg-card px-3 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent/40" />
+              <input value={newMistake} onChange={(e) => setNewMistake(e.target.value)} placeholder="New mistake" aria-label="New mistake name" className="w-32 rounded-full border border-line bg-card px-3 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent/40" />
               <button type="button" onClick={() => addItem("mistake")} disabled={!newMistake.trim()} className="rounded-full border border-line px-2 text-xs text-muted disabled:opacity-40">
                 Add
               </button>

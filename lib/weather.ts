@@ -1,11 +1,13 @@
 import "server-only";
 import { cfg } from "@/lib/config";
+import { TIME_ZONE } from "@/lib/dates";
 
-// Weather for Hengelo (Overijssel) from Open-Meteo. No API key needed.
+// Weather for your place (Settings > You) from Open-Meteo. No API key needed.
+// Open-Meteo data is CC BY 4.0; the free API is for non-commercial use (open-meteo.com/en/terms).
 // Change the place on the Settings page (or WEATHER_LAT / WEATHER_LON / WEATHER_PLACE in .env.local).
-const lat = () => cfg("WEATHER_LAT") ?? "52.2658";
-const lon = () => cfg("WEATHER_LON") ?? "6.7931";
-export const weatherPlace = () => cfg("WEATHER_PLACE") ?? "Hengelo";
+const lat = () => cfg("WEATHER_LAT");
+const lon = () => cfg("WEATHER_LON");
+export const weatherPlace = () => cfg("WEATHER_PLACE") ?? "";
 
 export type Weather = {
   temp: number;
@@ -54,11 +56,12 @@ const CODES: Record<number, [string, string]> = {
 };
 
 export async function getWeather(): Promise<Weather | null> {
+  if (!lat() || !lon()) return null;
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat()}&longitude=${lon()}` +
     `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m` +
     `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset` +
-    `&timezone=Europe%2FAmsterdam&forecast_days=1`;
+    `&timezone=${encodeURIComponent(TIME_ZONE)}&forecast_days=1`;
   try {
     // Cache for 15 minutes so we don't call the API on every page load.
     const res = await fetch(url, { next: { revalidate: 900 }, signal: AbortSignal.timeout(5000) });

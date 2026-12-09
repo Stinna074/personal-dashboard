@@ -50,7 +50,7 @@ export function counterpartyOf(description: string): { name: string; text: strin
     const text = labelled(d, "Omschrijving") ?? "";
     return { name: name || text || "Unknown", text };
   }
-  // Card payment (BEA) or cash machine (GEA): "BEA, Apple Pay ALBERT HEIJN 1234,PAS123 NR:ABC, 02.01.24/12:34 HENGELO"
+  // Card payment (BEA) or cash machine (GEA): "BEA, Apple Pay ALBERT HEIJN 1234,PAS123 NR:ABC, 02.01.24/12:34 AMSTERDAM"
   // or "BEA NR:ABC123 02.01.24/12.34 ALBERT HEIJN 1234,PAS123"
   const card = /^(BEA|GEA)\b/i.exec(d);
   if (card) {

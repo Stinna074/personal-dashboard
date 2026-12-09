@@ -1,7 +1,20 @@
 import { formatMoney } from "@/lib/format";
 // Date helpers. Everything uses Europe/Amsterdam time, dd-mm-yyyy and a 24-hour clock.
 
-export const TIME_ZONE = "Europe/Amsterdam";
+// Every day in the dashboard follows this time zone. Set NEXT_PUBLIC_TIME_ZONE in .env.local
+// (before building) to use another one, e.g. Europe/Brussels.
+export const TIME_ZONE = validZone(process.env.NEXT_PUBLIC_TIME_ZONE) ?? "Europe/Amsterdam";
+
+/** A misspelled zone would crash every date on every page, so it falls back to the default instead. */
+function validZone(zone: string | undefined): string | null {
+  if (!zone?.trim()) return null;
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone: zone.trim() });
+    return zone.trim();
+  } catch {
+    return null;
+  }
+}
 
 /** "YYYY-MM-DD" for a moment in Amsterdam time (defaults to now). */
 export function dayKey(date: Date = new Date()): string {

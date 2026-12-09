@@ -72,7 +72,7 @@ export function TransactionForm({ categories, today }: { categories: Category[];
           </option>
         ))}
       </select>
-      <input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Note (optional)" className={inputClass} />
+      <input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Note (optional)" aria-label="Note (optional)" className={inputClass} />
       {error && <p className="text-sm text-danger">{error}</p>}
       <button disabled={pending} className="bg-brand w-full rounded-lg py-2 text-sm font-medium disabled:opacity-60">
         Add {kind}
@@ -106,7 +106,7 @@ export function TransactionList({ transactions, categories }: { transactions: Tx
             <button
               aria-label="Delete transaction"
               onClick={() => start(async () => { await deleteTransaction(t.id); router.refresh(); })}
-              className="text-muted opacity-100 hover:text-danger md:opacity-0 md:group-hover:opacity-100"
+              className="-my-1 grid size-8 shrink-0 place-items-center rounded-full text-muted opacity-100 hover:bg-card-hover hover:text-danger md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
             >
               <Trash2 size={15} />
             </button>
@@ -158,12 +158,12 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         }}
         className="mt-4 flex flex-wrap gap-2"
       >
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New category" className={`${inputClass} min-w-0 flex-1`} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New category" aria-label="New category name" className={`${inputClass} min-w-0 flex-1`} />
         <select value={kind} onChange={(e) => setKind(e.target.value as "expense")} className={`${inputClass} w-32`} aria-label="Type">
           <option value="expense">Expense</option>
           <option value="income">Income</option>
         </select>
-        {kind === "expense" && <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Budget / month" className={`${inputClass} w-36`} />}
+        {kind === "expense" && <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Budget / month" aria-label="Budget per month" className={`${inputClass} w-36`} />}
         <button disabled={pending || !name.trim()} className="bg-brand rounded-lg px-3 text-sm disabled:opacity-50">
           Add
         </button>
@@ -195,7 +195,7 @@ function CategoryRow({ category, onError }: { category: Category; onError: (e: s
       <button
         aria-label={`Delete ${category.name}`}
         onClick={() => start(async () => { const res = await deleteCategory(category.id); onError(res.error ?? null); router.refresh(); })}
-        className="rounded p-1 text-muted hover:text-danger"
+        className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-danger"
       >
         <X size={15} />
       </button>
@@ -239,7 +239,7 @@ function GoalRow({ goal: g, today, onEdit }: { goal: Goal; today: string; onEdit
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <span className="flex items-center gap-2 font-medium">
           <PiggyBank size={16} className="text-accent" /> {g.name}
-          <button aria-label={`Edit ${g.name}`} onClick={onEdit} className="text-muted hover:text-fg">
+          <button aria-label={`Edit ${g.name}`} onClick={onEdit} className="-my-1 grid size-8 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-fg">
             <Pencil size={13} />
           </button>
         </span>
@@ -262,8 +262,8 @@ function GoalRow({ goal: g, today, onEdit }: { goal: Goal; today: string; onEdit
           }}
           className="flex gap-1"
         >
-          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+ €" className="w-20 rounded-md border border-line bg-card px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent/40" aria-label={`Add money to ${g.name}`} />
-          <button disabled={pending || !amount} className="rounded-md border border-line px-2 hover:bg-card-hover disabled:opacity-40">
+          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="+ €" className="min-h-8 w-20 rounded-md border border-line bg-card px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent/40" aria-label={`Add money to ${g.name}`} />
+          <button disabled={pending || !amount} className="min-h-8 rounded-md border border-line px-2.5 hover:bg-card-hover disabled:opacity-40">
             Add
           </button>
         </form>

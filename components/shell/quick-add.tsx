@@ -4,20 +4,28 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { addTask } from "@/actions/tasks";
 import { addInboxItem } from "@/actions/business";
+import { createNote } from "@/actions/notes";
 import { getTradeOptions } from "@/actions/trading";
 import { TradeForm } from "@/components/trading/trade-form";
 
 // Quick add, opened with Ctrl+K (Windows) or Cmd+K (Mac), or the + button in the top bar.
-type Kind = "task" | "idea" | "trade";
+type Kind = "task" | "note" | "idea" | "trade";
 type TradeOptions = Awaited<ReturnType<typeof getTradeOptions>>;
 
 const PLACEHOLDER: Record<Kind, string> = {
   task: "What needs to be done today?",
+  note: "A quick note to keep…",
   idea: "Capture an idea for later…",
   trade: "",
 };
 
-export function QuickAdd() {
+export function QuickAdd({ off = [] }: { off?: string[] }) {
+  const kinds: [Kind, string][] = [
+    ["task", "Task"],
+    ...(off.includes("notes") ? [] : ([["note", "Note"]] as [Kind, string][])),
+    ...(off.includes("business") ? [] : ([["idea", "Idea"]] as [Kind, string][])),
+    ...(off.includes("trading") ? [] : ([["trade", "Trade"]] as [Kind, string][])),
+  ];
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind>("task");
   const [text, setText] = useState("");
@@ -77,6 +85,10 @@ export function QuickAdd() {
       if (kind === "task") {
         const res = await addTask(text, { priority });
         setStatus(res.priorityFull ? "Added, but your top 3 is full, so it is a normal task." : "Task added.");
+      } else if (kind === "note") {
+        const t = text.trim();
+        await createNote(t.length > 60 ? { title: `${t.slice(0, 57).trimEnd()}…`, body: t } : { title: t });
+        setStatus("Note saved to Notes & lists.");
       } else {
         await addInboxItem(text);
         setStatus("Idea saved to your inbox.");
@@ -102,9 +114,11 @@ export function QuickAdd() {
 
   const tab = (k: Kind, label: string, key: string) => (
     <button
+      key={k}
       type="button"
       onClick={() => choose(k)}
-      className={`rounded-lg px-2.5 py-1 ${kind === k ? "bg-brand font-medium" : "text-muted hover:bg-card-hover hover:text-fg"}`}
+      aria-pressed={kind === k}
+      className={`min-h-9 rounded-lg px-2.5 py-1 ${kind === k ? "bg-brand font-medium" : "text-muted hover:bg-card-hover hover:text-fg"}`}
     >
       {label} <span className="text-[10px] opacity-60">{key}</span>
     </button>
@@ -116,23 +130,23 @@ export function QuickAdd() {
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
-          if (e.altKey && ["1", "2", "3"].includes(e.key)) {
+          const n = Number(e.key);
+          if (e.altKey && n >= 1 && n <= kinds.length) {
             e.preventDefault();
-            choose((["task", "idea", "trade"] as Kind[])[Number(e.key) - 1]);
+            choose(kinds[n - 1][0]);
           }
         }}
         className="w-full max-w-lg rounded-3xl border border-line bg-bg p-5 card-shadow"
       >
-        <div className="mb-3 flex gap-2 text-sm">
-          {tab("task", "Task", "Alt+1")}
-          {tab("idea", "Idea", "Alt+2")}
-          {tab("trade", "Trade", "Alt+3")}
+        <div className="mb-3 flex flex-wrap gap-2 text-sm" role="group" aria-label="What to add">
+          {kinds.map(([k, label], i) => tab(k, label, `Alt+${i + 1}`))}
         </div>
         <input
           ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={PLACEHOLDER[kind]}
+          aria-label={PLACEHOLDER[kind]}
           className="w-full bg-transparent text-lg outline-none focus-visible:ring-2 focus-visible:ring-accent/40 placeholder:text-muted/60"
         />
         <div className="mt-4 flex items-center justify-between gap-2 text-sm">
@@ -142,7 +156,7 @@ export function QuickAdd() {
               Make it a top 3 priority
             </label>
           ) : (
-            <span className="text-muted">Saved to the ideas inbox on Business.</span>
+            <span className="text-muted">{kind === "note" ? "Saved to Notes & lists." : "Saved to the ideas inbox on Business."}</span>
           )}
           <div className="flex items-center gap-3">
             {status && <span className="text-accent">{status}</span>}

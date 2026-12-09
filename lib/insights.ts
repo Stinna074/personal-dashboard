@@ -9,7 +9,7 @@ import { money } from "@/lib/stats/trading";
 const MIN_DAYS = 5;
 const WINDOW = 90;
 
-export type Insight = { id: string; area: "sleep" | "habits" | "workout"; title: string; text: string; detail: string };
+export type Insight = { id: string; area: "sleep" | "habits" | "workout" | "mood"; title: string; text: string; detail: string };
 
 const avg = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
 const pct = (n: number) => `${Math.round(n)}%`;
@@ -17,12 +17,13 @@ const pct = (n: number) => `${Math.round(n)}%`;
 export async function getInsights(today: string): Promise<{ insights: Insight[]; window: number; minDays: number }> {
   const from = addDays(today, -WINDOW + 1);
   const yesterday = addDays(today, -1); // today isn't finished yet
-  const [trades, sleep, habits, logs, workouts] = await Promise.all([
+  const [trades, sleep, habits, logs, workouts, checkIns] = await Promise.all([
     db.trade.findMany({ where: { day: { gte: from, lte: yesterday } }, select: { day: true, pnl: true } }),
     sleepByDay(from, yesterday),
     db.habit.findMany({ where: { active: true, frequency: "daily" }, select: { id: true, name: true, createdAt: true } }),
     db.habitLog.findMany({ where: { day: { gte: from, lte: yesterday } }, select: { habitId: true, day: true } }),
     db.workout.findMany({ where: { day: { gte: from, lte: yesterday } }, select: { day: true } }),
+    db.dailyNote.findMany({ where: { day: { gte: from, lte: today }, OR: [{ mood: { not: null } }, { energy: { not: null } }] }, select: { day: true, mood: true, energy: true } }),
   ]);
   const insights: Insight[] = [];
 
@@ -122,6 +123,40 @@ export async function getInsights(today: string): Promise<{ insights: Insight[];
         });
       }
     }
+  }
+
+  // 4. Sleep and mood: the check-in of a day against the night before it.
+  const one = (n: number) => n.toFixed(1).replace(".", ",");
+  const moodDays = checkIns.filter((c) => c.mood);
+  const moodRested = moodDays.filter((c) => (sleep.get(c.day)?.hours ?? 0) >= 7);
+  const moodShort = moodDays.filter((c) => sleep.has(c.day) && sleep.get(c.day)!.hours < 7);
+  if (moodRested.length >= MIN_DAYS && moodShort.length >= MIN_DAYS) {
+    const a = avg(moodRested.map((c) => c.mood!));
+    const b = avg(moodShort.map((c) => c.mood!));
+    insights.push({
+      id: "sleep-mood",
+      area: "mood",
+      title: "Sleep and mood",
+      text: Math.abs(a - b) < 0.3 ? `Your mood is about the same after a short night (${one(b)}) as after 7+ hours (${one(a)}).` : `Your mood averages ${one(a)} of 5 after 7+ hours of sleep, and ${one(b)} after a shorter night.`,
+      detail: `${moodRested.length} rested and ${moodShort.length} short-night days with a check-in`,
+    });
+  }
+
+  // 5. Workouts and energy.
+  const energyDays = checkIns.filter((c) => c.energy && c.day <= yesterday);
+  const workoutSet = new Set(workouts.map((w) => w.day));
+  const eW = energyDays.filter((c) => workoutSet.has(c.day));
+  const eWo = energyDays.filter((c) => !workoutSet.has(c.day));
+  if (eW.length >= MIN_DAYS && eWo.length >= MIN_DAYS) {
+    const a = avg(eW.map((c) => c.energy!));
+    const b = avg(eWo.map((c) => c.energy!));
+    insights.push({
+      id: "workout-energy",
+      area: "mood",
+      title: "Workouts and energy",
+      text: Math.abs(a - b) < 0.3 ? `Your energy is about the same on workout days (${one(a)}) as on other days (${one(b)}).` : `Your energy averages ${one(a)} of 5 on workout days, and ${one(b)} on other days.`,
+      detail: `${eW.length} workout days and ${eWo.length} other days with a check-in`,
+    });
   }
 
   return { insights, window: WINDOW, minDays: MIN_DAYS };

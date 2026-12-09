@@ -74,7 +74,7 @@ export function Projects({ projects, keyResults, today }: { projects: ProjectVie
                   </span>
                 )}
                 {p.openTasks > 0 && <span>{p.openTasks} open tasks</span>}
-                <button aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)} className="ml-auto rounded p-1 hover:bg-card-hover hover:text-fg">
+                <button aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)} className="-my-1 ml-auto grid size-8 place-items-center rounded-full hover:bg-card-hover hover:text-fg">
                   <Pencil size={14} />
                 </button>
               </div>
