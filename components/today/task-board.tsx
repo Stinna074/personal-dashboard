@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Check, GripVertical, Plus, Star, Target, Trash2 } from "lucide-react";
+import { Check, GripVertical, Plus, Star, Target, Timer, Trash2 } from "lucide-react";
 import { addTask, deleteTask, renameTask, reorderTasks, togglePriority, toggleTask } from "@/actions/tasks";
 import { Card } from "@/components/ui";
 
@@ -111,20 +111,21 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
         ) : (
           <ol className="divide-y divide-line">
             {priorities.map((t, i) => (
-              <li key={t.id} className="group flex items-center gap-3 py-2.5">
+              <li key={t.id} className="group flex items-center gap-2 py-1.5">
                 <span className="figure w-5 shrink-0 text-2xl italic leading-none text-accent">{i + 1}</span>
                 <CheckButton done={t.done} onClick={() => onToggle(t)} />
                 <span className={`min-w-0 flex-1 break-words ${t.done ? "text-muted line-through" : "font-medium"}`}>
                   {t.title}
                   <TaskTags task={t} />
                 </span>
-                <button aria-label="Remove from top 3" onClick={() => onStar(t)} className="text-warn">
+                {!t.done && <FocusButton task={t} />}
+                <button aria-label="Remove from top 3" onClick={() => onStar(t)} className="grid size-9 shrink-0 place-items-center rounded-full text-warn hover:bg-card-hover">
                   <Star size={18} fill="currentColor" />
                 </button>
                 <button
                   aria-label="Delete task"
                   onClick={() => onDelete(t)}
-                  className="text-muted opacity-100 hover:text-danger md:opacity-0 md:group-hover:opacity-100"
+                  className="grid size-9 shrink-0 place-items-center rounded-full text-muted opacity-100 hover:bg-card-hover hover:text-danger md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -160,13 +161,13 @@ export function TaskBoard({ tasks: initial }: { tasks: TaskItem[] }) {
           <summary className="cursor-pointer text-sm text-muted">Completed ({doneOthers.length})</summary>
           <ul className="mt-2 space-y-1">
             {doneOthers.map((t) => (
-              <li key={t.id} className="group flex items-center gap-3 py-1">
+              <li key={t.id} className="group flex items-center gap-2">
                 <CheckButton done onClick={() => onToggle(t)} />
                 <span className="flex-1 text-muted line-through">{t.title}</span>
                 <button
                   aria-label="Delete task"
                   onClick={() => onDelete(t)}
-                  className="text-muted opacity-0 hover:text-danger group-hover:opacity-100"
+                  className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-danger md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -203,14 +204,14 @@ function TaskTags({ task }: { task: TaskItem }) {
 
 function CheckButton({ done, onClick }: { done: boolean; onClick: () => void }) {
   return (
-    <button
-      aria-label={done ? "Mark as not done" : "Mark as done"}
-      onClick={onClick}
-      className={`grid size-5 shrink-0 place-items-center rounded-md border transition-colors ${
-        done ? "bg-brand border-transparent" : "border-muted/60 hover:border-accent"
-      }`}
-    >
-      {done && <Check size={14} strokeWidth={3} />}
+    <button aria-label={done ? "Mark as not done" : "Mark as done"} onClick={onClick} className="group/check grid size-9 shrink-0 place-items-center rounded-full">
+      <span
+        className={`grid size-5 place-items-center rounded-md border transition-colors ${
+          done ? "bg-brand border-transparent" : "border-muted/60 group-hover/check:border-accent"
+        }`}
+      >
+        {done && <Check size={14} strokeWidth={3} />}
+      </span>
     </button>
   );
 }
@@ -235,11 +236,11 @@ function SortableTask({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`group flex items-center gap-2 bg-card py-2 ${isDragging ? "relative z-10 rounded-lg shadow-lg" : ""}`}
+      className={`group flex items-center gap-1 bg-card py-0.5 ${isDragging ? "relative z-10 rounded-lg shadow-lg" : ""}`}
     >
       <button
         aria-label="Drag to reorder"
-        className="cursor-grab touch-none text-muted/50 hover:text-muted active:cursor-grabbing"
+        className="grid h-9 w-6 shrink-0 cursor-grab touch-none place-items-center text-muted/50 hover:text-muted active:cursor-grabbing"
         {...attributes}
         {...listeners}
       >
@@ -266,21 +267,36 @@ function SortableTask({
           <TaskTags task={task} />
         </span>
       )}
+      <FocusButton task={task} />
       <button
         aria-label={task.isPriority ? "Remove from top 3" : "Add to top 3"}
         onClick={onStar}
-        className={task.isPriority ? "text-warn" : "text-muted/50 hover:text-warn"}
+        className={`grid size-9 shrink-0 place-items-center rounded-full hover:bg-card-hover ${task.isPriority ? "text-warn" : "text-muted/50 hover:text-warn"}`}
       >
         <Star size={18} fill={task.isPriority ? "currentColor" : "none"} />
       </button>
       <button
         aria-label="Delete task"
         onClick={onDelete}
-        className="text-muted opacity-100 hover:text-danger md:opacity-0 md:group-hover:opacity-100"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-muted opacity-100 hover:bg-card-hover hover:text-danger md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100"
       >
         <Trash2 size={16} />
       </button>
     </li>
+  );
+}
+
+/** Starts a focus block on this task (the timer itself lives in the page frame). */
+function FocusButton({ task }: { task: TaskItem }) {
+  return (
+    <button
+      aria-label={`Start a focus block on ${task.title}`}
+      title="Focus on this task"
+      onClick={() => window.dispatchEvent(new CustomEvent("start-focus", { detail: { taskId: task.id, title: task.title } }))}
+      className="grid size-9 shrink-0 place-items-center rounded-full text-muted/60 hover:bg-card-hover hover:text-accent md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100"
+    >
+      <Timer size={16} />
+    </button>
   );
 }
 
@@ -305,7 +321,8 @@ function AddTaskForm({ onAdded }: { onAdded: (message: string | null) => void })
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Add a task…"
-        className="flex-1 rounded-lg border border-line bg-card px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus:border-accent"
+        aria-label="New task for today"
+        className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus:border-accent"
       />
       <button disabled={pending} aria-label="Add task" className="grid place-items-center bg-brand rounded-xl px-3 disabled:opacity-60">
         <Plus size={18} />

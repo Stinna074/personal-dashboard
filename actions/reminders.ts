@@ -20,6 +20,8 @@ export async function updateReminderSettings(input: ReminderSettings) {
     habits: clean(input.habits, DEFAULT_REMINDERS.habits.time),
     trading: clean(input.trading, DEFAULT_REMINDERS.trading.time),
     review: clean(input.review, DEFAULT_REMINDERS.review.time),
+    dates: clean(input.dates ?? DEFAULT_REMINDERS.dates, DEFAULT_REMINDERS.dates.time),
+    shutdown: clean(input.shutdown ?? DEFAULT_REMINDERS.shutdown, DEFAULT_REMINDERS.shutdown.time),
     push: !!input.push,
     ntfyServer: server,
     ntfyTopic: topic,

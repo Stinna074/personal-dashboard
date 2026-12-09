@@ -11,7 +11,16 @@ import { backupDir, copyDatabase } from "@/lib/backup";
 
 const WINDOW_MS = 5 * 60 * 1000;
 
-const SEED_TASKS = [
+// Each list holds the current example data and, further down, older versions of it,
+// so example data from an earlier install can still be removed.
+export const SEED_TASKS = [
+  "Plan the week ahead",
+  "Call the dentist for a check-up",
+  "Pay the energy bill",
+  "Tidy the desk",
+  "Book a table for Saturday",
+  "Sort old clothes for donation",
+  "Renew the library card",
   "Pre-market prep: mark NQ levels and daily bias",
   "Film 2 TikToks for this week",
   "Send invoice to client",
@@ -20,10 +29,13 @@ const SEED_TASKS = [
   "Plan tomorrow before 21:00",
   "Reply to accountant about BTW",
   "Write script for product video",
-  "Check Lucid payout rules",
+  "Check prop firm payout rules",
+  "Check Lucid payout rules", // older example data
 ];
-const SEED_FOCUS = "Only A+ setups during the NY session";
+const SEED_FOCUS = ["Finish the most important task before lunch", "Only A+ setups during the NY session"];
 const SEED_HABITS = [
+  "Drink 2 litres of water",
+  "Plan tomorrow the evening before",
   "Pre-market prep before 15:30",
   "Trading journal after the session",
   "Workout 30 min",
@@ -33,8 +45,11 @@ const SEED_HABITS = [
   "Weekly review (Sunday)",
   "Strength training",
 ];
-const SEED_DONE_ON_SEED_DAY = ["Pre-market prep before 15:30", "Read 20 minutes"];
+const SEED_DONE_ON_SEED_DAY = ["Drink 2 litres of water", "Pre-market prep before 15:30", "Read 20 minutes"];
 const SEED_JOURNALS = [
+  "Good day. Did the hardest task first and felt calm all afternoon.",
+  "Too much screen time tonight. The phone stays out of the bedroom tomorrow.",
+  "Productive day, finished the big report.",
   "Good session. Waited for the sweep of the London high before entering, felt calm.",
   "Overtraded after the first loss. Need to stop after one red trade.",
   "Productive day, finished the product video script.",
@@ -43,6 +58,12 @@ const SEED_JOURNALS = [
 const SEED_WORKOUT_NOTES = ["Push day", "Easy pace"];
 const SEED_TRADE_NOTES = ["Waited for displacement and entered on the FVG.", "Entered without confirmation.", "Valid setup, just didn't work."];
 const SEED_VIDEOS = [
+  "3 tips to plan your week in 10 minutes",
+  "A day in my life",
+  "My desk setup (60 sec)",
+  "My morning routine",
+  "Why I write a journal every day",
+  "What one year of saving taught me",
   "3 mistakes I made in my first prop firm challenge",
   "Day in the life of a Dutch day trader",
   "What is a Silver Bullet setup? (60 sec)",
@@ -50,15 +71,16 @@ const SEED_VIDEOS = [
   "Why I journal every trade",
   "Funded payout reaction",
 ];
-const SEED_PROJECTS = ["Webshop relaunch", "Trading course (mini)", "Freelance client website"];
-const SEED_INBOX = ["TikTok series: 30 days of funded trading", "Ask accountant about BV vs eenmanszaak", "Try a standing desk"];
-const SEED_TX_NOTES = ["Client invoices", "Lucid payout", "Creator rewards", "Rent", "Zorg + inboedel", "Netflix, Spotify, TradingView", "Gym", "Albert Heijn", "Fuel", "Evaluation account"];
+const SEED_PROJECTS = ["Webshop relaunch", "Online course (mini)", "Freelance client website", "Trading course (mini)"];
+const SEED_INBOX = ["Video series: 30 days of better habits", "Ask the accountant about the tax return", "Try a standing desk", "TikTok series: 30 days of funded trading", "Ask accountant about BV vs eenmanszaak"];
+const SEED_TX_NOTES = ["Salary", "Freelance job", "Sold something online", "Health + home insurance", "Netflix, Spotify", "Supermarket", "Weekend away", "Client invoices", "Prop firm payout", "Lucid payout", "Creator rewards", "Rent", "Zorg + inboedel", "Netflix, Spotify, TradingView", "Gym", "Albert Heijn", "Fuel", "Evaluation account"];
 const SEED_SAVINGS = [
   { name: "Emergency fund (6 months)", target: 12000 },
   { name: "New car", target: 8000 },
+  { name: "Holiday", target: 2500 },
   { name: "Trading buffer", target: 3000 },
 ];
-const SEED_GOALS = ["Become a consistently profitable funded trader", "Grow TikTok into a real side income", "Build a solid financial base"];
+const SEED_GOALS = ["Get fitter and sleep better", "Read more and keep learning", "Become a consistently profitable funded trader", "Grow TikTok into a real side income", "Build a solid financial base"];
 
 export type DemoGroupKey = "tasks" | "habitLogs" | "health" | "trades" | "content" | "money" | "savings" | "goals";
 
@@ -212,7 +234,7 @@ export async function removeDemoData(keys: DemoGroupKey[]): Promise<{ backup: st
 
   if (want.has("tasks")) {
     removed += (await db.task.deleteMany({ where: { id: { in: d.tasks.map((t) => t.id) } } })).count;
-    if (d.taskSeedDay) await db.dailyNote.updateMany({ where: { day: d.taskSeedDay, focus: SEED_FOCUS }, data: { focus: null } });
+    if (d.taskSeedDay) await db.dailyNote.updateMany({ where: { day: d.taskSeedDay, focus: { in: SEED_FOCUS } }, data: { focus: null } });
   }
   if (want.has("habitLogs")) removed += (await db.habitLog.deleteMany({ where: { id: { in: d.habitLogIds } } })).count;
   if (want.has("health")) {
@@ -225,7 +247,12 @@ export async function removeDemoData(keys: DemoGroupKey[]): Promise<{ backup: st
       removed++;
     }
   }
-  if (want.has("trades")) removed += (await db.trade.deleteMany({ where: { id: { in: d.trades.map((t) => t.id) } } })).count;
+  if (want.has("trades")) {
+    removed += (await db.trade.deleteMany({ where: { id: { in: d.trades.map((t) => t.id) } } })).count;
+    // The example account goes too, once it has no trades left.
+    const example = await db.tradingAccount.findFirst({ where: { name: "Example prop account (25K)", firm: "Example firm" }, select: { id: true } });
+    if (example && (await db.trade.count({ where: { accountId: example.id } })) === 0) await db.tradingAccount.delete({ where: { id: example.id } }).catch(() => null);
+  }
   if (want.has("content")) {
     removed += (await db.contentItem.deleteMany({ where: { id: { in: d.videos.map((v) => v.id) } } })).count;
     removed += (await db.project.deleteMany({ where: { id: { in: d.projects.map((p) => p.id) } } })).count;

@@ -129,7 +129,7 @@ export function PreTradeChecklist({ setups }: { setups: Setup[] }) {
                   setDraft(setup.checklist.join("\n"));
                   setEditing(true);
                 }}
-                className="ml-auto inline-flex items-center gap-1 text-xs text-muted hover:text-fg"
+                className="ml-auto inline-flex min-h-8 items-center gap-1 text-xs text-muted hover:text-fg"
               >
                 <Pencil size={12} /> Edit points
               </button>

@@ -1,7 +1,8 @@
 {
   "name": "personal-dashboard",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,7 +12,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "setup": "prisma migrate deploy && prisma db seed"
+    "setup": "prisma migrate deploy && prisma db seed",
+    "licenses": "node scripts/check-licenses.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

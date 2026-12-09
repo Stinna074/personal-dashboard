@@ -12,6 +12,7 @@ import { databaseFile } from "@/lib/backup";
 
 export type ConfigKey =
   | "USER_NAME"
+  | "USER_ABOUT"
   | "WEATHER_PLACE"
   | "WEATHER_LAT"
   | "WEATHER_LON"
@@ -27,6 +28,7 @@ export type ConfigKey =
 export const SECRET_KEYS: ConfigKey[] = ["ANTHROPIC_API_KEY", "ICLOUD_APP_PASSWORD", "CALENDAR_ICS_URLS", "HEALTH_TOKEN", "FINNHUB_API_KEY"];
 export const CONFIG_KEYS: ConfigKey[] = [
   "USER_NAME",
+  "USER_ABOUT",
   "WEATHER_PLACE",
   "WEATHER_LAT",
   "WEATHER_LON",

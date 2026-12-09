@@ -32,7 +32,7 @@ export function HabitManager({ habits }: { habits: Habit[] }) {
   return (
     <div className="space-y-5">
       <form onSubmit={add} className="flex flex-wrap items-center gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New habit, e.g. Meditate 10 min" className={`${input} min-w-0 flex-1`} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New habit, e.g. Meditate 10 min" aria-label="New habit name" className={`${input} min-w-0 flex-1`} />
         <select value={frequency} onChange={(e) => setFrequency(e.target.value as "daily" | "weekly")} className={input} aria-label="How often">
           <option value="daily">Every day</option>
           <option value="weekly">Times per week</option>

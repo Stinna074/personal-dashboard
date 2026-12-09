@@ -11,6 +11,7 @@ export type WeekDay = {
   tasks: { id: string; title: string; done: boolean; priority: boolean; repeats: boolean }[];
   planned: { id: string; title: string }[];
   events: { id: string; title: string; time: string; color: string }[];
+  focusMinutes?: number;
 };
 
 function label(day: string) {
@@ -53,6 +54,11 @@ export function WeekBoard({ days }: { days: WeekDay[] }) {
               <h2 className="text-base font-semibold">{weekday}</h2>
               <span className={`text-xs tabular-nums ${d.isToday ? "font-semibold text-accent" : "text-muted"}`}>{d.isToday ? "Today" : date}</span>
             </header>
+            {!!d.focusMinutes && (
+              <p className="-mt-2 mb-2 text-xs text-muted">
+                Focus: {d.focusMinutes >= 60 ? `${Math.floor(d.focusMinutes / 60)}h ${d.focusMinutes % 60 ? `${d.focusMinutes % 60}m` : ""}`.trim() : `${d.focusMinutes} min`}
+              </p>
+            )}
 
             {d.events.length > 0 && (
               <ul className="mb-3 space-y-1">
@@ -73,16 +79,16 @@ export function WeekBoard({ days }: { days: WeekDay[] }) {
                   draggable={!t.done}
                   onDragStart={() => setDragId(t.id)}
                   onDragEnd={() => setDragId(null)}
-                  className="group flex items-start gap-2 rounded-lg px-1 py-1 text-sm hover:bg-card-hover"
+                  className="group flex items-start gap-1 rounded-lg text-sm hover:bg-card-hover"
                 >
                   <button
                     onClick={() => start(() => toggleTask(t.id))}
                     aria-label={t.done ? "Mark as not done" : "Mark as done"}
-                    className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded border ${t.done ? "border-accent bg-accent text-white" : "border-line"}`}
+                    className="grid size-8 shrink-0 place-items-center rounded-lg"
                   >
-                    {t.done && <Check size={11} />}
+                    <span className={`grid size-4 place-items-center rounded border ${t.done ? "border-accent bg-accent text-white" : "border-line"}`}>{t.done && <Check size={11} />}</span>
                   </button>
-                  <span className={`min-w-0 flex-1 break-words ${t.done ? "text-muted line-through" : ""}`}>
+                  <span className={`min-w-0 flex-1 break-words py-1.5 ${t.done ? "text-muted line-through" : ""}`}>
                     {t.title}
                     {t.priority && <Star size={11} className="ml-1 inline fill-current text-accent" aria-label="Top 3" />}
                     {t.repeats && <Repeat size={11} className="ml-1 inline text-muted" aria-label="Repeating" />}
@@ -90,7 +96,7 @@ export function WeekBoard({ days }: { days: WeekDay[] }) {
                   <button
                     onClick={() => start(() => deleteTask(t.id))}
                     aria-label="Delete task"
-                    className="shrink-0 text-muted opacity-0 hover:text-fg group-hover:opacity-100 focus:opacity-100"
+                    className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:text-fg md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
                   >
                     <Trash2 size={13} />
                   </button>

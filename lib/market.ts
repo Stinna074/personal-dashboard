@@ -1,5 +1,7 @@
 import "server-only";
 import { cfg } from "@/lib/config";
+import { sourceOn } from "@/lib/sources";
+import { TIME_ZONE } from "@/lib/dates";
 
 // Market data from free sources. Each part fails quietly: the page then shows a short note instead.
 // - NQ price: Yahoo Finance (unofficial, about 10-15 min delayed, no key)
@@ -11,6 +13,7 @@ const UA = { "User-Agent": "Mozilla/5.0 (personal dashboard)" };
 export type Quote = { price: number; change: number; changePct: number; time: string; points: { label: string; value: number }[] };
 
 export async function getNqQuote(): Promise<Quote | null> {
+  if (!(await sourceOn("yahoo"))) return null;
   try {
     const res = await fetch("https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?interval=15m&range=1d", {
       headers: UA,
@@ -23,7 +26,7 @@ export async function getNqQuote(): Promise<Quote | null> {
     if (!r?.meta?.regularMarketPrice) return null;
     const price: number = r.meta.regularMarketPrice;
     const prev: number = r.meta.chartPreviousClose ?? r.meta.previousClose ?? price;
-    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit", hour12: false });
+    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hour12: false });
     const closes: (number | null)[] = r.indicators?.quote?.[0]?.close ?? [];
     const stamps: number[] = r.timestamp ?? [];
     const points = stamps
@@ -46,6 +49,7 @@ export type EconEvent = { title: string; day: string; time: string; impact: stri
 
 /** High-impact USD events this week (CPI, NFP, FOMC…), in Amsterdam time. */
 export async function getEconomicCalendar(): Promise<EconEvent[] | null> {
+  if (!(await sourceOn("forexfactory"))) return null;
   try {
     const res = await fetch("https://nfs.faireconomy.media/ff_calendar_thisweek.json", {
       headers: UA,
@@ -54,8 +58,8 @@ export async function getEconomicCalendar(): Promise<EconEvent[] | null> {
     });
     if (!res.ok) return null;
     const list: { title: string; country: string; date: string; impact: string; forecast?: string; previous?: string }[] = await res.json();
-    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit" });
-    const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit", hour12: false });
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+    const time = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hour12: false });
     return list
       .filter((e) => e.country === "USD" && (e.impact === "High" || e.impact === "Medium"))
       .map((e) => {
@@ -79,7 +83,7 @@ export async function getHeadlines(): Promise<Headline[] | null | "no-key"> {
     });
     if (!res.ok) return null;
     const list: { headline: string; source: string; url: string; datetime: number; summary: string }[] = await res.json();
-    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
     return list.slice(0, 8).map((n) => ({
       headline: n.headline,
       source: n.source,

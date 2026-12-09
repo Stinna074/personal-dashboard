@@ -93,7 +93,7 @@ export function BankImport({ categories, rules }: { categories: Category[]; rule
                   type="button"
                   aria-label={`Forget ${r.match}`}
                   onClick={() => start(async () => { await deleteCategoryRule(r.id); router.refresh(); })}
-                  className="rounded p-0.5 text-muted hover:text-danger"
+                  className="-my-1 grid size-7 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-danger"
                 >
                   <X size={13} />
                 </button>

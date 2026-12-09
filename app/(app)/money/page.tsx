@@ -8,6 +8,8 @@ import { addMonths, eur, formatMonth, todayKey } from "@/lib/dates";
 import { Card, PageHeader, WidePage, statRow } from "@/components/ui";
 import { StatCard } from "@/components/stat-card";
 import { CategoryManager, SavingsGoals, TransactionForm, TransactionList } from "@/components/money/money-ui";
+import { NetWorthCard } from "@/components/money/net-worth";
+import { getNetWorth, netWorthHistory, saveNetWorthSnapshot } from "@/lib/net-worth";
 
 export default async function MoneyPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const params = await searchParams;
@@ -25,6 +27,9 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     db.fixedCost.findMany({ orderBy: [{ active: "desc" }, { nextDay: "asc" }], include: { category: { select: { name: true } } } }),
     db.categoryRule.findMany({ orderBy: { match: "asc" }, include: { category: { select: { name: true } } } }),
   ]);
+  const netWorth = await getNetWorth();
+  await saveNetWorthSnapshot(netWorth);
+  const nwHistory = await netWorthHistory();
   const bookedThisMonth = monthTx.filter((t) => t.fixedCostId).reduce((s, t) => s + t.amount, 0);
   const kindOf = (id: string) => categories.find((c) => c.id === id)?.kind;
   const income = monthTx.filter((t) => kindOf(t.categoryId) === "income").reduce((s, t) => s + t.amount, 0);
@@ -129,7 +134,10 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           />
         </Card>
 
-        <Card title="Savings goals" className="xl:col-span-6 uw:col-span-4">
+        <Card id="net-worth" title="Net worth" subtitle="What you own minus what you owe" className="scroll-mt-6 xl:col-span-12 uw:col-span-4">
+          <NetWorthCard {...netWorth} history={nwHistory} />
+        </Card>
+        <Card id="savings" title="Savings goals" className="scroll-mt-6 xl:col-span-6 uw:col-span-4">
           <SavingsGoals today={today} goals={goals.map((g) => ({ id: g.id, name: g.name, target: g.target, saved: g.saved, deadline: g.deadline }))} />
         </Card>
         <Card title="Categories and budgets" className="xl:col-span-6 uw:col-span-3">

@@ -1,8 +1,8 @@
-import { Dumbbell, Flame, Lightbulb, Moon } from "lucide-react";
+import { Dumbbell, Flame, Lightbulb, Moon, Smile } from "lucide-react";
 import { Card } from "@/components/ui";
 import type { Insight } from "@/lib/insights";
 
-const ICON = { sleep: Moon, habits: Flame, workout: Dumbbell };
+const ICON = { sleep: Moon, habits: Flame, workout: Dumbbell, mood: Smile };
 
 export function InsightsCard({ insights, window, minDays, className = "" }: { insights: Insight[]; window: number; minDays: number; className?: string }) {
   return (

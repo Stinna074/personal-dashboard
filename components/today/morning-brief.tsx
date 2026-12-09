@@ -15,7 +15,7 @@ export async function MorningBrief({ today }: { today: string }) {
   const { brief, error } = await getMorningBrief(today);
   return (
     <div className="space-y-3">
-      {brief ? <RichText text={brief} /> : <p className="text-sm text-danger">{error}</p>}
+      {brief ? <RichText text={brief} ai /> : <p className="text-sm text-danger">{error}</p>}
       <RegenerateBrief label={brief ? "Refresh" : "Try again"} />
     </div>
   );

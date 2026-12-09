@@ -128,10 +128,11 @@ async function ReviewBody({ week, auto }: { week: string; auto: boolean }) {
         <Card
           className="xl:col-span-7"
           title={<><Sparkles size={14} /> Summary</>}
+          subtitle={review.summary ? "Written by AI (Claude) from your numbers. It can make mistakes." : undefined}
           action={<GenerateReviewButton week={week} label="Refresh numbers" />}
         >
           {review.summary ? (
-            <RichText text={review.summary} />
+            <RichText text={review.summary} ai />
           ) : (
             <p className="text-sm text-muted">
               {error ?? (aiConfigured() ? "No summary yet. Press Refresh numbers to try again." : "Add your Claude API key on the Settings page to get a written summary from Claude.")}
@@ -288,6 +289,9 @@ function StatsView({ stats: s }: { stats: WeekStats }) {
             <Stat label="Sleep quality" value={s.health.avgQuality == null ? "–" : `${s.health.avgQuality.toLocaleString("nl-NL")} / 5`} />
             <Stat label="Workouts" value={String(s.health.workouts)} />
             <Stat label="Journal days" value={`${s.health.journalDays}/7`} />
+            <Stat label="Mood" value={s.health.avgMood == null ? "–" : `${s.health.avgMood.toLocaleString("nl-NL")} / 5`} />
+            <Stat label="Energy" value={s.health.avgEnergy == null ? "–" : `${s.health.avgEnergy.toLocaleString("nl-NL")} / 5`} />
+            <Stat label="Focus" value={s.tasks.focusMinutes ? `${Math.round((s.tasks.focusMinutes / 60) * 10) / 10} h`.replace(".", ",") : "–"} />
           </dl>
         </Card>
       </div>

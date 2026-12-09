@@ -7,7 +7,7 @@ import type { ConfigKey } from "@/lib/config";
 import { inputClass, labelClass } from "@/components/modal";
 import { pillSecondary } from "@/components/ui";
 
-export type FieldView = { key: ConfigKey; label: string; help?: string; secret: boolean; value: string; source: "app" | "env" | null; placeholder?: string };
+export type FieldView = { key: ConfigKey; label: string; help?: string; secret: boolean; value: string; source: "app" | "env" | null; placeholder?: string; multiline?: boolean };
 export type GroupView = { id: string; title: string; text: string; test?: "claude" | "calendar" | "finnhub" | "health"; fields: FieldView[] };
 
 export function Connections({ groups }: { groups: GroupView[] }) {
@@ -74,6 +74,7 @@ function Field({ field, onSaved }: { field: FieldView; onSaved: () => void }) {
 
   return (
     <form
+      className={field.multiline ? "md:col-span-2" : undefined}
       onSubmit={(e) => {
         e.preventDefault();
         if (dirty) save(value);
@@ -84,17 +85,28 @@ function Field({ field, onSaved }: { field: FieldView; onSaved: () => void }) {
           {field.label}
           {field.source === "env" && <span className="ml-1 font-normal">(from .env.local)</span>}
         </span>
-        <div className="mt-1 flex gap-2">
-          <input
-            type={field.secret ? "password" : "text"}
-            autoComplete="off"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={field.secret ? field.value || field.placeholder || "Not set" : field.placeholder}
-            className={inputClass}
-          />
+        <div className={`mt-1 flex gap-2 ${field.multiline ? "items-end" : ""}`}>
+          {field.multiline ? (
+            <textarea
+              rows={3}
+              maxLength={1000}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={field.placeholder}
+              className={`${inputClass} resize-y`}
+            />
+          ) : (
+            <input
+              type={field.secret ? "password" : "text"}
+              autoComplete="off"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={field.secret ? field.value || field.placeholder || "Not set" : field.placeholder}
+              className={inputClass}
+            />
+          )}
           {dirty && (
-            <button disabled={pending} className="bg-brand shrink-0 rounded-lg px-3 text-sm disabled:opacity-50">
+            <button disabled={pending} className="bg-brand min-h-9 shrink-0 rounded-lg px-3 text-sm disabled:opacity-50">
               Save
             </button>
           )}
@@ -104,7 +116,7 @@ function Field({ field, onSaved }: { field: FieldView; onSaved: () => void }) {
         {field.help && <span className="text-muted">{field.help}</span>}
         {msg && <span className={msg.ok ? "text-good" : "text-danger"}>{msg.text}</span>}
         {field.source === "app" && !dirty && (
-          <button type="button" onClick={() => save("")} disabled={pending} className="ml-auto text-muted underline-offset-2 hover:text-fg hover:underline">
+          <button type="button" onClick={() => save("")} disabled={pending} className="ml-auto min-h-6 px-1 text-muted underline-offset-2 hover:text-fg hover:underline">
             Remove
           </button>
         )}

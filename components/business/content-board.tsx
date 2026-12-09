@@ -71,7 +71,7 @@ export function ContentBoard({ items: initial, accounts, today }: { items: Conte
             No account
           </button>
         )}
-        <button onClick={() => setManageAccounts(true)} className="ml-1 text-xs text-accent hover:underline">
+        <button onClick={() => setManageAccounts(true)} className="ml-1 min-h-8 text-xs text-accent hover:underline">
           {accounts.length ? "Edit accounts" : "+ Add a TikTok account"}
         </button>
         <button onClick={() => setEditing("new")} className="bg-brand ml-auto flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium">
@@ -127,14 +127,14 @@ export function ContentBoard({ items: initial, accounts, today }: { items: Conte
                     </div>
                     <div className="mt-2 flex items-center justify-between text-muted">
                       <span className="flex gap-0.5">
-                        <button aria-label="Move back" disabled={si === 0} onClick={() => move(i.id, STAGES[si - 1].key)} className="rounded p-1 hover:bg-card-hover hover:text-fg disabled:opacity-30">
+                        <button aria-label="Move back" disabled={si === 0} onClick={() => move(i.id, STAGES[si - 1].key)} className="grid size-8 place-items-center rounded-full hover:bg-card-hover hover:text-fg disabled:opacity-30">
                           <ChevronLeft size={15} />
                         </button>
-                        <button aria-label="Move forward" disabled={si === STAGES.length - 1} onClick={() => move(i.id, STAGES[si + 1].key)} className="rounded p-1 hover:bg-card-hover hover:text-fg disabled:opacity-30">
+                        <button aria-label="Move forward" disabled={si === STAGES.length - 1} onClick={() => move(i.id, STAGES[si + 1].key)} className="grid size-8 place-items-center rounded-full hover:bg-card-hover hover:text-fg disabled:opacity-30">
                           <ChevronRight size={15} />
                         </button>
                       </span>
-                      <button aria-label="Edit video" onClick={() => setEditing(i)} className="rounded p-1 hover:bg-card-hover hover:text-fg">
+                      <button aria-label="Edit video" onClick={() => setEditing(i)} className="grid size-8 place-items-center rounded-full hover:bg-card-hover hover:text-fg">
                         <Pencil size={14} />
                       </button>
                     </div>

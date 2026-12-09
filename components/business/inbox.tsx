@@ -29,7 +29,7 @@ export function Inbox({ items }: { items: Item[] }) {
         }}
         className="flex gap-2"
       >
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Capture an idea… (or Ctrl+K anywhere)" className={inputClass} />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Capture an idea… (or Ctrl+K anywhere)" aria-label="New idea" className={inputClass} />
         <button disabled={pending} className="bg-brand rounded-lg px-4 text-sm font-medium">
           Save
         </button>

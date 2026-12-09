@@ -30,10 +30,10 @@ export function CarryOver({ tasks }: { tasks: OldTask[] }) {
               {t.title} <span className="text-muted">from {t.day}</span>
             </span>
             <span className="flex shrink-0 gap-3">
-              <button disabled={pending} onClick={() => start(() => carryOverTasks([t.id]))} className="text-accent hover:underline">
+              <button disabled={pending} onClick={() => start(() => carryOverTasks([t.id]))} className="min-h-8 text-accent hover:underline">
                 Today
               </button>
-              <button disabled={pending} onClick={() => start(() => dismissOldTasks([t.id]))} className="text-muted hover:text-danger">
+              <button disabled={pending} onClick={() => start(() => dismissOldTasks([t.id]))} className="min-h-8 text-muted hover:text-danger">
                 Drop
               </button>
             </span>

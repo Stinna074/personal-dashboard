@@ -16,7 +16,7 @@ export const DEFAULT_QUESTIONS = [
 ];
 
 import type { ReviewAnswer } from "@/lib/review-types";
-import { cfg } from "@/lib/config";
+import { userProfile } from "@/lib/ai/profile";
 export type { ReviewAnswer };
 
 /** On Sunday you review the current week; on other days the week that just ended. */
@@ -47,7 +47,7 @@ export async function computeWeekStats(start: string) {
   const year = Number(end.slice(0, 4));
 
   await syncKeyResults();
-  const [tasks, habits, trading, posted, planned, notes, workouts, categories, monthTx, krs] = await Promise.all([
+  const [tasks, habits, trading, posted, planned, notes, workouts, categories, monthTx, krs, focus] = await Promise.all([
     db.task.findMany({ where: { day: { gte: start, lte: end } } }),
     getHabits(end < today ? end : today),
     readTrading(start, end, lastDay),
@@ -58,7 +58,11 @@ export async function computeWeekStats(start: string) {
     db.budgetCategory.findMany(),
     db.transaction.findMany({ where: { day: { startsWith: month } }, include: { category: true } }),
     db.keyResult.findMany({ where: { objective: { quarter, goal: { year } } }, include: { objective: true } }),
+    db.focusSession.aggregate({ where: { day: { gte: start, lte: end } }, _sum: { minutes: true }, _count: true }),
   ]);
+  const moods = notes.filter((n) => n.mood != null).map((n) => n.mood!);
+  const energies = notes.filter((n) => n.energy != null).map((n) => n.energy!);
+  const avg1 = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : null);
 
   // Tasks
   const done = tasks.filter((t) => t.done);
@@ -103,6 +107,8 @@ export async function computeWeekStats(start: string) {
       top3Done: priorities.filter((t) => t.done).length,
       top3Planned: priorities.length,
       slippedTitles: slipped.slice(0, 12).map((t) => t.title),
+      focusMinutes: focus._sum.minutes ?? 0,
+      focusBlocks: focus._count,
     },
     habits: { consistencyPct: habitPct, rows: habitRows },
     trading: { ...trading.summary, accounts: trading.accounts },
@@ -119,6 +125,8 @@ export async function computeWeekStats(start: string) {
       avgQuality: quality.length ? Math.round((quality.reduce((s, n) => s + (n.sleepQuality ?? 0), 0) / quality.length) * 10) / 10 : null,
       workouts: workouts.length,
       journalDays: notes.filter((n) => n.journal?.trim()).length,
+      avgMood: avg1(moods),
+      avgEnergy: avg1(energies),
     },
     okrs: {
       quarter: `Q${quarter} ${year}`,
@@ -136,16 +144,16 @@ const ReviewOutput = z.object({
 async function writeSummary(stats: WeekStats): Promise<{ summary: string | null; questions: string[]; error?: string }> {
   if (!aiConfigured()) return { summary: null, questions: DEFAULT_QUESTIONS };
   try {
-    const name = cfg("USER_NAME") ?? "Stijn";
+    const { name, context } = userProfile();
     const reply = await ai().beta.messages.parse({
       model: aiModel(),
       max_tokens: 16000,
       thinking: { type: "adaptive" },
       output_config: { effort: "medium", format: betaZodOutputFormat(ReviewOutput) },
       ...fallbackParams(),
-      system: `You write ${name}'s weekly review in a personal dashboard. ${name} is a beginner NQ/MNQ day trader (ICT, Lucid prop account) in the Netherlands who also builds TikTok content and tracks habits, sleep, a budget in euros and quarterly OKRs.
+      system: `You write ${name}'s weekly review in their personal dashboard, where they track tasks, habits, sleep, focus time, a budget in euros, quarterly OKRs and (if used) trading and content.${context ? `\n${context}` : ""}
 
-summary: 120 to 180 words of plain, honest, encouraging English. Start with one sentence on how the week went overall. Then 4 to 6 bullets ("- ") covering tasks, habits, trading (P&L in US dollars, win rate, recurring mistakes and rules broken, risk room to the max loss limit), content, money and OKRs, each with the key number. End with one line starting "**Next week:**" naming the single most useful change. Use **bold** sparingly. Only use the numbers in the data.
+summary: 120 to 180 words of plain, honest, encouraging English. Start with one sentence on how the week went overall. Then 4 to 6 bullets ("- ") covering the areas that have data this week: tasks and focus time, habits, mood, trading (P&L in US dollars, win rate, recurring mistakes and rules broken, risk room to the max loss limit), content, money and OKRs, each with the key number. Skip areas without data. End with one line starting "**Next week:**" naming the single most useful change. Use **bold** sparingly. Only use the numbers in the data.
 
 questions: exactly 3 short reflection questions tailored to this week's data, for ${name} to answer.`,
       messages: [{ role: "user", content: `This week's numbers (JSON):\n${JSON.stringify(stats)}` }],

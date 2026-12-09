@@ -84,7 +84,7 @@ function AccountForm({ account, onClose }: { account?: Account; onClose: () => v
   const [f, setF] = useState<AccountInput>({
     id: account?.id,
     name: account?.name ?? "",
-    firm: account?.firm ?? "Lucid",
+    firm: account?.firm ?? "",
     plan: account?.plan ?? "",
     size: account?.size ?? 25000,
     startBalance: account?.startBalance ?? 25000,
@@ -115,7 +115,7 @@ function AccountForm({ account, onClose }: { account?: Account; onClose: () => v
       >
         <label className={`${labelClass} col-span-2`}>
           Name
-          <input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Lucid 25K Flex #1" className={`${inputClass} mt-1`} />
+          <input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. 50K evaluation #1" className={`${inputClass} mt-1`} />
         </label>
         <label className={labelClass}>
           Firm
@@ -183,7 +183,7 @@ export function ListManager({ kind, items }: { kind: "setup" | "mistake"; items:
             <button
               aria-label={`Delete ${i.name}`}
               onClick={() => start(async () => { await deleteListItem(kind, i.id); router.refresh(); })}
-              className="rounded-full p-0.5 text-muted hover:text-danger"
+              className="-my-1 grid size-7 place-items-center rounded-full text-muted hover:bg-card-hover hover:text-danger"
             >
               <X size={12} />
             </button>
@@ -201,7 +201,7 @@ export function ListManager({ kind, items }: { kind: "setup" | "mistake"; items:
         }}
         className="mt-3 flex gap-2"
       >
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === "setup" ? "New setup" : "New mistake"} className={inputClass} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === "setup" ? "New setup" : "New mistake"} aria-label={kind === "setup" ? "New setup name" : "New mistake name"} className={inputClass} />
         <button disabled={pending || !name.trim()} className="bg-brand rounded-lg px-3 text-sm disabled:opacity-50">
           Add
         </button>

@@ -85,8 +85,8 @@ export function SearchDialog() {
                 go(hits[active]);
               }
             }}
-            placeholder="Search tasks, ideas, trades, journal, videos, projects…"
-            aria-label="Search"
+            placeholder="Search tasks, notes, people, dates, journal…"
+            aria-label="Search everything"
             className="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:ring-2 focus-visible:ring-accent/40 placeholder:text-muted"
           />
           <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-lg p-1 text-muted hover:bg-card-hover hover:text-fg">

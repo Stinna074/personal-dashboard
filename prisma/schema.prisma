@@ -20,6 +20,9 @@ model DailyNote {
   sleepHours   Float?
   sleepQuality Int? // 1-5
   morningBrief String?
+  mood         Int? // 1-5, daily check-in
+  energy       Int? // 1-5, daily check-in
+  shutdownAt   DateTime? // when the evening shutdown was done
   updatedAt    DateTime @updatedAt
 }
 
@@ -39,6 +42,7 @@ model Task {
   project        Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
   recurringId    String? // set when the task was made from a repeating task
   recurring      RecurringTask? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  focusSessions  FocusSession[]
   createdAt      DateTime       @default(now())
 
   @@index([day])
@@ -388,4 +392,115 @@ model HealthMetric {
 
   @@unique([day, metric])
   @@index([metric, day])
+}
+
+// ---------- Notes and lists ----------
+
+model Note {
+  id        String     @id @default(cuid())
+  title     String
+  body      String? // the text of a note
+  kind      String     @default("note") // note | list
+  pinned    Boolean    @default(false)
+  items     NoteItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+// One line of a tick-off list.
+model NoteItem {
+  id        String   @id @default(cuid())
+  noteId    String
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  text      String
+  done      Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([noteId])
+}
+
+// ---------- People ----------
+
+model Person {
+  id           String   @id @default(cuid())
+  name         String
+  relation     String? // family | friend | partner | colleague | other
+  birthMonth   Int? // 1-12
+  birthDay     Int? // 1-31
+  birthYear    Int? // optional, to show the age they turn
+  contactEvery Int? // days: "keep in touch every X days"
+  lastContact  String? // YYYY-MM-DD
+  notes        String?
+  createdAt    DateTime @default(now())
+}
+
+// ---------- Life admin ----------
+
+// Dates that are easy to miss: passport, car inspection, insurance, contracts, tax return.
+model AdminItem {
+  id           String    @id @default(cuid())
+  title        String
+  category     String    @default("other") // id | vehicle | insurance | contract | tax | home | health | other
+  dueDay       String // YYYY-MM-DD
+  repeatMonths Int? // 12 = every year; empty = once
+  remindDays   String    @default("30,7") // days before the due day to remind you
+  notes        String?
+  doneAt       DateTime? // set when a one-off item is done
+  createdAt    DateTime  @default(now())
+
+  @@index([dueDay])
+}
+
+// ---------- Focus ----------
+
+model FocusSession {
+  id        String   @id @default(cuid())
+  day       String // YYYY-MM-DD
+  minutes   Int
+  taskId    String?
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  label     String?
+  createdAt DateTime @default(now())
+
+  @@index([day])
+}
+
+// ---------- Reading and learning ----------
+
+model ReadingItem {
+  id         String   @id @default(cuid())
+  title      String
+  author     String?
+  kind       String   @default("book") // book | course | podcast | article | other
+  status     String   @default("want") // want | doing | done
+  current    Int? // page, lesson or episode you are at
+  total      Int? // pages, lessons or episodes in total
+  rating     Int? // 1-5
+  notes      String?
+  startedOn  String? // YYYY-MM-DD
+  finishedOn String? // YYYY-MM-DD
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ---------- Net worth ----------
+
+// Things you own or owe that the dashboard can't see by itself: a car, a bank account, a study loan.
+model NetWorthItem {
+  id        String   @id @default(cuid())
+  name      String
+  kind      String // asset | debt
+  value     Float
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// One row per month with the latest total of that month, for the chart.
+model NetWorthSnapshot {
+  month     String   @id // YYYY-MM
+  assets    Float
+  debts     Float
+  updatedAt DateTime @updatedAt
 }

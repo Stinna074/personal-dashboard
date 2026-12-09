@@ -184,7 +184,7 @@ function WorkoutForm({ day, workouts }: { day: string; workouts: Workout[] }) {
           <input inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value.replace(/\D/g, ""))} placeholder="min" className={`${input} w-20`} aria-label="Minutes" />
         </div>
         <div className="flex gap-2">
-          <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" className={`${input} min-w-0 flex-1`} />
+          <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" aria-label="Workout notes (optional)" className={`${input} min-w-0 flex-1`} />
           <button disabled={pending} aria-label="Add workout" className="bg-brand grid place-items-center rounded-lg px-3 disabled:opacity-60">
             <Plus size={16} />
           </button>
@@ -214,6 +214,7 @@ function JournalForm({ day, text: initial }: { day: string; text: string }) {
         }}
         rows={6}
         placeholder="How did today go? What did you learn?"
+        aria-label="Journal"
         className={`${input} w-full resize-y`}
       />
       <p className="mt-1 h-4 text-xs text-muted">{pending ? "Saving…" : text !== saved ? "Click outside the box to save" : saved ? "Saved" : ""}</p>

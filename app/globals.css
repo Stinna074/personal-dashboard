@@ -2,7 +2,7 @@
  * paper: espresso #3B2418 / paper #F2E8DA (kept) · accent: rust #A8441E light, #E8875A dark (kept) · display: Fraunces · body: Instrument Sans
  * nav: kept (the glass rail and its three groups) · signature: today's one thing, set in Fraunces on the ink card · states: loading, empty, full
  * axes: dark/roman-serif/warm · posture: settled · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E (every screen is still a stack of glass cards), kept on purpose: stijn asked to keep the glass layout */
+/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E (every screen is still a stack of glass cards), kept on purpose: the glass layout is part of the look */
 /* Hallmark · kept: the two "links" sloplint misses are the captions "TradingView, NAS100 CFD" and "Forex Factory, Amsterdam time" in components/trading/market-section.tsx, reworded from middle-dot strings (63); they were never links */
 /* Hallmark · dismissed 70 x3: health-connect shows the time of real data received, task-board and week-board call server actions (actions/tasks.ts) before they show a state */
 @import "tailwindcss";

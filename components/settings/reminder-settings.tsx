@@ -6,7 +6,7 @@ import { REMINDER_LABELS, type ReminderId, type ReminderSettings } from "@/lib/r
 import { inputClass, labelClass } from "@/components/modal";
 import { pillPrimary, pillSecondary } from "@/components/ui";
 
-const IDS: ReminderId[] = ["habits", "trading", "review"];
+const IDS: ReminderId[] = ["dates", "habits", "trading", "review", "shutdown"];
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -103,7 +103,7 @@ export function ReminderSettingsForm({ initial }: { initial: ReminderSettings })
               <input aria-label="ntfy server" value={s.ntfyServer} onChange={(e) => setS((s) => ({ ...s, ntfyServer: e.target.value }))} className={`${inputClass} mt-1`} />
             </label>
             <label className="block">
-              <span className={labelClass}>Link to open when you tap a notification (optional, e.g. http://192.168.178.29:3000)</span>
+              <span className={labelClass}>Link to open when you tap a notification (optional, e.g. your Tailscale address)</span>
               <input aria-label="Link to open" value={s.openUrl} onChange={(e) => setS((s) => ({ ...s, openUrl: e.target.value }))} className={`${inputClass} mt-1`} />
             </label>
           </div>

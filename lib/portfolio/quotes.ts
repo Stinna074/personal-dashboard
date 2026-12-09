@@ -1,4 +1,5 @@
 import "server-only";
+import { sourceOn } from "@/lib/sources";
 
 // Stock prices from Yahoo Finance's chart endpoint (unofficial, free, no key, delayed).
 // Each symbol is fetched on its own, so one bad ticker does not break the rest.
@@ -15,6 +16,7 @@ export type StockQuote = {
 };
 
 export async function getStockQuote(symbol: string): Promise<StockQuote | null> {
+  if (!(await sourceOn("yahoo"))) return null;
   try {
     const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1mo`, {
       headers: UA,

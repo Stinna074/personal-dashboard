@@ -1,4 +1,10 @@
-import { Bell, DatabaseBackup, PlugZap } from "lucide-react";
+import Link from "next/link";
+import { Bell, DatabaseBackup, FolderDown, LayoutGrid, MapPin, PlugZap, Radio, ShieldCheck } from "lucide-react";
+import { modulesOff } from "@/lib/modules";
+import { sourcesOff } from "@/lib/sources";
+import { hasDemoData } from "@/lib/demo";
+import { ModulesSettings, PlaceSettings, SourcesSettings } from "@/components/settings/area-settings";
+import { DataSettings } from "@/components/settings/data-settings";
 import { getReminderSettings } from "@/lib/reminders";
 import { SECRET_KEYS, cfg, cfgSource, ensureConfig, mask, type ConfigKey } from "@/lib/config";
 import { backupStatus } from "@/lib/backup";
@@ -9,17 +15,21 @@ import { Connections, type GroupView } from "@/components/settings/connections";
 
 export const dynamic = "force-dynamic";
 
-type FieldDef = { key: ConfigKey; label: string; help?: string; placeholder?: string };
+type FieldDef = { key: ConfigKey; label: string; help?: string; placeholder?: string; multiline?: boolean };
 const GROUPS: { id: string; title: string; text: string; test?: GroupView["test"]; fields: FieldDef[] }[] = [
   {
     id: "you",
     title: "You",
-    text: "Your name on Today, and the place for the weather.",
+    text: "Your name on Today, and a few words about you so Claude's advice fits your life.",
     fields: [
-      { key: "USER_NAME", label: "Your name", placeholder: "Stijn" },
-      { key: "WEATHER_PLACE", label: "Place", placeholder: "Hengelo" },
-      { key: "WEATHER_LAT", label: "Latitude", placeholder: "52.2658", help: "Use a dot, e.g. 52.2658" },
-      { key: "WEATHER_LON", label: "Longitude", placeholder: "6.7931" },
+      { key: "USER_NAME", label: "Your name" },
+      {
+        key: "USER_ABOUT",
+        label: "About you (for Claude)",
+        placeholder: "e.g. Student, works out 3 times a week, saving for a car, wants to read more",
+        help: "Optional. Only sent to Claude when you use it.",
+        multiline: true,
+      },
     ],
   },
   {
@@ -62,7 +72,11 @@ const GROUPS: { id: string; title: string; text: string; test?: GroupView["test"
 
 export default async function SettingsPage() {
   await ensureConfig();
-  const [settings, backup] = await Promise.all([getReminderSettings(), backupStatus()]);
+  const [settings, backup, off, sources, demo] = await Promise.all([getReminderSettings(), backupStatus(), modulesOff(), sourcesOff(), hasDemoData()]);
+  const placeName = cfg("WEATHER_PLACE");
+  const lat = Number(cfg("WEATHER_LAT"));
+  const lon = Number(cfg("WEATHER_LON"));
+  const place = placeName && Number.isFinite(lat) && Number.isFinite(lon) && cfg("WEATHER_LAT") ? { name: placeName, detail: "", lat, lon } : null;
   const groups: GroupView[] = GROUPS.map((g) => ({
     ...g,
     fields: g.fields.map((f) => {
@@ -74,8 +88,40 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6 uw:space-y-8">
-      <PageHeader title="Settings" subtitle="Connections, reminders and backups. Keys and passwords are saved encrypted on your PC." />
+      <PageHeader
+        title="Settings"
+        subtitle="Areas, connections, reminders and your data. Keys and passwords are saved encrypted on this computer."
+        actions={
+          <Link href="/about" className="inline-flex min-h-9 items-center gap-1.5 text-sm text-muted hover:text-fg">
+            <ShieldCheck size={15} /> About and privacy
+          </Link>
+        }
+      />
+      <Card
+        id="areas"
+        className="scroll-mt-6"
+        title={
+          <>
+            <LayoutGrid size={14} /> Areas
+          </>
+        }
+        subtitle="Use only what fits your life. Today, Week and Weekly review are always on."
+      >
+        <ModulesSettings off={[...off]} />
+      </Card>
       <div className="grid gap-6 xl:grid-cols-2 uw:gap-8">
+        <Card
+          id="place"
+          className="scroll-mt-6"
+          title={
+            <>
+              <MapPin size={14} /> Weather place
+            </>
+          }
+          subtitle="The town for the weather on Today."
+        >
+          <PlaceSettings initial={place} />
+        </Card>
         <Card
           id="connections"
           className="scroll-mt-6 xl:row-span-2"
@@ -117,6 +163,30 @@ export default async function SettingsPage() {
             </div>
             {backup.error && <p className="text-danger">Last attempt failed: {backup.error}</p>}
           </dl>
+        </Card>
+        <Card
+          id="your-data"
+          className="scroll-mt-6"
+          title={
+            <>
+              <FolderDown size={14} /> Your data
+            </>
+          }
+          subtitle={demo ? <>Example data is still mixed in. <Link href="/demo-data" className="underline">Review and remove it</Link>.</> : "Download or delete everything you entered."}
+        >
+          <DataSettings />
+        </Card>
+        <Card
+          id="sources"
+          className="scroll-mt-6"
+          title={
+            <>
+              <Radio size={14} /> Free data sources
+            </>
+          }
+          subtitle="Two free sources have no official licence for apps. Turn them off if you prefer; the rest keeps working."
+        >
+          <SourcesSettings off={sources} />
         </Card>
       </div>
     </div>
